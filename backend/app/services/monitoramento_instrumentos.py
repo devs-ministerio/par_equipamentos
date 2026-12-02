@@ -152,10 +152,7 @@ def criar_instrumento_monitorado_sem_commit(
         Notificacao(
             tipo=NotificacaoTipo.inclusao_monitoramento,
             titulo=f"Instrumento {nr_convenio} incluído no monitoramento",
-            corpo=(
-                f"{dados.tipo_contratacao} · responsável: {titular.name} · incluído por {usuario.name}"
-                + (" · via Radar" if dados.origem_dado == "radar_aprovacao" else "")
-            ),
+            corpo=(f"{dados.tipo_contratacao} · responsável: {titular.name} · incluído por {usuario.name}"),
             entidade_id=instrumento.id,
         ),
     )

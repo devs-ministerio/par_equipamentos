@@ -12,8 +12,7 @@ function aviso(sobras: Partial<Notificacao> = {}): Notificacao {
     id: 1,
     tipo: "inclusao_monitoramento",
     titulo: "Instrumento 999001 incluído no monitoramento",
-    corpo:
-      "Convênio · responsável: Ana Técnica · incluído por Gestor · via Radar",
+    corpo: "Convênio · responsável: Ana Técnica · incluído por Gestor",
     entidade_id: 9,
     nivel_minimo: null,
     lida: false,
@@ -79,8 +78,16 @@ describe("aviso de instrumento novo", () => {
     expect(toast.info).not.toHaveBeenCalled();
   });
 
+  it("ainda avisa inclusão de 20 dias atrás", () => {
+    const antigo = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    renderHook(() =>
+      useAvisoNovoInstrumento([aviso({ created_at: antigo })], ana, vi.fn()),
+    );
+    expect(toast.info).toHaveBeenCalledTimes(1);
+  });
+
   it("ignora aviso já lido, de outro tipo ou antigo", () => {
-    const velho = new Date(Date.now() - 9 * 86_400_000).toISOString();
+    const velho = new Date(Date.now() - 31 * 86_400_000).toISOString();
     renderHook(() =>
       useAvisoNovoInstrumento(
         [

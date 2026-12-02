@@ -50,9 +50,11 @@ def mesmo_valor(antigo: Any, novo: Any, campo: str | None = None) -> bool:
     return False
 
 
-# Campos que mudam o tempo todo sem decisão de ninguém (movimento da conta): o dado segue sendo
-# atualizado, mas a mudança não gera aviso.
-CAMPOS_SEM_AVISO = frozenset({"VL_SALDO_CONTA"})
+# Campos que mudam o tempo todo sem decisão de ninguém (movimento da conta, contador diário): o dado
+# segue sendo atualizado, mas a mudança não gera aviso.
+CAMPOS_SEM_AVISO = frozenset(
+    {"VL_SALDO_CONTA", "dt_referencia_saldo_conta_investimento", "QTD_DIAS_SEM_DESEMBOLSO"}
+)
 
 
 def diff_campos(antigo: Registro | None, novo: Registro) -> dict[str, tuple[str, str]]:
