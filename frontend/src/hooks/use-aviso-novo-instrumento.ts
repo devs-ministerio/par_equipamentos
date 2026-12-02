@@ -3,11 +3,13 @@ import { toast } from "sonner";
 import { ClipboardCheck } from "lucide-react";
 import type { Notificacao } from "@/services/notificacoes";
 
-const JANELA_MS = 7 * 86_400_000;
+const JANELA_MS = 30 * 86_400_000;
 
 /** Aviso na tela quando um instrumento novo passa a ser responsabilidade da
  * pessoa logada. A notificação de inclusão diz "responsável: {nome}"; quem só
- * incluiu o instrumento (gestor) não recebe o pop-up, apenas o sino.
+ * incluiu o instrumento (gestor) não recebe o pop-up, apenas o sino. Quem
+ * incluiu o instrumento para si mesmo (inclusão manual em Dados oficiais) também
+ * fica só com o sino. O pop-up vale por 30 dias a partir da inclusão.
  * O pop-up fica até ser aberto ou fechado e volta a cada carregamento da página
  * enquanto a notificação não for aberta ("Abrir" a marca como lida); dentro da
  * mesma sessão da página, fechar no × não o reabre. */
@@ -26,7 +28,8 @@ export function useAvisoNovoInstrumento(
         !n.lida &&
         !mostradas.current.has(n.id) &&
         agora - new Date(n.created_at).getTime() < JANELA_MS &&
-        (n.corpo ?? "").includes(`responsável: ${usuario.name} ·`),
+        (n.corpo ?? "").includes(`responsável: ${usuario.name} ·`) &&
+        !(n.corpo ?? "").endsWith(`incluído por ${usuario.name}`),
     );
     if (novos.length === 0) return;
     for (const aviso of novos) mostradas.current.add(aviso.id);

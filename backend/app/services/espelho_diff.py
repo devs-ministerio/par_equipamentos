@@ -50,6 +50,13 @@ def mesmo_valor(antigo: Any, novo: Any, campo: str | None = None) -> bool:
     return False
 
 
+# Campos que mudam o tempo todo sem decisão de ninguém (movimento da conta, contador diário): o dado
+# segue sendo atualizado, mas a mudança não gera aviso.
+CAMPOS_SEM_AVISO = frozenset(
+    {"VL_SALDO_CONTA", "dt_referencia_saldo_conta_investimento", "QTD_DIAS_SEM_DESEMBOLSO"}
+)
+
+
 def diff_campos(antigo: Registro | None, novo: Registro) -> dict[str, tuple[str, str]]:
     """Campos escalares presentes nos dois lados e com valor diferente."""
     if not antigo:
@@ -57,7 +64,10 @@ def diff_campos(antigo: Registro | None, novo: Registro) -> dict[str, tuple[str,
     return {
         campo: (str(antigo[campo]), str(valor))
         for campo, valor in novo.items()
-        if campo in antigo and not isinstance(valor, (dict, list)) and not mesmo_valor(antigo[campo], valor, campo)
+        if campo in antigo
+        and campo not in CAMPOS_SEM_AVISO
+        and not isinstance(valor, (dict, list))
+        and not mesmo_valor(antigo[campo], valor, campo)
     }
 
 

@@ -105,3 +105,15 @@ def test_identificador_e_idempotente_na_lista():
     novo = [{"NR_MOV_FIN": "1", "NR_DL": "969"}]
     assert diff_lista(antigo, novo, "NR_MOV_FIN").vazio
     assert diff_lista(novo, antigo, "NR_MOV_FIN").vazio
+
+
+def test_saldo_da_conta_nao_gera_mudanca_mas_outros_campos_geram():
+    antigo = {"VL_SALDO_CONTA": "10,00", "SIT_CONVENIO": "Em execução"}
+    novo = {"VL_SALDO_CONTA": "99,00", "SIT_CONVENIO": "Prestação de Contas"}
+    assert diff_campos(antigo, novo) == {"SIT_CONVENIO": ("Em execução", "Prestação de Contas")}
+
+
+def test_contador_de_dias_sem_desembolso_nao_gera_mudanca():
+    antigo = {"QTD_DIAS_SEM_DESEMBOLSO": "10", "SIT_CONVENIO": "Em execução"}
+    novo = {"QTD_DIAS_SEM_DESEMBOLSO": "11", "SIT_CONVENIO": "Em execução"}
+    assert diff_campos(antigo, novo) == {}

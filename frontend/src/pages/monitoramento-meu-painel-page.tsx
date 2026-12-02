@@ -50,9 +50,12 @@ export function MonitoramentoMeuPainelPage() {
   } = useFiltrosMeuPainel();
   const { data: linhas } = carteiraQuery;
   const { data: dados } = consulta;
-  const resumo = useMonitoramentoResumo();
-  const instrumentosQuery = useMonitoramentoInstrumentos();
-  const conveniosQuery = useConveniosLista();
+  // Prazos e agenda usam fontes pesadas: só depois da carteira, para não
+  // disputar o servidor com o que aparece primeiro na tela.
+  const principalPronto = !!dados && !!linhas;
+  const resumo = useMonitoramentoResumo(principalPronto);
+  const instrumentosQuery = useMonitoramentoInstrumentos(principalPronto);
+  const conveniosQuery = useConveniosLista(principalPronto);
   const titulo = gestao ? "Painéis da equipe" : "Meu painel";
   const seletor = gestao ? (
     <SeletorColaboradorPainel
