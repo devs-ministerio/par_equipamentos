@@ -12,7 +12,8 @@ function aviso(sobras: Partial<Notificacao> = {}): Notificacao {
     id: 1,
     tipo: "inclusao_monitoramento",
     titulo: "Instrumento 999001 incluído no monitoramento",
-    corpo: "Convênio · responsável: Ana Técnica · incluído por Gestor",
+    corpo:
+      "Convênio · responsável: Ana Técnica · incluído por Gestor · via Radar",
     entidade_id: 9,
     nivel_minimo: null,
     lida: false,
@@ -53,6 +54,22 @@ describe("aviso de instrumento novo", () => {
     rerender({ lista: [aviso()] });
     expect(toast.info).toHaveBeenCalledTimes(1);
     expect(vi.mocked(toast.info).mock.calls[0][0]).toContain("999001");
+  });
+
+  it("não avisa inclusão feita à mão em Dados oficiais", () => {
+    renderHook(() =>
+      useAvisoNovoInstrumento(
+        [
+          aviso({
+            corpo:
+              "Convênio · responsável: Ana Técnica · incluído por Ana Técnica",
+          }),
+        ],
+        ana,
+        vi.fn(),
+      ),
+    );
+    expect(toast.info).not.toHaveBeenCalled();
   });
 
   it("não avisa quem só incluiu o instrumento", () => {

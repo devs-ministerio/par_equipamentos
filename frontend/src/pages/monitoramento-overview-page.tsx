@@ -9,6 +9,7 @@
  * (backend, NOSSO schema -- instrumento/evento/acao), via
  * `services/monitoramento.ts` (cookie de sessão).
  */
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Scale } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
@@ -30,6 +31,7 @@ import { fmtData } from "@/lib/monitoramento-format";
 export function MonitoramentoOverviewPage() {
   const resumoQuery = useMonitoramentoResumo();
   const instrumentosQuery = useMonitoramentoInstrumentos();
+  const [soLicencas, setSoLicencas] = useState(false);
   const conveniosQuery = useConveniosLista();
   const instrumentos = (instrumentosQuery.data ?? []) as InstrumentoResumo[];
   const filtros = useMonitoramentoInternoFiltros(
@@ -107,6 +109,12 @@ export function MonitoramentoOverviewPage() {
     numerosFiltrados.has(item.nr_convenio),
   );
 
+  // Clique no card "Licenças a vencer": a lista mostra só esses instrumentos.
+  const numerosLicenca = new Set(licencasFiltradas.map((l) => l.nr_convenio));
+  const instrumentosListados = soLicencas
+    ? instrumentosFiltrados.filter((i) => numerosLicenca.has(i.nr_convenio))
+    : instrumentosFiltrados;
+
   // "Próxima inauguração" -- a mais próxima AINDA NÃO realizada E ainda no
   // futuro, ordenada por data (resumo.inauguracoes já vem ordenado por data
   // asc, ver obter_resumo no backend). Uma previsão vencida sem confirmação
@@ -161,6 +169,14 @@ export function MonitoramentoOverviewPage() {
               label: "Licenças a vencer",
               value: licencasFiltradas.length,
               variant: licencasFiltradas.length ? "warning" : "success",
+              ativo: soLicencas,
+              onClick:
+                licencasFiltradas.length || soLicencas
+                  ? () => {
+                      setSoLicencas((atual) => !atual);
+                      filtros.setPagina(1);
+                    }
+                  : undefined,
             },
             {
               key: "inauguracao",
@@ -187,7 +203,7 @@ export function MonitoramentoOverviewPage() {
       </div>
 
       <MonitoramentoOverviewLista
-        instrumentos={instrumentosFiltrados}
+        instrumentos={instrumentosListados}
         pagina={filtros.pagina}
         onPagina={filtros.setPagina}
       />
