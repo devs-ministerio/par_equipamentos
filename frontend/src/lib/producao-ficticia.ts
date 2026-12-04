@@ -38,9 +38,10 @@ const FAMILIAS = [
   { nome: "Mamógrafo", base: 420, ganho: 0.42 },
   { nome: "Tomógrafo", base: 310, ganho: 0.55 },
   { nome: "Ressonância", base: 180, ganho: 0.6 },
-  { nome: "PET-CT", base: 90, ganho: 0.75 },
+  { nome: "PET/CT", base: 90, ganho: 0.75 },
   { nome: "Acelerador Linear", base: 640, ganho: 0.3 },
-  { nome: "Gama Câmara", base: 130, ganho: 0.28 },
+  { nome: "Gama-câmara/SPECT", base: 130, ganho: 0.28 },
+  { nome: "Braquiterapia", base: 60, ganho: 0.5 },
 ];
 const UFS = ["BA", "CE", "GO", "MG", "PA", "PE", "PR", "RS", "SP", "SC"];
 
@@ -82,7 +83,7 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
     const base = fam.base * (0.6 + rnd() * 0.9);
     // Alguns equipamentos não melhoram: o painel precisa mostrar também quem caiu.
     // Serviço novo: sem nenhuma produção até a entrega.
-    const servicoNovo = n % 7 === 3;
+    const servicoNovo = n % 6 === 4;
     const ganho = fam.ganho * (rnd() < 0.18 ? -0.25 : 0.5 + rnd());
     const mensal = Array.from({ length: total }, (_, i) => {
       const meses = i - entrega;
