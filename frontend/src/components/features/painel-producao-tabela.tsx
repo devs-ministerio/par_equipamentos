@@ -30,7 +30,10 @@ export function PainelProducaoTabela({
     (a, b) => (b.efeito ?? -Infinity) - (a.efeito ?? -Infinity),
   );
   return (
-    <PainelCartao titulo="Resultado por instrumento" apoio={`${linhas.length} no recorte`}>
+    <PainelCartao
+      titulo="Resultado por instrumento"
+      apoio={`${linhas.length} no recorte`}
+    >
       {linhas.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">
           Nenhum equipamento neste recorte.
@@ -47,7 +50,9 @@ export function PainelProducaoTabela({
                 <TableHead className="text-right">Média antes</TableHead>
                 <TableHead className="text-right">Média depois</TableHead>
                 <TableHead className="text-right">Variação</TableHead>
-                <TableHead className="text-right">Controles</TableHead>
+                <TableHead className="text-right">
+                  Estabelecimentos de comparação
+                </TableHead>
                 <TableHead className="text-right">Comparação</TableHead>
                 <TableHead className="text-right">Efeito</TableHead>
               </TableRow>
