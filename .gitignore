@@ -44,3 +44,6 @@ data/relatorios/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Arquivos de apoio gerados localmente (habilitações)
+backend/data/apoio/

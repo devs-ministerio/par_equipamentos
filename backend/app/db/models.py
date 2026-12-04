@@ -19,6 +19,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -1204,6 +1205,44 @@ class UsuarioRegiaoMonitoramento(Base):
     )
     uf: Mapped[str] = mapped_column(String(2), primary_key=True)
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class HabilitacaoOnco(Base):
+    """Habilitações em oncologia (rede CACON/UNACON) por estabelecimento e mês de referência.
+
+    Fonte: planilha `REDE_ONCO (DADOS).xlsx`, publicada em parquet no S3 e sincronizada por
+    `scripts/sincronizar_habilitacoes_onco.py`. Um instantâneo por `dt_referencia` (AAAAMM): meses
+    anteriores nunca são alterados, o que guarda a habilitação vigente em cada época. Só as
+    habilitações `REDEONCO_01` a `13` e o ano (`14`); aceleradores ficam no monitoramento.
+    `ano_habilitacao` é o ano da ÚLTIMA alteração, não "habilitado desde".
+    """
+
+    __tablename__ = "habilitacao_onco"
+    __table_args__ = (
+        Index("ix_habilitacao_onco_cnes", "cnes"),
+        Index("ix_habilitacao_onco_ref_uf", "dt_referencia", "uf"),
+    )
+
+    dt_referencia: Mapped[int] = mapped_column(Integer, primary_key=True)
+    cnes: Mapped[str] = mapped_column(String(7), primary_key=True)
+    estabelecimento: Mapped[str] = mapped_column(String(255))
+    cod_ibge: Mapped[int | None] = mapped_column(Integer)
+    municipio: Mapped[str | None] = mapped_column(String(120))
+    uf: Mapped[str] = mapped_column(String(2))
+    alta_complexidade: Mapped[bool] = mapped_column(Boolean, default=False)
+    cacon: Mapped[bool] = mapped_column(Boolean, default=False)
+    unacon: Mapped[bool] = mapped_column(Boolean, default=False)
+    serv_radio: Mapped[bool] = mapped_column(Boolean, default=False)
+    cmp_hospitalar: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_hematologia: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_radioterapia: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_oncoped: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_exclusivo_hematologia: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_exclusivo_oncoped: Mapped[bool] = mapped_column(Boolean, default=False)
+    sev_cacon_ped: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_hospgeralcironco: Mapped[bool] = mapped_column(Boolean, default=False)
+    ano_habilitacao: Mapped[int | None] = mapped_column(SmallInteger)
+    carregado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class EventoMarco(Base):
