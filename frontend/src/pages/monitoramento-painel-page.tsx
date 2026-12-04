@@ -174,7 +174,7 @@ export function MonitoramentoPainelPage() {
           filtros={filtros}
           mostrarCompletude={sessao.usuarioAtual?.role === "admin"}
         />
-        <PainelSecaoProducao />
+        <PainelSecaoProducao habilitacao={filtros.habilitacao} />
         <PainelBloco id="territorio" titulo="Território">
           <MonitoramentoPainelGeografia
             instrumentos={instrumentosFiltrados}

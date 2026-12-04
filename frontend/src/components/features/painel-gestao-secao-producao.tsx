@@ -30,7 +30,11 @@ const pct = (v: number) =>
 const pp = (v: number) =>
   `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`;
 
-export function PainelSecaoProducao() {
+export function PainelSecaoProducao({
+  habilitacao,
+}: {
+  habilitacao: string | null;
+}) {
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
   const dados = useMemo(
@@ -43,8 +47,11 @@ export function PainelSecaoProducao() {
     [],
   );
   const todos = useMemo(
-    () => dados.series.map((s) => calcularImpacto(s, dados.reserva, criterio)),
-    [dados, criterio],
+    () =>
+      dados.series
+        .filter((s) => !habilitacao || s.habilitacao === habilitacao)
+        .map((s) => calcularImpacto(s, dados.reserva, criterio)),
+    [dados, criterio, habilitacao],
   );
   const itens = familia
     ? todos.filter((i) => i.serie.familia === familia)

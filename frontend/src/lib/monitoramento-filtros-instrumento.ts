@@ -27,6 +27,7 @@ export const PARAMETROS = [
   "ano_inicio",
   "ano_fim",
   "referencia",
+  "habilitacao",
 ] as const;
 
 export function paginaValida(valor: string | null): number {
