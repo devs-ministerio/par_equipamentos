@@ -12,6 +12,9 @@ export interface SerieProducao {
   /** Produção mensal a partir de `inicio` (`AAAA-MM`), um valor por mês. */
   inicio: string;
   mensal: number[];
+  /** Média mensal dos estabelecimentos comparáveis que não receberam equipamento
+   * (mesma família, mesmo calendário e mesma escala de `mensal`). */
+  controle: number[];
 }
 
 export const ANO_PRODUCAO_INICIO = 2020;
@@ -54,9 +57,24 @@ function aleatorio(semente: number) {
   };
 }
 
+/** Tendência comum a todos os estabelecimentos (retomada pós-2020, crescimento geral). */
+const tendencia = (i: number) => (i < 6 ? 0.8 : 1) * (1 + 0.009 * i);
+const sazonalidade = (i: number) => 1 + 0.06 * Math.sin((i / 12) * 2 * Math.PI);
+
 export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
   const rnd = aleatorio(20261204);
   const total = indiceDeAAAAMM(ULTIMO_MES_PRODUCAO) + 1;
+  // Média de muitos estabelecimentos sem entrega: mesma tendência, pouco ruído.
+  const controles = new Map(
+    FAMILIAS.map((f) => [
+      f.nome,
+      Array.from({ length: total }, (_, i) =>
+        Math.round(
+          f.base * tendencia(i) * sazonalidade(i) * (0.97 + rnd() * 0.06),
+        ),
+      ),
+    ]),
+  );
   const primeira = indiceMes(ENTREGA_MIN, 1);
   const ultima = indiceMes(ENTREGA_MAX, 10);
   return Array.from({ length: quantidade }, (_, n) => {
@@ -68,12 +86,12 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
     const mensal = Array.from({ length: total }, (_, i) => {
       const meses = i - entrega;
       const rampa = meses < 0 ? 0 : Math.min(1, (meses + 1) / 8);
-      const sazonal = 1 + 0.06 * Math.sin((i / 12) * 2 * Math.PI);
-      const queda2020 = i < 6 ? 0.8 : 1;
       const ruido = 0.9 + rnd() * 0.2;
       return Math.max(
         0,
-        Math.round(base * (1 + ganho * rampa) * sazonal * queda2020 * ruido),
+        Math.round(
+          base * (1 + ganho * rampa) * sazonalidade(i) * tendencia(i) * ruido,
+        ),
       );
     });
     const ano = ANO_PRODUCAO_INICIO + Math.floor(entrega / 12);
@@ -85,6 +103,7 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
       entrega: `${ano}-${String((entrega % 12) + 1).padStart(2, "0")}`,
       inicio: `${ANO_PRODUCAO_INICIO}-01`,
       mensal,
+      controle: controles.get(fam.nome) as number[],
     };
   });
 }

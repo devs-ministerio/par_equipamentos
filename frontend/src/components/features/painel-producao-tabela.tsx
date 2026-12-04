@@ -12,6 +12,14 @@ import type { ImpactoInstrumento } from "@/lib/producao-impacto";
 const num = (v: number) =>
   Math.round(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
 
+const fmt = (v: number) =>
+  v.toLocaleString("pt-BR", {
+    maximumFractionDigits: 1,
+    signDisplay: "exceptZero",
+  });
+const pct = (v: number) => `${fmt(v)}%`;
+const pp = (v: number) => `${fmt(v)} p.p.`;
+
 /** Instrumentos com a maior e a menor variação, para ver onde a entrega rendeu. */
 export function PainelProducaoTabela({
   itens,
@@ -19,8 +27,8 @@ export function PainelProducaoTabela({
   itens: ImpactoInstrumento[];
 }) {
   const linhas = [...itens]
-    .filter((i) => i.variacao !== null)
-    .sort((a, b) => (b.variacao as number) - (a.variacao as number));
+    .filter((i) => i.efeito !== null)
+    .sort((a, b) => (b.efeito as number) - (a.efeito as number));
   return (
     <PainelCartao titulo="Instrumentos" apoio={`${linhas.length} no recorte`}>
       {linhas.length === 0 ? (
@@ -39,6 +47,8 @@ export function PainelProducaoTabela({
                 <TableHead className="text-right">Média antes</TableHead>
                 <TableHead className="text-right">Média depois</TableHead>
                 <TableHead className="text-right">Variação</TableHead>
+                <TableHead className="text-right">Comparação</TableHead>
+                <TableHead className="text-right">Efeito</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -58,12 +68,14 @@ export function PainelProducaoTabela({
                   <TableCell className="text-right tabular-nums">
                     {num(i.mediaDepois)}
                   </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {pct(i.variacao as number)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {pct(i.variacaoControle as number)}
+                  </TableCell>
                   <TableCell className="text-right font-medium tabular-nums">
-                    {(i.variacao as number).toLocaleString("pt-BR", {
-                      maximumFractionDigits: 1,
-                      signDisplay: "exceptZero",
-                    })}
-                    %
+                    {pp(i.efeito as number)}
                   </TableCell>
                 </TableRow>
               ))}

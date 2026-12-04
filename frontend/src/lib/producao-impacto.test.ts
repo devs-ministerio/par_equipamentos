@@ -10,6 +10,7 @@ const serie = (
   entrega: string,
   antes: number,
   depois: number,
+  controle = 100,
 ): SerieProducao => {
   // início 2020-01; entrega em 2022-01 = índice 24
   const mensal = Array.from({ length: 48 }, (_, i) =>
@@ -23,6 +24,9 @@ const serie = (
     entrega,
     inicio: "2020-01",
     mensal,
+    controle: Array.from({ length: 48 }, (_, i) =>
+      i < 24 ? 100 : i === 24 ? 0 : controle,
+    ),
   };
 };
 
@@ -32,6 +36,13 @@ describe("impacto da produção", () => {
     expect(r.mediaAntes).toBe(100);
     expect(r.mediaDepois).toBe(150);
     expect(r.variacao).toBeCloseTo(50);
+  });
+
+  it("efeito líquido é a variação do equipamento menos a do grupo de comparação", () => {
+    const r = calcularImpacto(serie("2022-01", 100, 150, 120));
+    expect(r.variacao).toBeCloseTo(50);
+    expect(r.variacaoControle).toBeCloseTo(20);
+    expect(r.efeito).toBeCloseTo(30);
   });
 
   it("variação nula quando não havia produção antes", () => {
