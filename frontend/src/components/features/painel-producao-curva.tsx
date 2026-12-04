@@ -228,7 +228,7 @@ export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
           </div>
         )}
       </div>
-      <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-sm text-muted-foreground">
+      <ul className="m-0 flex list-none flex-wrap justify-center gap-x-5 gap-y-1 p-0 text-sm text-muted-foreground">
         <li className="flex items-center gap-2">
           <span className="h-0.5 w-6 bg-[var(--painel-chart-azul)]" />
           Equipamento entregue
