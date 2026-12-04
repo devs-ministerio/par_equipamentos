@@ -22,6 +22,7 @@ import {
 } from "@/components/features/painel-gestao-secao-geral";
 import { PainelSecaoAndamento } from "@/components/features/painel-gestao-secao-andamento";
 import { PainelSecaoComposicao } from "@/components/features/painel-gestao-secao-composicao";
+import { PainelSecaoProducao } from "@/components/features/painel-gestao-secao-producao";
 import {
   ROTULO_FILTRO_LOCAL,
   aplicarFiltrosLocais,
@@ -36,6 +37,7 @@ const SECOES = [
   { id: "evolucao", rotulo: "Evolução" },
   { id: "andamento", rotulo: "Andamento" },
   { id: "composicao", rotulo: "Composição" },
+  { id: "producao", rotulo: "Produção" },
   { id: "territorio", rotulo: "Território" },
 ];
 
@@ -172,6 +174,7 @@ export function MonitoramentoPainelPage() {
           filtros={filtros}
           mostrarCompletude={sessao.usuarioAtual?.role === "admin"}
         />
+        <PainelSecaoProducao />
         <PainelBloco id="territorio" titulo="Território">
           <MonitoramentoPainelGeografia
             instrumentos={instrumentosFiltrados}

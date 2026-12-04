@@ -1,0 +1,90 @@
+/** Dados FICTÍCIOS da produção assistencial, só para desenhar o dashboard.
+ * Sai quando a API de parquets existir; o contrato (`SerieProducao`) é o que
+ * o resto da tela consome. Gerador determinístico: a tela não muda a cada render. */
+
+export interface SerieProducao {
+  id: string;
+  instrumento: string;
+  familia: string;
+  uf: string;
+  /** Mês da entrega, `AAAA-MM`. */
+  entrega: string;
+  /** Produção mensal a partir de `inicio` (`AAAA-MM`), um valor por mês. */
+  inicio: string;
+  mensal: number[];
+}
+
+export const ANO_PRODUCAO_INICIO = 2020;
+export const ANO_PRODUCAO_FIM = 2026;
+/** Último mês com produção carregada (fictício). */
+export const ULTIMO_MES_PRODUCAO = "2026-10";
+export const ENTREGA_MIN = 2022;
+export const ENTREGA_MAX = 2026;
+
+const FAMILIAS = [
+  { nome: "Mamógrafo", base: 420, ganho: 0.42 },
+  { nome: "Tomógrafo", base: 310, ganho: 0.55 },
+  { nome: "Ressonância", base: 180, ganho: 0.6 },
+  { nome: "PET-CT", base: 90, ganho: 0.75 },
+  { nome: "Acelerador Linear", base: 640, ganho: 0.3 },
+  { nome: "Gama Câmara", base: 130, ganho: 0.28 },
+];
+const UFS = ["BA", "CE", "GO", "MG", "PA", "PE", "PR", "RS", "SP", "SC"];
+
+export function indiceMes(ano: number, mes: number): number {
+  return (ano - ANO_PRODUCAO_INICIO) * 12 + (mes - 1);
+}
+export function indiceDeAAAAMM(valor: string): number {
+  const [ano, mes] = valor.split("-").map(Number);
+  return indiceMes(ano, mes);
+}
+export function rotuloMes(indice: number): string {
+  const ano = ANO_PRODUCAO_INICIO + Math.floor(indice / 12);
+  return `${String((indice % 12) + 1).padStart(2, "0")}/${ano}`;
+}
+
+function aleatorio(semente: number) {
+  let s = semente >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
+  const rnd = aleatorio(20261204);
+  const total = indiceDeAAAAMM(ULTIMO_MES_PRODUCAO) + 1;
+  const primeira = indiceMes(ENTREGA_MIN, 1);
+  const ultima = indiceMes(ENTREGA_MAX, 10);
+  return Array.from({ length: quantidade }, (_, n) => {
+    const fam = FAMILIAS[n % FAMILIAS.length];
+    const entrega = primeira + Math.floor(rnd() * (ultima - primeira + 1));
+    const base = fam.base * (0.6 + rnd() * 0.9);
+    // Alguns equipamentos não melhoram: o painel precisa mostrar também quem caiu.
+    const ganho = fam.ganho * (rnd() < 0.18 ? -0.25 : 0.5 + rnd());
+    const mensal = Array.from({ length: total }, (_, i) => {
+      const meses = i - entrega;
+      const rampa = meses < 0 ? 0 : Math.min(1, (meses + 1) / 8);
+      const sazonal = 1 + 0.06 * Math.sin((i / 12) * 2 * Math.PI);
+      const queda2020 = i < 6 ? 0.8 : 1;
+      const ruido = 0.9 + rnd() * 0.2;
+      return Math.max(
+        0,
+        Math.round(base * (1 + ganho * rampa) * sazonal * queda2020 * ruido),
+      );
+    });
+    const ano = ANO_PRODUCAO_INICIO + Math.floor(entrega / 12);
+    return {
+      id: `fic-${n + 1}`,
+      instrumento: `${900000 + n * 137}/${ano - 1}`,
+      familia: fam.nome,
+      uf: UFS[Math.floor(rnd() * UFS.length)],
+      entrega: `${ano}-${String((entrega % 12) + 1).padStart(2, "0")}`,
+      inicio: `${ANO_PRODUCAO_INICIO}-01`,
+      mensal,
+    };
+  });
+}

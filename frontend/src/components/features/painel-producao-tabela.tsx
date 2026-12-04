@@ -1,0 +1,76 @@
+import { PainelCartao } from "@/components/features/painel-gestao-cartao";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { ImpactoInstrumento } from "@/lib/producao-impacto";
+
+const num = (v: number) =>
+  Math.round(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+
+/** Instrumentos com a maior e a menor variação, para ver onde a entrega rendeu. */
+export function PainelProducaoTabela({
+  itens,
+}: {
+  itens: ImpactoInstrumento[];
+}) {
+  const linhas = [...itens]
+    .filter((i) => i.variacao !== null)
+    .sort((a, b) => (b.variacao as number) - (a.variacao as number));
+  return (
+    <PainelCartao titulo="Instrumentos" apoio={`${linhas.length} no recorte`}>
+      {linhas.length === 0 ? (
+        <p className="m-0 text-sm text-muted-foreground">
+          Nenhum equipamento neste recorte.
+        </p>
+      ) : (
+        <div className="max-h-96 overflow-y-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Instrumento</TableHead>
+                <TableHead>Equipamento</TableHead>
+                <TableHead>UF</TableHead>
+                <TableHead>Entrega</TableHead>
+                <TableHead className="text-right">Média antes</TableHead>
+                <TableHead className="text-right">Média depois</TableHead>
+                <TableHead className="text-right">Variação</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {linhas.map((i) => (
+                <TableRow key={i.serie.id}>
+                  <TableCell className="tabular-nums">
+                    {i.serie.instrumento}
+                  </TableCell>
+                  <TableCell>{i.serie.familia}</TableCell>
+                  <TableCell>{i.serie.uf}</TableCell>
+                  <TableCell className="tabular-nums">
+                    {i.serie.entrega.split("-").reverse().join("/")}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {num(i.mediaAntes)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {num(i.mediaDepois)}
+                  </TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">
+                    {(i.variacao as number).toLocaleString("pt-BR", {
+                      maximumFractionDigits: 1,
+                      signDisplay: "exceptZero",
+                    })}
+                    %
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </PainelCartao>
+  );
+}
