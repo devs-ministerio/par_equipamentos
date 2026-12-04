@@ -75,7 +75,15 @@ export function PainelProducaoTabela({
                     {num(i.mediaDepois)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {i.variacao === null ? "—" : pct(i.variacao)}
+                    {i.semProducaoAntes ? (
+                      <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium">
+                        Sem produção antes
+                      </span>
+                    ) : i.variacao === null ? (
+                      "—"
+                    ) : (
+                      pct(i.variacao)
+                    )}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {i.controles.length || "—"}

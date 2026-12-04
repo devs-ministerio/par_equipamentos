@@ -103,7 +103,7 @@ export function PainelSecaoProducao({
             key: "analisados",
             label: "Equipamentos analisados",
             value: resumo.analisados,
-            detail: `Entregues de ${ENTREGA_MIN} a ${ENTREGA_MAX} · ${resumo.semComparacao} sem comparação`,
+            detail: `Entregues de ${ENTREGA_MIN} a ${ENTREGA_MAX} · ${resumo.semComparacao} sem comparação · ${resumo.semProducaoAntes} sem produção antes`,
           },
           {
             key: "variacao",

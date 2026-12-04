@@ -18,6 +18,8 @@ export type CriterioPareamento = "producao" | "producao_habilitacao_uf";
 
 export interface ImpactoInstrumento {
   serie: SerieProducao;
+  /** Nenhuma produção de 2020 até o mês anterior à entrega (serviço novo). */
+  semProducaoAntes: boolean;
   mediaAntes: number;
   mediaDepois: number;
   /** Variação percentual da média mensal; null se não havia produção antes. */
@@ -94,6 +96,7 @@ export function calcularImpacto(
   const variacaoControle = variacoes.length ? media(variacoes) : null;
   return {
     serie: s,
+    semProducaoAntes: s.mensal.slice(0, e).every((v) => v === 0),
     mediaAntes: eq.antes,
     mediaDepois: eq.depois,
     variacao: eq.variacao,
@@ -176,7 +179,9 @@ export function resumirImpacto(itens: ImpactoInstrumento[]) {
   const comEfeito = itens.filter((i) => i.efeito !== null);
   return {
     analisados: itens.length,
-    semComparacao: itens.length - comEfeito.length,
+    semProducaoAntes: itens.filter((i) => i.semProducaoAntes).length,
+    semComparacao: itens.filter((i) => i.efeito === null && !i.semProducaoAntes)
+      .length,
     variacaoMedia: media(comEfeito.map((i) => i.variacao as number)),
     variacaoControleMedia: media(
       comEfeito.map((i) => i.variacaoControle as number),

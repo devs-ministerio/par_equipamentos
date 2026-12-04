@@ -81,11 +81,14 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
     const entrega = primeira + Math.floor(rnd() * (ultima - primeira + 1));
     const base = fam.base * (0.6 + rnd() * 0.9);
     // Alguns equipamentos não melhoram: o painel precisa mostrar também quem caiu.
+    // Serviço novo: sem nenhuma produção até a entrega.
+    const servicoNovo = n % 7 === 3;
     const ganho = fam.ganho * (rnd() < 0.18 ? -0.25 : 0.5 + rnd());
     const mensal = Array.from({ length: total }, (_, i) => {
       const meses = i - entrega;
       const rampa = meses < 0 ? 0 : Math.min(1, (meses + 1) / 8);
       const ruido = 0.9 + rnd() * 0.2;
+      if (servicoNovo && meses < 0) return 0;
       return Math.max(
         0,
         Math.round(

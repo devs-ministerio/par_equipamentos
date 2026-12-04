@@ -104,6 +104,19 @@ describe("impacto da produção", () => {
     const r = calcularImpacto(serie(0, 80), tres(), "producao");
     expect(r.variacao).toBeNull();
     expect(r.efeito).toBeNull();
+    expect(r.semProducaoAntes).toBe(true);
+  });
+
+  it("só é serviço novo se não houve produção em nenhum mês até a entrega", () => {
+    const antigo = serie(0, 80, {
+      mensal: mensal(0, 80).map((v, i) => (i === 3 ? 5 : v)),
+    });
+    expect(calcularImpacto(antigo, tres(), "producao").semProducaoAntes).toBe(
+      false,
+    );
+    expect(
+      calcularImpacto(serie(100, 150), tres(), "producao").semProducaoAntes,
+    ).toBe(false);
   });
 
   it("só aceita entregas de 2022 a 2026", () => {
