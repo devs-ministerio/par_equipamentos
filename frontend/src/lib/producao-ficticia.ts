@@ -2,6 +2,18 @@
  * Sai quando a API de parquets existir; o contrato (`SerieProducao`) é o que
  * o resto da tela consome. Gerador determinístico: a tela não muda a cada render. */
 
+export type Habilitacao = "UNACON" | "CACON";
+
+/** Estabelecimento sem entrega no período, candidato a grupo de comparação. */
+export interface ControleProducao {
+  id: string;
+  familia: string;
+  uf: string;
+  habilitacao: Habilitacao;
+  /** Mesmo calendário e mesma escala de `SerieProducao.mensal`. */
+  mensal: number[];
+}
+
 export interface SerieProducao {
   id: string;
   instrumento: string;
@@ -12,9 +24,7 @@ export interface SerieProducao {
   /** Produção mensal a partir de `inicio` (`AAAA-MM`), um valor por mês. */
   inicio: string;
   mensal: number[];
-  /** Média mensal dos estabelecimentos comparáveis que não receberam equipamento
-   * (mesma família, mesmo calendário e mesma escala de `mensal`). */
-  controle: number[];
+  habilitacao: Habilitacao;
 }
 
 export const ANO_PRODUCAO_INICIO = 2020;
@@ -64,17 +74,6 @@ const sazonalidade = (i: number) => 1 + 0.06 * Math.sin((i / 12) * 2 * Math.PI);
 export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
   const rnd = aleatorio(20261204);
   const total = indiceDeAAAAMM(ULTIMO_MES_PRODUCAO) + 1;
-  // Média de muitos estabelecimentos sem entrega: mesma tendência, pouco ruído.
-  const controles = new Map(
-    FAMILIAS.map((f) => [
-      f.nome,
-      Array.from({ length: total }, (_, i) =>
-        Math.round(
-          f.base * tendencia(i) * sazonalidade(i) * (0.97 + rnd() * 0.06),
-        ),
-      ),
-    ]),
-  );
   const primeira = indiceMes(ENTREGA_MIN, 1);
   const ultima = indiceMes(ENTREGA_MAX, 10);
   return Array.from({ length: quantidade }, (_, n) => {
@@ -103,7 +102,37 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
       entrega: `${ano}-${String((entrega % 12) + 1).padStart(2, "0")}`,
       inicio: `${ANO_PRODUCAO_INICIO}-01`,
       mensal,
-      controle: controles.get(fam.nome) as number[],
+      habilitacao: (rnd() < 0.7 ? "UNACON" : "CACON") as Habilitacao,
+    };
+  });
+}
+
+/** Reserva de estabelecimentos sem entrega, com volumes bem diferentes entre si. */
+export function gerarControlesFicticios(quantidade = 900): ControleProducao[] {
+  const rnd = aleatorio(20261205);
+  const total = indiceDeAAAAMM(ULTIMO_MES_PRODUCAO) + 1;
+  return Array.from({ length: quantidade }, (_, n) => {
+    const fam = FAMILIAS[n % FAMILIAS.length];
+    // Volume de 0,25x a 2,5x a base da família (distribuição logarítmica).
+    const base = fam.base * 0.25 * Math.pow(10, rnd());
+    const crescimento = -0.002 + rnd() * 0.004;
+    return {
+      id: `ctl-${n + 1}`,
+      familia: fam.nome,
+      uf: UFS[Math.floor(rnd() * UFS.length)],
+      habilitacao: (rnd() < 0.7 ? "UNACON" : "CACON") as Habilitacao,
+      mensal: Array.from({ length: total }, (_, i) =>
+        Math.max(
+          0,
+          Math.round(
+            base *
+              (1 + crescimento * i) *
+              sazonalidade(i) *
+              tendencia(i) *
+              (0.9 + rnd() * 0.2),
+          ),
+        ),
+      ),
     };
   });
 }

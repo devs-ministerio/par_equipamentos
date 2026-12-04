@@ -26,9 +26,9 @@ export function PainelProducaoTabela({
 }: {
   itens: ImpactoInstrumento[];
 }) {
-  const linhas = [...itens]
-    .filter((i) => i.efeito !== null)
-    .sort((a, b) => (b.efeito as number) - (a.efeito as number));
+  const linhas = [...itens].sort(
+    (a, b) => (b.efeito ?? -Infinity) - (a.efeito ?? -Infinity),
+  );
   return (
     <PainelCartao titulo="Instrumentos" apoio={`${linhas.length} no recorte`}>
       {linhas.length === 0 ? (
@@ -47,6 +47,7 @@ export function PainelProducaoTabela({
                 <TableHead className="text-right">Média antes</TableHead>
                 <TableHead className="text-right">Média depois</TableHead>
                 <TableHead className="text-right">Variação</TableHead>
+                <TableHead className="text-right">Controles</TableHead>
                 <TableHead className="text-right">Comparação</TableHead>
                 <TableHead className="text-right">Efeito</TableHead>
               </TableRow>
@@ -69,13 +70,18 @@ export function PainelProducaoTabela({
                     {num(i.mediaDepois)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {pct(i.variacao as number)}
+                    {i.variacao === null ? "—" : pct(i.variacao)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {pct(i.variacaoControle as number)}
+                    {i.controles.length || "—"}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {i.variacaoControle === null
+                      ? "—"
+                      : pct(i.variacaoControle)}
                   </TableCell>
                   <TableCell className="text-right font-medium tabular-nums">
-                    {pp(i.efeito as number)}
+                    {i.efeito === null ? "—" : pp(i.efeito)}
                   </TableCell>
                 </TableRow>
               ))}

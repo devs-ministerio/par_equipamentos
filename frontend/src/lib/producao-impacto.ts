@@ -2,11 +2,19 @@ import {
   ENTREGA_MAX,
   ENTREGA_MIN,
   indiceDeAAAAMM,
+  type ControleProducao,
   type SerieProducao,
 } from "@/lib/producao-ficticia";
 
 /** Meses comparados antes e depois da entrega (a entrega fica fora das duas janelas). */
 export const JANELA_MESES = 12;
+/** Estabelecimentos de comparação por equipamento: mínimo para valer e máximo usado. */
+export const MIN_CONTROLES = 3;
+export const MAX_CONTROLES = 5;
+/** Produção anterior do controle até 30% acima ou abaixo da do equipamento. */
+const TOLERANCIA = 0.3;
+
+export type CriterioPareamento = "producao" | "producao_habilitacao_uf";
 
 export interface ImpactoInstrumento {
   serie: SerieProducao;
@@ -14,9 +22,11 @@ export interface ImpactoInstrumento {
   mediaDepois: number;
   /** Variação percentual da média mensal; null se não havia produção antes. */
   variacao: number | null;
-  /** Mesma conta no grupo de comparação, nos mesmos meses do calendário. */
+  /** Estabelecimentos escolhidos como comparação (vazio = sem comparação suficiente). */
+  controles: ControleProducao[];
+  /** Média da variação dos controles, nos mesmos meses do calendário. */
   variacaoControle: number | null;
-  /** Variação do equipamento menos a do grupo de comparação, em pontos percentuais. */
+  /** Variação do equipamento menos a dos controles, em pontos percentuais. */
   efeito: number | null;
 }
 
@@ -36,7 +46,7 @@ export function janelaCompleta(s: SerieProducao): boolean {
   return e - JANELA_MESES >= 0 && e + JANELA_MESES < s.mensal.length;
 }
 
-function mediasDasJanelas(valores: number[], e: number) {
+function janelas(valores: number[], e: number) {
   const antes = media(valores.slice(e - JANELA_MESES, e));
   const depois = media(valores.slice(e + 1, e + 1 + JANELA_MESES));
   return {
@@ -46,19 +56,52 @@ function mediasDasJanelas(valores: number[], e: number) {
   };
 }
 
-export function calcularImpacto(s: SerieProducao): ImpactoInstrumento {
+/** Controles da mesma família com produção anterior parecida; os mais próximos primeiro. */
+export function escolherControles(
+  s: SerieProducao,
+  reserva: ControleProducao[],
+  criterio: CriterioPareamento,
+): ControleProducao[] {
   const e = indiceEntrega(s);
-  const eq = mediasDasJanelas(s.mensal, e);
-  const ctrl = mediasDasJanelas(s.controle, e);
+  const alvo = janelas(s.mensal, e).antes;
+  if (alvo <= 0) return [];
+  const candidatos = reserva
+    .filter(
+      (c) =>
+        c.familia === s.familia &&
+        (criterio === "producao" ||
+          (c.uf === s.uf && c.habilitacao === s.habilitacao)),
+    )
+    .map((c) => ({ c, razao: janelas(c.mensal, e).antes / alvo }))
+    .filter((x) => x.razao > 0 && Math.abs(x.razao - 1) <= TOLERANCIA)
+    .sort((a, b) => Math.abs(a.razao - 1) - Math.abs(b.razao - 1))
+    .slice(0, MAX_CONTROLES)
+    .map((x) => x.c);
+  return candidatos.length >= MIN_CONTROLES ? candidatos : [];
+}
+
+export function calcularImpacto(
+  s: SerieProducao,
+  reserva: ControleProducao[],
+  criterio: CriterioPareamento,
+): ImpactoInstrumento {
+  const e = indiceEntrega(s);
+  const eq = janelas(s.mensal, e);
+  const controles = escolherControles(s, reserva, criterio);
+  const variacoes = controles
+    .map((c) => janelas(c.mensal, e).variacao)
+    .filter((v): v is number => v !== null);
+  const variacaoControle = variacoes.length ? media(variacoes) : null;
   return {
     serie: s,
     mediaAntes: eq.antes,
     mediaDepois: eq.depois,
     variacao: eq.variacao,
-    variacaoControle: ctrl.variacao,
+    controles,
+    variacaoControle,
     efeito:
-      eq.variacao !== null && ctrl.variacao !== null
-        ? eq.variacao - ctrl.variacao
+      eq.variacao !== null && variacaoControle !== null
+        ? eq.variacao - variacaoControle
         : null,
   };
 }
@@ -68,29 +111,35 @@ export interface PontoRelativo {
   mes: number;
   /** Média dos equipamentos, com a média dos 12 meses anteriores = 100. */
   indice: number;
-  /** Mesma curva do grupo de comparação, nos mesmos meses do calendário. */
+  /** Mesma curva dos estabelecimentos de comparação, nos mesmos meses do calendário. */
   indiceControle: number;
 }
 
-/** Curvas médias alinhadas pela entrega, em índice (cada série contra a própria base). */
+const normalizado = (valores: number[], e: number, mes: number) =>
+  (valores[e + mes] / media(valores.slice(e - JANELA_MESES, e))) * 100;
+
+/** Curvas médias alinhadas pela entrega, só dos equipamentos que têm comparação. */
 export function curvaRelativa(itens: ImpactoInstrumento[]): PontoRelativo[] {
-  const base = itens.filter((i) => i.mediaAntes > 0);
+  const base = itens.filter((i) => i.efeito !== null && i.mediaAntes > 0);
+  if (base.length === 0) return [];
   const pontos: PontoRelativo[] = [];
   for (let mes = -JANELA_MESES; mes <= JANELA_MESES; mes++) {
-    if (base.length === 0) break;
-    const indice = (serie: (i: ImpactoInstrumento) => number[]) =>
-      media(
-        base.map((i) => {
-          const e = indiceEntrega(i.serie);
-          const valores = serie(i);
-          const antes = media(valores.slice(e - JANELA_MESES, e));
-          return (valores[e + mes] / antes) * 100;
-        }),
-      );
     pontos.push({
       mes,
-      indice: indice((i) => i.serie.mensal),
-      indiceControle: indice((i) => i.serie.controle),
+      indice: media(
+        base.map((i) =>
+          normalizado(i.serie.mensal, indiceEntrega(i.serie), mes),
+        ),
+      ),
+      indiceControle: media(
+        base.map((i) =>
+          media(
+            i.controles.map((c) =>
+              normalizado(c.mensal, indiceEntrega(i.serie), mes),
+            ),
+          ),
+        ),
+      ),
     });
   }
   return pontos;
@@ -127,6 +176,7 @@ export function resumirImpacto(itens: ImpactoInstrumento[]) {
   const comEfeito = itens.filter((i) => i.efeito !== null);
   return {
     analisados: itens.length,
+    semComparacao: itens.length - comEfeito.length,
     variacaoMedia: media(comEfeito.map((i) => i.variacao as number)),
     variacaoControleMedia: media(
       comEfeito.map((i) => i.variacaoControle as number),

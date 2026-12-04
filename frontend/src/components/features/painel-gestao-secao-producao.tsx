@@ -5,14 +5,18 @@ import { PainelProducaoCurva } from "@/components/features/painel-producao-curva
 import { PainelProducaoTabela } from "@/components/features/painel-producao-tabela";
 import { RankingBarras } from "@/components/features/painel-gestao-ranking";
 import { PainelBloco } from "@/components/features/painel-tecnico-estrutura";
+import { cn } from "@/lib/utils";
 import {
   ENTREGA_MAX,
   ENTREGA_MIN,
+  gerarControlesFicticios,
   gerarProducaoFicticia,
 } from "@/lib/producao-ficticia";
 import {
   JANELA_MESES,
+  MIN_CONTROLES,
   calcularImpacto,
+  type CriterioPareamento,
   curvaRelativa,
   entregaNoPeriodo,
   impactoPorFamilia,
@@ -28,12 +32,19 @@ const pp = (v: number) =>
 
 export function PainelSecaoProducao() {
   const [familia, setFamilia] = useState<string | null>(null);
-  const todos = useMemo(
-    () =>
-      gerarProducaoFicticia()
-        .filter((s) => entregaNoPeriodo(s.entrega) && janelaCompleta(s))
-        .map(calcularImpacto),
+  const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
+  const dados = useMemo(
+    () => ({
+      series: gerarProducaoFicticia().filter(
+        (s) => entregaNoPeriodo(s.entrega) && janelaCompleta(s),
+      ),
+      reserva: gerarControlesFicticios(),
+    }),
     [],
+  );
+  const todos = useMemo(
+    () => dados.series.map((s) => calcularImpacto(s, dados.reserva, criterio)),
+    [dados, criterio],
   );
   const itens = familia
     ? todos.filter((i) => i.serie.familia === familia)
@@ -48,13 +59,44 @@ export function PainelSecaoProducao() {
       >
         Dados fictícios
       </p>
+      <div
+        role="group"
+        aria-label="Comparar com estabelecimentos de"
+        className="flex flex-wrap items-center gap-2 text-sm"
+      >
+        <span className="text-muted-foreground">Comparar com</span>
+        {(
+          [
+            ["producao", "Produção parecida"],
+            [
+              "producao_habilitacao_uf",
+              "Produção parecida, mesma habilitação e UF",
+            ],
+          ] as const
+        ).map(([valor, rotulo]) => (
+          <button
+            key={valor}
+            type="button"
+            aria-pressed={criterio === valor}
+            onClick={() => setCriterio(valor)}
+            className={cn(
+              "rounded-full border px-3 py-1 transition-colors",
+              criterio === valor
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card hover:bg-muted",
+            )}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
       <MetricStrip
         items={[
           {
             key: "analisados",
             label: "Equipamentos analisados",
             value: resumo.analisados,
-            detail: `Entregues de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
+            detail: `Entregues de ${ENTREGA_MIN} a ${ENTREGA_MAX} · ${resumo.semComparacao} sem comparação`,
           },
           {
             key: "variacao",
@@ -68,7 +110,7 @@ export function PainelSecaoProducao() {
             value: resumo.comEfeitoTotal
               ? pct(resumo.variacaoControleMedia)
               : "—",
-            detail: "Mesmos meses, sem entrega",
+            detail: `${MIN_CONTROLES} a 5 estabelecimentos por equipamento`,
           },
           {
             key: "efeito",

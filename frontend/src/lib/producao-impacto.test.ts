@@ -1,52 +1,109 @@
 import { describe, expect, it } from "vitest";
-import type { SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import {
   calcularImpacto,
   entregaNoPeriodo,
+  escolherControles,
   janelaCompleta,
 } from "@/lib/producao-impacto";
 
-const serie = (
-  entrega: string,
-  antes: number,
-  depois: number,
-  controle = 100,
-): SerieProducao => {
-  // início 2020-01; entrega em 2022-01 = índice 24
-  const mensal = Array.from({ length: 48 }, (_, i) =>
+// Início 2020-01; entrega em 2022-01 = índice 24; 48 meses de produção.
+const mensal = (antes: number, depois: number) =>
+  Array.from({ length: 48 }, (_, i) =>
     i < 24 ? antes : i === 24 ? 0 : depois,
   );
-  return {
-    id: "x",
-    instrumento: "1/2021",
-    familia: "Mamógrafo",
-    uf: "SP",
-    entrega,
-    inicio: "2020-01",
-    mensal,
-    controle: Array.from({ length: 48 }, (_, i) =>
-      i < 24 ? 100 : i === 24 ? 0 : controle,
-    ),
-  };
-};
+
+const serie = (
+  antes: number,
+  depois: number,
+  extra: Partial<SerieProducao> = {},
+): SerieProducao => ({
+  id: "x",
+  instrumento: "1/2021",
+  familia: "Mamógrafo",
+  uf: "SP",
+  habilitacao: "UNACON",
+  entrega: "2022-01",
+  inicio: "2020-01",
+  mensal: mensal(antes, depois),
+  ...extra,
+});
+
+let n = 0;
+const controle = (
+  antes: number,
+  depois: number,
+  extra: Partial<ControleProducao> = {},
+): ControleProducao => ({
+  id: `c${n++}`,
+  familia: "Mamógrafo",
+  uf: "SP",
+  habilitacao: "UNACON",
+  mensal: mensal(antes, depois),
+  ...extra,
+});
+
+const tres = () => [controle(100, 120), controle(105, 126), controle(95, 114)];
 
 describe("impacto da produção", () => {
-  it("compara 12 meses antes e depois, deixando o mês da entrega de fora", () => {
-    const r = calcularImpacto(serie("2022-01", 100, 150));
+  it("efeito líquido é a variação do equipamento menos a dos controles", () => {
+    const r = calcularImpacto(serie(100, 150), tres(), "producao");
     expect(r.mediaAntes).toBe(100);
     expect(r.mediaDepois).toBe(150);
-    expect(r.variacao).toBeCloseTo(50);
-  });
-
-  it("efeito líquido é a variação do equipamento menos a do grupo de comparação", () => {
-    const r = calcularImpacto(serie("2022-01", 100, 150, 120));
     expect(r.variacao).toBeCloseTo(50);
     expect(r.variacaoControle).toBeCloseTo(20);
     expect(r.efeito).toBeCloseTo(30);
   });
 
+  it("só aceita controles com produção anterior até 30% diferente", () => {
+    const reserva = [...tres(), controle(200, 200), controle(60, 60)];
+    expect(
+      escolherControles(serie(100, 150), reserva, "producao"),
+    ).toHaveLength(3);
+  });
+
+  it("escolhe no máximo 5, os mais próximos", () => {
+    const reserva = [100, 101, 102, 103, 104, 105, 106].map((v) =>
+      controle(v, v),
+    );
+    const escolhidos = escolherControles(serie(100, 150), reserva, "producao");
+    expect(escolhidos).toHaveLength(5);
+    expect(escolhidos.map((c) => c.mensal[0])).toEqual([
+      100, 101, 102, 103, 104,
+    ]);
+  });
+
+  it("pareia pela mesma habilitação e UF quando pedido", () => {
+    const reserva = [...tres(), controle(100, 120, { uf: "BA" })];
+    expect(
+      escolherControles(serie(100, 150), reserva, "producao"),
+    ).toHaveLength(4);
+    expect(
+      escolherControles(serie(100, 150), reserva, "producao_habilitacao_uf"),
+    ).toHaveLength(3);
+    const outra = escolherControles(
+      serie(100, 150, { habilitacao: "CACON" }),
+      reserva,
+      "producao_habilitacao_uf",
+    );
+    expect(outra).toEqual([]);
+  });
+
+  it("sem controles suficientes não há comparação nem efeito", () => {
+    const r = calcularImpacto(serie(100, 150), tres().slice(0, 2), "producao");
+    expect(r.controles).toEqual([]);
+    expect(r.efeito).toBeNull();
+  });
+
+  it("nunca usa controle de outra família", () => {
+    const reserva = tres().map((c) => ({ ...c, familia: "PET-CT" }));
+    expect(escolherControles(serie(100, 150), reserva, "producao")).toEqual([]);
+  });
+
   it("variação nula quando não havia produção antes", () => {
-    expect(calcularImpacto(serie("2022-01", 0, 80)).variacao).toBeNull();
+    const r = calcularImpacto(serie(0, 80), tres(), "producao");
+    expect(r.variacao).toBeNull();
+    expect(r.efeito).toBeNull();
   });
 
   it("só aceita entregas de 2022 a 2026", () => {
@@ -56,8 +113,8 @@ describe("impacto da produção", () => {
   });
 
   it("exige 12 meses de produção antes e depois", () => {
-    expect(janelaCompleta(serie("2022-01", 1, 1))).toBe(true);
-    expect(janelaCompleta(serie("2020-06", 1, 1))).toBe(false);
-    expect(janelaCompleta(serie("2023-12", 1, 1))).toBe(false);
+    expect(janelaCompleta(serie(1, 1))).toBe(true);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2020-06" }))).toBe(false);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2023-12" }))).toBe(false);
   });
 });
