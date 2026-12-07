@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PainelCartao } from "@/components/features/painel-gestao-cartao";
+import { PainelProducaoListaCasos } from "@/components/features/painel-producao-lista-casos";
 import { PainelProducaoCalendario } from "@/components/features/painel-producao-calendario";
 import { PainelProducaoCurva } from "@/components/features/painel-producao-curva";
 import {
@@ -32,6 +33,7 @@ export function PainelProducaoVisoes({
   localFiltrado: boolean;
 }) {
   const [escolhida, setEscolhida] = useState<Visao>("regular");
+  const [caso, setCaso] = useState<string | null>(null);
   const regulares = itens.filter(
     (i) => i.efeito !== null && i.mediaAntes > 0 && !i.retomada,
   );
@@ -46,6 +48,7 @@ export function PainelProducaoVisoes({
   ).filter(([, , n]) => n > 0);
   const atual = visoes.find(([v]) => v === escolhida)?.[0] ?? visoes[0]?.[0];
   const casos = atual === "retomada" ? retomadas : novos;
+  const escolhido = casos.find((c) => c.serie.id === caso) ?? null;
   return (
     <PainelCartao titulo="Produção antes e depois da entrega">
       {visoes.length > 1 && (
@@ -59,7 +62,10 @@ export function PainelProducaoVisoes({
               key={v}
               type="button"
               aria-pressed={atual === v}
-              onClick={() => setEscolhida(v)}
+              onClick={() => {
+                setEscolhida(v);
+                setCaso(null);
+              }}
               className={cn(
                 "rounded-full border px-3 py-1 transition-colors",
                 atual === v
@@ -84,10 +90,19 @@ export function PainelProducaoVisoes({
         />
       ) : localFiltrado ? (
         <PainelProducaoCalendario casos={casos} />
+      ) : escolhido ? (
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => setCaso(null)}
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            ← Voltar à lista
+          </button>
+          <PainelProducaoCalendario casos={[escolhido]} />
+        </div>
       ) : (
-        <p className="m-0 py-10 text-center text-sm text-muted-foreground">
-          Filtre por estabelecimento ou município para ver o gráfico.
-        </p>
+        <PainelProducaoListaCasos casos={casos} onEscolher={setCaso} />
       )}
     </PainelCartao>
   );

@@ -12,6 +12,7 @@ from collections import defaultdict
 from sqlalchemy.orm import Session
 
 from app.pipeline import producao_api as api
+from app.pipeline.texto import capitalizar_nome
 from app.repositories import producao as repo
 from app.schemas_producao import ControleProducaoRead, ProducaoRead, SemSerieProducaoRead, SerieProducaoRead
 
@@ -42,7 +43,7 @@ def montar_producao(db: Session) -> ProducaoRead:
     entregas = repo.entregas_por_familia(db, api.FAMILIAS_API)
     habilitacoes = repo.habilitacoes_mais_recentes(db)
     com_entrega = repo.cnes_com_entrega(db)
-    nomes = repo.nomes_por_cnes(db, {e.cnes for e in entregas})
+    cadastro = repo.cadastro_por_cnes(db, {e.cnes for e in entregas})
     familias = sorted({e.familia for e in entregas})
     candidatos = sorted(c for c, h in habilitacoes.items() if h.habilitacao and c not in com_entrega)
 
@@ -72,7 +73,8 @@ def montar_producao(db: Session) -> ProducaoRead:
                 id=id_unidade,
                 instrumento=e.nr_convenio,
                 cnes=e.cnes,
-                estabelecimento=nomes.get(e.cnes),
+                estabelecimento=cadastro[e.cnes].nome if e.cnes in cadastro else None,
+                municipio=capitalizar_nome(cadastro[e.cnes].municipio) if e.cnes in cadastro else None,
                 familia=e.familia,
                 uf=uf,
                 habilitacao=hab.habilitacao if hab else None,

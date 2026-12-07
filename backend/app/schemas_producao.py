@@ -10,6 +10,7 @@ class SerieProducaoRead(BaseModel):
     instrumento: str
     cnes: str
     estabelecimento: str | None = None
+    municipio: str | None = None
     familia: str
     uf: str
     habilitacao: str | None

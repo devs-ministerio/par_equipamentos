@@ -15,6 +15,7 @@ const serieSchema = z.object({
   instrumento: z.string(),
   cnes: z.string(),
   estabelecimento: z.string().nullable().default(null),
+  municipio: z.string().nullable().default(null),
   familia: z.string(),
   uf: z.string(),
   habilitacao: habilitacaoSchema,

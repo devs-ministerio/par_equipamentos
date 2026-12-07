@@ -101,15 +101,23 @@ def habilitacoes_mais_recentes(db: Session) -> dict[str, HabilitacaoAtual]:
     return resultado
 
 
-def nomes_por_cnes(db: Session, cnes: set[str]) -> dict[str, str]:
+@dataclass(frozen=True)
+class CadastroCnes:
+    nome: str
+    municipio: str | None
+
+
+def cadastro_por_cnes(db: Session, cnes: set[str]) -> dict[str, CadastroCnes]:
     if not cnes:
         return {}
     linhas = db.execute(
-        select(CnesEstabelecimento.cnes, CnesEstabelecimento.nome_estabelecimento).where(
-            CnesEstabelecimento.cnes.in_(cnes)
-        )
+        select(
+            CnesEstabelecimento.cnes,
+            CnesEstabelecimento.nome_estabelecimento,
+            CnesEstabelecimento.municipio,
+        ).where(CnesEstabelecimento.cnes.in_(cnes))
     )
-    return {c: n for c, n in linhas}
+    return {c: CadastroCnes(n, m) for c, n, m in linhas}
 
 
 def release_vigente(db: Session) -> str | None:

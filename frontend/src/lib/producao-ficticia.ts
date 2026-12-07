@@ -21,6 +21,7 @@ export interface SerieProducao {
   cnes: string;
   /** Nome do estabelecimento (CNES), quando conhecido. */
   estabelecimento?: string | null;
+  municipio?: string | null;
   familia: string;
   uf: string;
   /** Mês da entrega, `AAAA-MM`. */
