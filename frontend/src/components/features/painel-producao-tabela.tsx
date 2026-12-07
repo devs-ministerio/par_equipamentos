@@ -272,7 +272,7 @@ export function PainelProducaoTabela({
                 {cabecalho("uf", "UF")}
                 <TableHead>Instrumento</TableHead>
                 {cabecalho("entrega", "Entrega")}
-                <TableHead>Situação</TableHead>
+                <TableHead className="min-w-40">Situação</TableHead>
                 {cabecalho("antes", "Média antes", true)}
                 {cabecalho("depois", "Média depois", true)}
                 {cabecalho("variacao", "Variação", true)}
@@ -302,7 +302,7 @@ export function PainelProducaoTabela({
                   <TableCell className="tabular-nums">
                     {mesAno(l.entrega)}
                   </TableCell>
-                  <TableCell className="whitespace-normal">
+                  <TableCell className="min-w-40 whitespace-normal">
                     {l.selos.length === 0 ? (
                       <span className="text-muted-foreground">Regular</span>
                     ) : (
@@ -311,7 +311,7 @@ export function PainelProducaoTabela({
                           <span
                             key={x.rotulo}
                             title={x.detalhe}
-                            className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium"
+                            className="whitespace-nowrap rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium"
                           >
                             {x.rotulo}
                           </span>
