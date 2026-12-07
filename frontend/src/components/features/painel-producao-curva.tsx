@@ -12,7 +12,8 @@ export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
   if (pontos.length === 0)
     return (
       <p className="m-0 text-sm text-muted-foreground">
-        Nenhum equipamento com 12 meses antes e depois da entrega neste recorte.
+        Nenhum equipamento com 12 meses antes e o horizonte depois da entrega
+        neste recorte.
       </p>
     );
   const valores = pontos.flatMap((p) => [p.indice, p.indiceControle]);
@@ -73,7 +74,7 @@ export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
         >
           {[
             { de: -12, ate: -1, rotulo: "12 meses antes", fim: false },
-            { de: 1, ate: 12, rotulo: "12 meses depois", fim: true },
+            { de: 1, ate: mesMax, rotulo: `${mesMax} meses depois`, fim: true },
           ].map((f) => (
             <g key={f.rotulo}>
               <rect
@@ -181,7 +182,7 @@ export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
               ))}
             </g>
           )}
-          {MESES_EIXO.map((m) => (
+          {MESES_EIXO.filter((m) => m <= mesMax).map((m) => (
             <text
               key={m}
               x={x(m)}

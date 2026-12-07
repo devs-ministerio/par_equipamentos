@@ -15,7 +15,10 @@ import {
   gerarProducaoFicticia,
 } from "@/lib/producao-ficticia";
 import {
-  JANELA_MESES,
+  HORIZONTES,
+  type Horizonte,
+  MESES_ANTES,
+  MESES_DESCARTADOS,
   MIN_CONTROLES,
   calcularImpacto,
   type CriterioPareamento,
@@ -34,11 +37,15 @@ const pp = (v: number) =>
 
 export function PainelSecaoProducao({
   habilitacao,
+  instrumentos,
 }: {
   habilitacao: string | null;
+  /** Números dos instrumentos que passam nos filtros do painel. */
+  instrumentos: ReadonlySet<string>;
 }) {
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
+  const [horizonte, setHorizonte] = useState<Horizonte>(6);
   const real = useProducao();
   const ficticio = !real.isLoading && !real.data?.disponivel;
   const dados = useMemo(() => {
@@ -52,16 +59,25 @@ export function PainelSecaoProducao({
   const analisaveis = useMemo(
     () =>
       dados.series.filter(
-        (s) => entregaNoPeriodo(s.entrega) && janelaCompleta(s),
+        (s) => entregaNoPeriodo(s.entrega) && janelaCompleta(s, horizonte),
       ),
-    [dados],
+    [dados, horizonte],
   );
   const todos = useMemo(
     () =>
       analisaveis
+        .filter((s) => ficticio || instrumentos.has(s.instrumento))
         .filter((s) => !habilitacao || s.habilitacao === habilitacao)
-        .map((s) => calcularImpacto(s, dados.reserva, criterio)),
-    [analisaveis, dados.reserva, criterio, habilitacao],
+        .map((s) => calcularImpacto(s, dados.reserva, criterio, horizonte)),
+    [
+      analisaveis,
+      dados.reserva,
+      criterio,
+      horizonte,
+      habilitacao,
+      instrumentos,
+      ficticio,
+    ],
   );
   const itens = familia
     ? todos.filter((i) => i.serie.familia === familia)
@@ -115,6 +131,30 @@ export function PainelSecaoProducao({
           </button>
         ))}
       </div>
+      <div
+        role="group"
+        aria-label="Meses depois da entrega"
+        className="flex flex-wrap items-center gap-2 text-sm"
+      >
+        <span className="text-muted-foreground">Depois da entrega</span>
+        {HORIZONTES.map((h) => (
+          <button
+            key={h}
+            type="button"
+            aria-pressed={horizonte === h}
+            title={`Últimos ${MESES_DESCARTADOS} meses carregados ficam de fora`}
+            onClick={() => setHorizonte(h)}
+            className={cn(
+              "rounded-full border px-3 py-1 transition-colors",
+              horizonte === h
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card hover:bg-muted",
+            )}
+          >
+            {h} meses
+          </button>
+        ))}
+      </div>
       <MetricStrip
         items={[
           {
@@ -127,7 +167,7 @@ export function PainelSecaoProducao({
             key: "variacao",
             label: "Variação bruta",
             value: resumo.comEfeitoTotal ? pct(resumo.variacaoMedia) : "—",
-            detail: `${JANELA_MESES} meses depois contra ${JANELA_MESES} antes`,
+            detail: `${horizonte} meses depois contra ${MESES_ANTES} antes`,
           },
           {
             key: "comparacao",
@@ -142,7 +182,11 @@ export function PainelSecaoProducao({
             label: "Efeito líquido",
             value: resumo.comEfeitoTotal ? pp(resumo.efeitoMedio) : "—",
             detail: `${resumo.comEfeitoPositivo} de ${resumo.comEfeitoTotal} acima do grupo`,
-            variant: resumo.efeitoMedio > 0 ? "success" : "destructive",
+            variant: !resumo.comEfeitoTotal
+              ? undefined
+              : resumo.efeitoMedio > 0
+                ? "success"
+                : "destructive",
           },
         ]}
       />
@@ -151,7 +195,7 @@ export function PainelSecaoProducao({
           titulo="Produção antes e depois da entrega"
           apoio="Cada curva: média dos 12 meses anteriores = 100"
         >
-          <PainelProducaoCurva pontos={curvaRelativa(itens)} />
+          <PainelProducaoCurva pontos={curvaRelativa(itens, horizonte)} />
         </PainelCartao>
         <PainelCartao titulo="Efeito líquido por equipamento">
           <RankingBarras

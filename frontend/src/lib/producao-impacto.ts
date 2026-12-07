@@ -6,8 +6,13 @@ import {
   type SerieProducao,
 } from "@/lib/producao-ficticia";
 
-/** Meses comparados antes e depois da entrega (a entrega fica fora das duas janelas). */
-export const JANELA_MESES = 12;
+/** Meses de base antes da entrega (a entrega fica fora das duas janelas). */
+export const MESES_ANTES = 12;
+/** Horizontes do "depois", em meses; cada entrega é medida no horizonte escolhido. */
+export const HORIZONTES = [3, 6, 12] as const;
+export type Horizonte = (typeof HORIZONTES)[number];
+/** Últimos meses da produção carregada, ainda incompletos por atraso de registro. */
+export const MESES_DESCARTADOS = 2;
 /** Estabelecimentos de comparação por equipamento: mínimo para valer e máximo usado. */
 export const MIN_CONTROLES = 3;
 export const MAX_CONTROLES = 5;
@@ -18,6 +23,8 @@ export type CriterioPareamento = "producao" | "producao_habilitacao_uf";
 
 export interface ImpactoInstrumento {
   serie: SerieProducao;
+  /** Meses depois da entrega usados na comparação. */
+  horizonte: Horizonte;
   /** Nenhuma produção de 2020 até o mês anterior à entrega (serviço novo). */
   semProducaoAntes: boolean;
   mediaAntes: number;
@@ -37,20 +44,29 @@ const media = (v: number[]) => v.reduce((a, b) => a + b, 0) / (v.length || 1);
 const indiceEntrega = (s: SerieProducao) =>
   indiceDeAAAAMM(s.entrega) - indiceDeAAAAMM(s.inicio);
 
-/** Só entram entregas de 2022 a 2026 com as duas janelas completas na produção carregada. */
+/** Só entram entregas de 2022 a 2026. */
 export function entregaNoPeriodo(entrega: string): boolean {
   const ano = Number(entrega.slice(0, 4));
   return ano >= ENTREGA_MIN && ano <= ENTREGA_MAX;
 }
 
-export function janelaCompleta(s: SerieProducao): boolean {
+/** Tem os 12 meses antes e o horizonte depois, sem usar os meses finais incompletos. */
+export function janelaCompleta(
+  s: SerieProducao,
+  horizonte: Horizonte,
+): boolean {
   const e = indiceEntrega(s);
-  return e - JANELA_MESES >= 0 && e + JANELA_MESES < s.mensal.length;
+  return (
+    e - MESES_ANTES >= 0 && e + horizonte < s.mensal.length - MESES_DESCARTADOS
+  );
 }
 
-function janelas(valores: number[], e: number) {
-  const antes = media(valores.slice(e - JANELA_MESES, e));
-  const depois = media(valores.slice(e + 1, e + 1 + JANELA_MESES));
+const mediaAntes = (valores: number[], e: number) =>
+  media(valores.slice(e - MESES_ANTES, e));
+
+function janelas(valores: number[], e: number, horizonte: Horizonte) {
+  const antes = media(valores.slice(e - MESES_ANTES, e));
+  const depois = media(valores.slice(e + 1, e + 1 + horizonte));
   return {
     antes,
     depois,
@@ -65,7 +81,7 @@ export function escolherControles(
   criterio: CriterioPareamento,
 ): ControleProducao[] {
   const e = indiceEntrega(s);
-  const alvo = janelas(s.mensal, e).antes;
+  const alvo = mediaAntes(s.mensal, e);
   if (alvo <= 0) return [];
   const candidatos = reserva
     .filter(
@@ -76,7 +92,7 @@ export function escolherControles(
             c.uf === s.uf &&
             c.habilitacao === s.habilitacao)),
     )
-    .map((c) => ({ c, razao: janelas(c.mensal, e).antes / alvo }))
+    .map((c) => ({ c, razao: mediaAntes(c.mensal, e) / alvo }))
     .filter((x) => x.razao > 0 && Math.abs(x.razao - 1) <= TOLERANCIA)
     .sort((a, b) => Math.abs(a.razao - 1) - Math.abs(b.razao - 1))
     .slice(0, MAX_CONTROLES)
@@ -88,16 +104,18 @@ export function calcularImpacto(
   s: SerieProducao,
   reserva: ControleProducao[],
   criterio: CriterioPareamento,
+  horizonte: Horizonte = 12,
 ): ImpactoInstrumento {
   const e = indiceEntrega(s);
-  const eq = janelas(s.mensal, e);
+  const eq = janelas(s.mensal, e, horizonte);
   const controles = escolherControles(s, reserva, criterio);
   const variacoes = controles
-    .map((c) => janelas(c.mensal, e).variacao)
+    .map((c) => janelas(c.mensal, e, horizonte).variacao)
     .filter((v): v is number => v !== null);
   const variacaoControle = variacoes.length ? media(variacoes) : null;
   return {
     serie: s,
+    horizonte,
     semProducaoAntes: s.mensal.slice(0, e).every((v) => v === 0),
     mediaAntes: eq.antes,
     mediaDepois: eq.depois,
@@ -121,14 +139,17 @@ export interface PontoRelativo {
 }
 
 const normalizado = (valores: number[], e: number, mes: number) =>
-  (valores[e + mes] / media(valores.slice(e - JANELA_MESES, e))) * 100;
+  (valores[e + mes] / media(valores.slice(e - MESES_ANTES, e))) * 100;
 
 /** Curvas médias alinhadas pela entrega, só dos equipamentos que têm comparação. */
-export function curvaRelativa(itens: ImpactoInstrumento[]): PontoRelativo[] {
+export function curvaRelativa(
+  itens: ImpactoInstrumento[],
+  horizonte: Horizonte,
+): PontoRelativo[] {
   const base = itens.filter((i) => i.efeito !== null && i.mediaAntes > 0);
   if (base.length === 0) return [];
   const pontos: PontoRelativo[] = [];
-  for (let mes = -JANELA_MESES; mes <= JANELA_MESES; mes++) {
+  for (let mes = -MESES_ANTES; mes <= horizonte; mes++) {
     pontos.push({
       mes,
       indice: media(

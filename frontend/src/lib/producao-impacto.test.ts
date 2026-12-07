@@ -126,8 +126,17 @@ describe("impacto da produção", () => {
   });
 
   it("exige 12 meses de produção antes e depois", () => {
-    expect(janelaCompleta(serie(1, 1))).toBe(true);
-    expect(janelaCompleta(serie(1, 1, { entrega: "2020-06" }))).toBe(false);
-    expect(janelaCompleta(serie(1, 1, { entrega: "2023-12" }))).toBe(false);
+    expect(janelaCompleta(serie(1, 1), 12)).toBe(true);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2020-06" }), 12)).toBe(false);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2023-12" }), 12)).toBe(false);
+  });
+
+  it("horizonte menor aceita entrega mais recente e os 2 últimos meses não contam", () => {
+    // 48 meses: último usável = índice 45; entrega em 2023-09 = índice 44.
+    const recente = serie(1, 1, { entrega: "2023-09" });
+    expect(janelaCompleta(recente, 12)).toBe(false);
+    expect(janelaCompleta(recente, 3)).toBe(false);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 3)).toBe(true);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 6)).toBe(false);
   });
 });
