@@ -133,10 +133,10 @@ export function PainelSecaoProducao({
       )}
       <div
         role="group"
-        aria-label="Grupo de comparação"
+        aria-label="Comparar com"
         className="flex flex-wrap items-center gap-2 text-sm"
       >
-        <span className="text-muted-foreground">Grupo de comparação</span>
+        <span className="text-muted-foreground">Comparar com</span>
         {(
           [
             ["producao", "Estabelecimento com produção similar"],
@@ -201,12 +201,12 @@ export function PainelSecaoProducao({
           },
           {
             key: "comparacao",
-            label: "Grupo de comparação",
+            label: "Estabelecimentos semelhantes",
             value: resumo.comEfeitoTotal
               ? pct(resumo.variacaoControleMedia)
               : "—",
             detail: resumo.comEfeitoTotal
-              ? `${MIN_CONTROLES} a 5 estabelecimentos comparados`
+              ? `${MIN_CONTROLES} a 5 estabelecimentos sem entrega, com produção média parecida`
               : "Sem estabelecimentos suficientes para comparar",
           },
           {

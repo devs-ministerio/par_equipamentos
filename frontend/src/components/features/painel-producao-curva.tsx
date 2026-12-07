@@ -79,7 +79,7 @@ export function PainelProducaoCurva({
           onPointerMove={aoMover}
           onPointerLeave={() => setMesAtivo(null)}
           role="img"
-          aria-label="Produção média antes e depois da entrega do equipamento, com o grupo de comparação"
+          aria-label="Produção média antes e depois da entrega do equipamento, com os estabelecimentos semelhantes"
         >
           {[
             { de: -12, ate: -1, rotulo: "12 meses antes", fim: false },
@@ -245,7 +245,7 @@ export function PainelProducaoCurva({
         </li>
         <li className="flex items-center gap-2">
           <span className="h-0 w-6 border-t-2 border-dashed border-[var(--painel-chart-ardosia)]" />
-          Grupo de comparação
+          Estabelecimentos semelhantes
         </li>
       </ul>
     </div>
