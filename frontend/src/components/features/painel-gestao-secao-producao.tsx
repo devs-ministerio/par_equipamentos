@@ -7,7 +7,6 @@ import { PainelBloco } from "@/components/features/painel-tecnico-estrutura";
 import { useProducao } from "@/hooks/useProducao";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { normalizarTexto } from "@/utils/texto";
 import {
   ENTREGA_MAX,
   ENTREGA_MIN,
@@ -42,12 +41,6 @@ const pct = (v: number) =>
 const pp = (v: number) =>
   `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`;
 
-/** Compara o equipamento do filtro (nome canônico) com a família da produção, sem acento, hífen nem barra. */
-const mesmoEquipamento = (familia: string, filtro: string) => {
-  const limpo = (t: string) => normalizarTexto(t).replace(/[^a-z0-9]/g, "");
-  return limpo(familia) === limpo(filtro);
-};
-
 function rotuloEstabelecimento(itens: ImpactoInstrumento[]): string {
   const cnes = new Set(itens.map((i) => i.serie.cnes));
   if (cnes.size !== 1) return "Estabelecimentos com entregas";
@@ -56,15 +49,15 @@ function rotuloEstabelecimento(itens: ImpactoInstrumento[]): string {
 
 export function PainelSecaoProducao({
   habilitacao,
-  equipamento,
+  filtroFamilia,
   instrumentos,
   etapas,
   cnesFiltrado,
   onFiltrarCnes,
 }: {
   habilitacao: string | null;
-  /** Equipamento do filtro do painel: a produção só considera a unidade desse equipamento, não os outros itens do instrumento. */
-  equipamento: string | null;
+  /** Filtros por equipamento do painel (equipamento, classe e família do gráfico); `null` quando nenhum está ativo. */
+  filtroFamilia: ((familia: string) => boolean) | null;
   /** Números dos instrumentos que passam nos filtros do painel. */
   instrumentos: ReadonlySet<string>;
   /** Etapas por instrumento: só entra equipamento em operação. */
@@ -109,7 +102,7 @@ export function PainelSecaoProducao({
         (ficticio ||
           (instrumentos.has(x.instrumento) && emOperacao.has(x.instrumento))) &&
         (!habilitacao || x.habilitacao === habilitacao) &&
-        (!equipamento || mesmoEquipamento(x.familia, equipamento)) &&
+        (!filtroFamilia || filtroFamilia(x.familia)) &&
         (!nome || x.familia === nome) &&
         (!cnes || x.cnes === cnes),
     });
@@ -121,7 +114,7 @@ export function PainelSecaoProducao({
       criterio,
       horizonte,
       habilitacao,
-      equipamento,
+      filtroFamilia,
       instrumentos,
       emOperacao,
       ficticio,

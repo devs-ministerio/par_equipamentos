@@ -29,6 +29,7 @@ const semSerieSchema = z.object({
   id: z.string(),
   instrumento: z.string(),
   cnes: z.string(),
+  estabelecimento: z.string().nullable().default(null),
   familia: z.string(),
   uf: z.string(),
   habilitacao: habilitacaoSchema,
@@ -68,6 +69,7 @@ export interface EntregaSemSerie {
   id: string;
   instrumento: string;
   cnes: string;
+  estabelecimento?: string | null;
   familia: string;
   uf: string;
   habilitacao: Habilitacao | null;

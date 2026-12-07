@@ -8,6 +8,7 @@ import { useMonitoramentoInstrumentos } from "@/hooks/useInstrumentosMonitorados
 import { useConveniosLista } from "@/hooks/useConveniosLista";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useMonitoramentoInternoFiltros } from "@/hooks/use-monitoramento-interno-filtros";
+import { filtroDeFamilia } from "@/lib/painel-gestao-familia";
 import { rotulosEquipamentoDoInstrumento } from "@/lib/monitoramento-filtro-equipamentos";
 import { PainelGestaoFiltros } from "@/components/features/painel-gestao-filtros";
 import { PainelGestaoRecortes } from "@/components/features/painel-gestao-recortes";
@@ -91,15 +92,40 @@ export function MonitoramentoPainelPage() {
     const valor = anoSelecionado(referencia) === ano ? null : ano;
     filtros.setPeriodo(valor, valor, valor ? referencia : "ano_instrumento");
   };
+  // Filtros por equipamento valem também por item, não só pelo instrumento.
+  const filtroFamilia = useMemo(
+    () =>
+      filtroDeFamilia({
+        equipamento: filtros.equipamento,
+        classe: filtros.classeEquipamento,
+        familiaLocal: locais.familia ?? null,
+      }),
+    [filtros.equipamento, filtros.classeEquipamento, locais.familia],
+  );
   const equipamentosPorNumero = useMemo(
     () =>
       new Map(
         (convenios ?? []).map((item) => [
           item.numero,
-          rotulosEquipamentoDoInstrumento(item.equipamentos),
+          rotulosEquipamentoDoInstrumento(item.equipamentos).filter(
+            (rotulo) => !filtroFamilia || filtroFamilia(rotulo),
+          ),
         ]),
       ),
-    [convenios],
+    [convenios, filtroFamilia],
+  );
+  const resumoPorItem = useMemo(
+    () =>
+      resumo && filtroFamilia
+        ? {
+            ...resumo,
+            equipamentos_por_instrumento:
+              resumo.equipamentos_por_instrumento.filter((l) =>
+                filtroFamilia(l.familia),
+              ),
+          }
+        : resumo,
+    [resumo, filtroFamilia],
   );
 
   if (
@@ -138,7 +164,11 @@ export function MonitoramentoPainelPage() {
     resumo,
     locais,
   );
-  const d = derivarPainel(instrumentosFiltrados, resumo, convenios);
+  const d = derivarPainel(
+    instrumentosFiltrados,
+    resumoPorItem ?? resumo,
+    convenios,
+  );
   const comum = { d, filtros, locais, alternarLocal };
   return (
     <div className="space-y-6 pb-8">
@@ -176,7 +206,7 @@ export function MonitoramentoPainelPage() {
         />
         <PainelSecaoProducao
           habilitacao={filtros.habilitacao}
-          equipamento={filtros.equipamento}
+          filtroFamilia={filtroFamilia}
           cnesFiltrado={filtros.cnes}
           onFiltrarCnes={filtros.setCnes}
           etapas={resumo.etapas_por_instrumento}

@@ -302,6 +302,7 @@ export function PainelProducaoCalendario({ casos }: { casos: CasoEspecial[] }) {
               <span className="font-medium">
                 {c.serie.estabelecimento ?? "Estabelecimento"}
                 {exibidos.length > 1 ? ` · ${c.serie.familia}` : ""}
+                {` (${c.serie.cnes})`}
               </span>
             </span>
           </li>

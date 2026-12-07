@@ -24,6 +24,7 @@ export interface EntregaSemProducao {
   id: string;
   instrumento: string;
   cnes: string;
+  estabelecimento?: string | null;
   familia: string;
   uf: string;
   entrega: string;
@@ -118,6 +119,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
       id: s.id,
       instrumento: s.instrumento,
       cnes: s.cnes,
+      estabelecimento: s.estabelecimento ?? null,
       familia: s.familia,
       uf: s.uf,
       entrega: s.entrega,
@@ -133,6 +135,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
               id: s.id,
               instrumento: s.instrumento,
               cnes: s.cnes,
+              estabelecimento: s.estabelecimento ?? null,
               familia: s.familia,
               uf: s.uf,
               entrega: s.entrega,

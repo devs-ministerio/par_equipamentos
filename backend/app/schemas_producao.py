@@ -26,6 +26,7 @@ class SemSerieProducaoRead(BaseModel):
     id: str
     instrumento: str
     cnes: str
+    estabelecimento: str | None = None
     familia: str
     uf: str
     habilitacao: str | None

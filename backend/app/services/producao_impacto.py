@@ -60,6 +60,7 @@ def montar_producao(db: Session) -> ProducaoRead:
                     id=id_unidade,
                     instrumento=e.nr_convenio,
                     cnes=e.cnes,
+                    estabelecimento=cadastro[e.cnes].nome if e.cnes in cadastro else None,
                     familia=e.familia,
                     uf=uf,
                     habilitacao=hab.habilitacao if hab else None,

@@ -28,6 +28,7 @@ export function PainelProducaoSemProducao({
             <TableRow>
               <TableHead>Instrumento</TableHead>
               <TableHead>CNES</TableHead>
+              <TableHead>Estabelecimento</TableHead>
               <TableHead>UF</TableHead>
               <TableHead>Equipamento</TableHead>
               <TableHead>Entrega</TableHead>
@@ -40,6 +41,9 @@ export function PainelProducaoSemProducao({
               <TableRow key={`${i.id}-${i.motivo}`}>
                 <TableCell className="tabular-nums">{i.instrumento}</TableCell>
                 <TableCell className="tabular-nums">{i.cnes}</TableCell>
+                <TableCell className="whitespace-normal">
+                  {i.estabelecimento ?? "—"}
+                </TableCell>
                 <TableCell>{i.uf}</TableCell>
                 <TableCell>
                   {i.familia}
