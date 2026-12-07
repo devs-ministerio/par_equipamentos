@@ -10,6 +10,7 @@ import os
 import re
 import secrets
 import subprocess
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -91,50 +92,71 @@ def gravar_privado(path: Path, conteudo: str) -> None:
         arquivo.write(conteudo)
 
 
+# O Neon marca cada coluna com `SET (pg_attver=N)`, parâmetro que um PostgreSQL comum não reconhece.
+_ATTVER = re.compile(rb"^ALTER TABLE ONLY \S+ ALTER COLUMN \S+ SET \(pg_attver=\d+\);\s*$")
+
+
 def stream_clone(origem: str, destino: str, snapshot: str) -> None:
+    """pg_dump (somente leitura) → pg_restore em SQL → filtro do `pg_attver` → psql numa transação."""
     env_origem = ambiente_pg(origem)
     env_origem["PGOPTIONS"] = "-c default_transaction_read_only=on"
     env_destino = ambiente_pg(destino)
-    with subprocess.Popen(
-        ["pg_dump", "--format=custom", "--no-owner", "--no-privileges", "--snapshot=" + snapshot],
-        env=env_origem,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    ) as dump:
-        with subprocess.Popen(
-            [
-                "pg_restore",
-                "--dbname=" + (make_url(destino).database or ""),
-                "--no-owner",
-                "--no-privileges",
-                "--exit-on-error",
-                "--single-transaction",
-            ],
+    # stderr pode conter dado bruto em erro de COPY: vai para arquivos temporários e nunca é impresso.
+    with tempfile.TemporaryFile() as err_dump, tempfile.TemporaryFile() as err_restore, tempfile.TemporaryFile() as err_psql:
+        dump = subprocess.Popen(
+            ["pg_dump", "--format=custom", "--no-owner", "--no-privileges", "--snapshot=" + snapshot],
+            env=env_origem,
+            stdout=subprocess.PIPE,
+            stderr=err_dump,
+        )
+        restore = subprocess.Popen(
+            ["pg_restore", "--no-owner", "--no-privileges", "-f", "-"],
             env=env_destino,
             stdin=dump.stdout,
+            stdout=subprocess.PIPE,
+            stderr=err_restore,
+        )
+        if dump.stdout:
+            dump.stdout.close()
+        psql = subprocess.Popen(
+            ["psql", "-X", "-q", "--single-transaction", "-v", "ON_ERROR_STOP=1", "--dbname=" + (make_url(destino).database or "")],
+            env=env_destino,
+            stdin=subprocess.PIPE,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-        ) as restore:
-            if dump.stdout:
-                dump.stdout.close()
-                dump.stdout = None
-            # stderr pode conter dado bruto em erro de COPY: nunca imprimir.
-            _, erro_restore = restore.communicate(timeout=600)
-            _, erro_dump = dump.communicate(timeout=600)
-            if restore.returncode != 0 or dump.returncode != 0:
-                # Só categorias fixas: stderr bruto pode incluir dados de COPY.
-                categorias = (
-                    b"permission denied",
-                    b"version mismatch",
-                    b"snapshot",
-                    b"row-level security",
-                    b"does not exist",
-                    b"unrecognized configuration",
-                    b"connection",
-                )
-                causas = [c.decode() for c in categorias if c in (erro_restore + erro_dump).lower()]
-                print("Falha de stream: " + (", ".join(causas) or "erro não classificado"), flush=True)
-                raise RuntimeError("Dump/restore falhou; base não liberada para o app.")
+            stderr=err_psql,
+        )
+        assert restore.stdout is not None and psql.stdin is not None
+        try:
+            for linha in restore.stdout:
+                if not _ATTVER.match(linha):
+                    psql.stdin.write(linha)
+        except BrokenPipeError:
+            pass
+        finally:
+            try:
+                psql.stdin.close()
+            except BrokenPipeError:
+                pass
+        codigos = (psql.wait(timeout=1800), restore.wait(timeout=60), dump.wait(timeout=60))
+        if any(codigos):
+            erros = b""
+            for arq in (err_dump, err_restore, err_psql):
+                arq.seek(0)
+                erros += arq.read().lower()
+            # Só categorias fixas: stderr bruto pode incluir dados de COPY.
+            categorias = (
+                b"permission denied",
+                b"version mismatch",
+                b"snapshot",
+                b"row-level security",
+                b"does not exist",
+                b"unrecognized configuration",
+                b"unrecognized parameter",
+                b"connection",
+            )
+            causas = [c.decode() for c in categorias if c in erros]
+            print("Falha de stream: " + (", ".join(causas) or "erro não classificado"), flush=True)
+            raise RuntimeError("Dump/restore falhou; base não liberada para o app.")
 
 
 def criar_banco(admin: psycopg.Connection, nome: str, template: str | None = None) -> None:

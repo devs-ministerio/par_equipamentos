@@ -48,7 +48,10 @@ class ProtecaoTexto:
             if nome.strip()
         }
         self.padrao = (
-            re.compile("|".join(re.escape(nome) for nome in sorted(self.pessoas, key=len, reverse=True)), re.I)
+            re.compile(
+                r"(?<!\w)(?:" + "|".join(re.escape(nome) for nome in sorted(self.pessoas, key=len, reverse=True)) + r")(?!\w)",
+                re.I,
+            )
             if self.pessoas
             else None
         )
@@ -110,6 +113,8 @@ def proteger_banco(conexao: psycopg.Connection, nomes_tabelas: list[str]) -> dic
         raise ValueError("Proteção permitida somente em loopback.")
     if not conexao.info.dbname.startswith("sigeo_homologacao_base_"):
         raise ValueError("Proteção exige a nova base local de homologação.")
+    # Tabelas append-only têm gatilho que barra UPDATE; só nesta cópia local o gatilho fica de fora.
+    conexao.execute("SET LOCAL session_replication_role = replica")
     nomes: list[str] = []
     for tabela, colunas_pessoa in PESSOAS.items():
         if tabela in nomes_tabelas:
@@ -140,8 +145,21 @@ def proteger_banco(conexao: psycopg.Connection, nomes_tabelas: list[str]) -> dic
             (tabela,),
         ).fetchall()
         if len(pk) != 1:
-            raise ValueError("Tabela sem chave primária simples; proteção deve ser revisada.")
-        campos = [nome for nome, _ in colunas if nome != pk[0][0]]
+            # Chave composta só é aceita quando todo texto da tabela faz parte da chave (nada a proteger).
+            if any(nome not in {c[0] for c in pk} for nome, _ in colunas):
+                raise ValueError("Tabela sem chave primária simples; proteção deve ser revisada.")
+            continue
+        # Colunas sob CHECK (valores de catálogo) não carregam dado pessoal e quebrariam a restrição.
+        sob_check = {
+            r[0]
+            for r in conexao.execute(
+                "SELECT a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=ANY(c.conkey) WHERE c.contype='c' AND c.conrelid=('public.'||quote_ident(%s))::regclass",
+                (tabela,),
+            )
+        }
+        campos = [nome for nome, _ in colunas if nome != pk[0][0] and nome not in sob_check]
+        if not campos:
+            continue
         tipos = {nome: tipo for nome, tipo in colunas}
         alterados[tabela] = 0
         consulta = sql.SQL("SELECT {} FROM {}").format(
@@ -191,4 +209,5 @@ def proteger_banco(conexao: psycopg.Connection, nomes_tabelas: list[str]) -> dic
                     alterados[tabela] += len(lote)
     if "user" in nomes_tabelas:
         conexao.execute('UPDATE "user" SET activation_expires_at=NULL, failed_login_attempts=0, locked_until=NULL')
+    conexao.execute("SET LOCAL session_replication_role = origin")
     return alterados
