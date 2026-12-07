@@ -9,10 +9,11 @@ import {
   type Horizonte,
   type ImpactoInstrumento,
 } from "@/lib/producao-impacto";
-import type { CasoEspecial } from "@/lib/producao-recorte";
+import { PainelProducaoListaSemProducao } from "@/components/features/painel-producao-lista-sem-producao";
+import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte";
 import { cn } from "@/lib/utils";
 
-type Visao = "regular" | "retomada" | "servico_novo";
+type Visao = "regular" | "retomada" | "servico_novo" | "sem_producao";
 
 const soma = (xs: { quantidade: number }[]) =>
   xs.reduce((t, x) => t + x.quantidade, 0);
@@ -21,6 +22,7 @@ const soma = (xs: { quantidade: number }[]) =>
 export function PainelProducaoVisoes({
   itens,
   especiais,
+  semProducao,
   horizonte,
   rotuloEquipamento,
   cnesFiltrado,
@@ -28,6 +30,7 @@ export function PainelProducaoVisoes({
 }: {
   itens: ImpactoInstrumento[];
   especiais: CasoEspecial[];
+  semProducao: EntregaSemProducao[];
   horizonte: Horizonte;
   rotuloEquipamento: string;
   cnesFiltrado: string | null;
@@ -44,6 +47,7 @@ export function PainelProducaoVisoes({
       ["regular", "Regular", soma(regulares.map((i) => i.serie))],
       ["retomada", "Retomada após parada", soma(retomadas.map((c) => c.serie))],
       ["servico_novo", "Serviço novo", soma(novos.map((c) => c.serie))],
+      ["sem_producao", "Sem produção", soma(semProducao)],
     ] as const
   ).filter(([, , n]) => n > 0);
   const atual = visoes.find(([v]) => v === escolhida)?.[0] ?? visoes[0]?.[0];
@@ -53,7 +57,7 @@ export function PainelProducaoVisoes({
     : [];
   const exibidos = doCnes.length ? doCnes : todos.length === 1 ? todos : [];
   const voltar =
-    atual !== "regular" && atual !== undefined && cnesFiltrado ? (
+    (atual === "retomada" || atual === "servico_novo") && cnesFiltrado ? (
       <button
         type="button"
         onClick={() => onFiltrarCnes(null)}
@@ -97,6 +101,8 @@ export function PainelProducaoVisoes({
           entrega={dataUnicaDaEntrega(itens)}
           rotuloEquipamento={rotuloEquipamento}
         />
+      ) : atual === "sem_producao" ? (
+        <PainelProducaoListaSemProducao itens={semProducao} />
       ) : exibidos.length ? (
         <PainelProducaoCalendario casos={exibidos} />
       ) : (

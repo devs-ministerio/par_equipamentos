@@ -234,6 +234,7 @@ export function PainelSecaoProducao({
         <PainelProducaoVisoes
           itens={itens}
           especiais={recorte.especiais}
+          semProducao={recorte.semProducao}
           horizonte={horizonte}
           rotuloEquipamento={rotuloEstabelecimento(itens)}
           cnesFiltrado={cnesFiltrado}
