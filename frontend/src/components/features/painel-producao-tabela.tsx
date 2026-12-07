@@ -202,7 +202,7 @@ function montarLinhas(
       selos: [
         s.motivo === "sem_registro"
           ? {
-              rotulo: "Sem registro",
+              rotulo: SELO_SEM_PRODUCAO.rotulo,
               detalhe:
                 "O CNES não tem série de produção para este equipamento.",
             }
