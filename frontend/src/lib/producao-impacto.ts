@@ -11,8 +11,6 @@ export const MESES_ANTES = 12;
 /** Horizontes do "depois", em meses; cada entrega é medida no horizonte escolhido. */
 export const HORIZONTES = [3, 6, 12] as const;
 export type Horizonte = (typeof HORIZONTES)[number];
-/** Últimos meses da produção carregada, ainda incompletos por atraso de registro. */
-export const MESES_DESCARTADOS = 2;
 /** Estabelecimentos de comparação por equipamento: mínimo para valer e máximo usado. */
 export const MIN_CONTROLES = 2;
 export const MAX_CONTROLES = 5;
@@ -56,9 +54,7 @@ export function janelaCompleta(
   horizonte: Horizonte,
 ): boolean {
   const e = indiceEntrega(s);
-  return (
-    e - MESES_ANTES >= 0 && e + horizonte < s.mensal.length - MESES_DESCARTADOS
-  );
+  return e - MESES_ANTES >= 0 && e + horizonte < s.mensal.length;
 }
 
 const mediaAntes = (valores: number[], e: number) =>

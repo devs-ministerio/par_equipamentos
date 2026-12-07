@@ -142,13 +142,13 @@ describe("impacto da produção", () => {
     expect(janelaCompleta(serie(1, 1, { entrega: "2023-12" }), 12)).toBe(false);
   });
 
-  it("horizonte menor aceita entrega mais recente e os 2 últimos meses não contam", () => {
-    // 48 meses: último usável = índice 45; entrega em 2023-09 = índice 44.
+  it("horizonte menor aceita entrega mais recente e usa todos os meses carregados", () => {
+    // 48 meses: último índice = 47; entrega em 2023-09 = índice 44.
     const recente = serie(1, 1, { entrega: "2023-09" });
     expect(janelaCompleta(recente, 12)).toBe(false);
-    expect(janelaCompleta(recente, 3)).toBe(false);
-    expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 3)).toBe(true);
-    expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 6)).toBe(false);
+    expect(janelaCompleta(recente, 3)).toBe(true);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 6)).toBe(true);
+    expect(janelaCompleta(serie(1, 1, { entrega: "2023-07" }), 6)).toBe(false);
   });
 
   it("variação bruta vale mesmo sem grupo de comparação", () => {

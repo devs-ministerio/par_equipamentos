@@ -1,7 +1,6 @@
 import type { SerieProducao, ControleProducao } from "@/lib/producao-ficticia";
 import type { EntregaSemSerie } from "@/services/monitoramento-producao";
 import {
-  MESES_DESCARTADOS,
   calcularImpacto,
   entregaNoPeriodo,
   janelaCompleta,
@@ -80,7 +79,7 @@ function motivoDaSerie(s: SerieProducao): MotivoSemProducao | null {
   const e = indiceDeAAAAMM(s.entrega) - indiceDeAAAAMM(s.inicio);
   if (e > 0 && s.mensal.slice(0, e).every((v) => v === 0))
     return "sem_producao_antes";
-  const depois = s.mensal.slice(e + 1, s.mensal.length - MESES_DESCARTADOS);
+  const depois = s.mensal.slice(e + 1);
   if (depois.length > 0 && depois.every((v) => v === 0))
     return "sem_producao_depois";
   return null;

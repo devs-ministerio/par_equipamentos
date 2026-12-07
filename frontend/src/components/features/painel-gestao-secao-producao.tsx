@@ -18,7 +18,6 @@ import {
   HORIZONTES,
   type Horizonte,
   MESES_ANTES,
-  MESES_DESCARTADOS,
   MIN_CONTROLES,
   type CriterioPareamento,
   curvaRelativa,
@@ -174,7 +173,6 @@ export function PainelSecaoProducao({
             key={h}
             type="button"
             aria-pressed={horizonte === h}
-            title={`Últimos ${MESES_DESCARTADOS} meses carregados ficam de fora`}
             onClick={() => setHorizonte(h)}
             className={cn(
               "rounded-full border px-3 py-1 transition-colors",
