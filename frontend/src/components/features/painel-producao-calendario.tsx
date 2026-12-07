@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from "react";
-import type { CasoEspecial } from "@/lib/producao-recorte";
+import type { CasoEspecial } from "@/lib/producao-recorte-tipos";
 
 const L = 780;
 const A = 300;

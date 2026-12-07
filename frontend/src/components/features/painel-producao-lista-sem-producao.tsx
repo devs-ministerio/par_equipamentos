@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { EntregaSemProducao } from "@/lib/producao-recorte";
+import type { EntregaSemProducao } from "@/lib/producao-recorte-tipos";
 
 /** Lista simples, sem seleção, das entregas em operação sem produção no estabelecimento. */
 export function PainelProducaoListaSemProducao({

@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { CasoEspecial } from "@/lib/producao-recorte";
+import type { CasoEspecial } from "@/lib/producao-recorte-tipos";
 
 /** Lista de casos para escolher qual gráfico ver . */
 export function PainelProducaoListaCasos({

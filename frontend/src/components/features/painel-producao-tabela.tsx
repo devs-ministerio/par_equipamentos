@@ -19,7 +19,7 @@ import {
   pp,
   valorDe,
 } from "@/lib/producao-linhas";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte";
+import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
 
 /** Resultado de cada equipamento entregue: quem é, a situação e os números, com o efeito em destaque. */
 export function PainelProducaoTabela({

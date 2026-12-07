@@ -6,7 +6,7 @@ import { curvaRelativa, dataUnicaDaEntrega } from "@/lib/producao-resumo";
 import { type Horizonte } from "@/lib/producao-janelas";
 import { type ImpactoInstrumento } from "@/lib/producao-impacto";
 import { PainelProducaoListaSemProducao } from "@/components/features/painel-producao-lista-sem-producao";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte";
+import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
 import type { Visao } from "@/lib/producao-visoes";
 import { cn } from "@/lib/utils";
 

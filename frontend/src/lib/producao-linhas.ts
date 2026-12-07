@@ -1,5 +1,5 @@
 import { type ImpactoInstrumento } from "@/lib/producao-impacto";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte";
+import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
 
 export const num = (v: number) =>
   Math.round(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
