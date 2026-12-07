@@ -45,15 +45,12 @@ export function PainelSecaoProducao({
   habilitacao,
   instrumentos,
   etapas,
-  localFiltrado,
 }: {
   habilitacao: string | null;
   /** Números dos instrumentos que passam nos filtros do painel. */
   instrumentos: ReadonlySet<string>;
   /** Etapas por instrumento: só entra equipamento em operação. */
   etapas: Etapas[];
-  /** Filtro de estabelecimento ou município ativo no painel. */
-  localFiltrado: boolean;
 }) {
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
@@ -235,7 +232,6 @@ export function PainelSecaoProducao({
           especiais={recorte.especiais}
           horizonte={horizonte}
           rotuloEquipamento={rotuloEstabelecimento(itens)}
-          localFiltrado={localFiltrado}
         />
         <PainelCartao titulo="Efeito líquido por equipamento">
           <RankingBarras

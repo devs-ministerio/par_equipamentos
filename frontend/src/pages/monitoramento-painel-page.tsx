@@ -177,7 +177,6 @@ export function MonitoramentoPainelPage() {
         <PainelSecaoProducao
           habilitacao={filtros.habilitacao}
           etapas={resumo.etapas_por_instrumento}
-          localFiltrado={Boolean(filtros.cnes || filtros.municipio)}
           instrumentos={
             new Set(instrumentosFiltrados.map((i) => i.nr_convenio))
           }

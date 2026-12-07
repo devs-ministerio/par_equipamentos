@@ -1,12 +1,8 @@
-import { useState } from "react";
 import type { CasoEspecial } from "@/lib/producao-recorte";
-import { cn } from "@/lib/utils";
 
 const L = 780;
 const A = 300;
 const M = { e: 44, d: 16, t: 38, b: 30 };
-/** Acima disso, um seletor escolhe o equipamento e o gráfico mostra um só. */
-const MAX_LINHAS = 4;
 
 const CORES = [
   "var(--painel-chart-azul)",
@@ -23,32 +19,10 @@ const absoluto = (aaaaMm: string) => {
   const [a, m] = aaaaMm.split("-").map(Number);
   return a * 12 + (m - 1);
 };
-const nome = (c: CasoEspecial) =>
-  `${c.serie.estabelecimento ?? "Estabelecimento"} · ${c.serie.familia}`;
-
-function descricao(c: CasoEspecial): string {
-  const r = c.retomada;
-  if (r) {
-    return `parou ${r.mesesParado} meses (última produção em ${mesAno(r.ultimaProducao)}) · média anterior ${numero(r.mediaAntesParada)} por mês`;
-  }
-  const ini = c.inicioProducao;
-  if (!ini) return "sem produção desde a entrega";
-  const quando =
-    ini.defasagem > 0
-      ? ` (${ini.defasagem} meses depois da entrega)`
-      : ini.defasagem < 0
-        ? ` (${-ini.defasagem} meses antes da entrega)`
-        : " (no mês da entrega)";
-  return `produção começou em ${mesAno(ini.mes)}${quando}`;
-}
 
 /** Produção mensal real no calendário, com entrega, parada e média anterior (retomada) ou início (serviço novo) sempre visíveis. */
 export function PainelProducaoCalendario({ casos }: { casos: CasoEspecial[] }) {
-  const [escolhido, setEscolhido] = useState<string | null>(null);
-  const seletor = casos.length > MAX_LINHAS;
-  const exibidos = seletor
-    ? casos.filter((c) => c.serie.id === (escolhido ?? casos[0].serie.id))
-    : casos;
+  const exibidos = casos;
   const de = Math.min(...exibidos.map((c) => absoluto(c.serie.inicio)));
   const ate = Math.max(
     ...exibidos.map(
@@ -70,30 +44,6 @@ export function PainelProducaoCalendario({ casos }: { casos: CasoEspecial[] }) {
   for (let a = de; a <= ate; a++) if (a % 12 === 0) anos.push(a);
   return (
     <div className="space-y-3">
-      {seletor && (
-        <div
-          role="group"
-          aria-label="Equipamento"
-          className="flex flex-wrap gap-2 text-sm"
-        >
-          {casos.map((c) => (
-            <button
-              key={c.serie.id}
-              type="button"
-              aria-pressed={exibidos[0].serie.id === c.serie.id}
-              onClick={() => setEscolhido(c.serie.id)}
-              className={cn(
-                "rounded-full border px-3 py-1 transition-colors",
-                exibidos[0].serie.id === c.serie.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card hover:bg-muted",
-              )}
-            >
-              {`${nome(c)} · ${mesAno(c.serie.entrega)}`}
-            </button>
-          ))}
-        </div>
-      )}
       <svg
         viewBox={`0 0 ${L} ${A}`}
         className="h-auto w-full"
@@ -230,16 +180,17 @@ export function PainelProducaoCalendario({ casos }: { casos: CasoEspecial[] }) {
           </text>
         ))}
       </svg>
-      <ul className="m-0 grid list-none gap-1.5 p-0 text-sm">
+      <ul className="m-0 flex list-none flex-wrap justify-center gap-x-5 gap-y-1 p-0 text-sm">
         {exibidos.map((c, k) => (
-          <li key={c.serie.id} className="flex items-start gap-2">
+          <li key={c.serie.id} className="flex items-center gap-2">
             <span
-              className="mt-2 h-0.5 w-6 shrink-0"
+              className="h-0.5 w-6 shrink-0"
               style={{ backgroundColor: CORES[k % CORES.length] }}
             />
             <span>
-              <span className="font-medium">{nome(c)}</span>
-              <span className="text-muted-foreground">{` · ${descricao(c)}`}</span>
+              <span className="font-medium">
+                {c.serie.estabelecimento ?? "Estabelecimento"}
+              </span>
             </span>
           </li>
         ))}

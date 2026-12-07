@@ -23,14 +23,11 @@ export function PainelProducaoVisoes({
   especiais,
   horizonte,
   rotuloEquipamento,
-  localFiltrado,
 }: {
   itens: ImpactoInstrumento[];
   especiais: CasoEspecial[];
   horizonte: Horizonte;
   rotuloEquipamento: string;
-  /** Há filtro de estabelecimento ou município: libera os gráficos de retomada e serviço novo. */
-  localFiltrado: boolean;
 }) {
   const [escolhida, setEscolhida] = useState<Visao>("regular");
   const [caso, setCaso] = useState<string | null>(null);
@@ -71,10 +68,6 @@ export function PainelProducaoVisoes({
                 atual === v
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card hover:bg-muted",
-                v !== "regular" &&
-                  !localFiltrado &&
-                  atual !== v &&
-                  "opacity-60",
               )}
             >
               {`${rotulo} (${n})`}
@@ -88,18 +81,18 @@ export function PainelProducaoVisoes({
           entrega={dataUnicaDaEntrega(itens)}
           rotuloEquipamento={rotuloEquipamento}
         />
-      ) : localFiltrado ? (
-        <PainelProducaoCalendario casos={casos} />
-      ) : escolhido ? (
+      ) : (escolhido ?? (casos.length === 1 ? casos[0] : null)) ? (
         <div className="space-y-3">
-          <button
-            type="button"
-            onClick={() => setCaso(null)}
-            className="text-sm text-primary underline-offset-4 hover:underline"
-          >
-            ← Voltar à lista
-          </button>
-          <PainelProducaoCalendario casos={[escolhido]} />
+          {casos.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setCaso(null)}
+              className="text-sm text-primary underline-offset-4 hover:underline"
+            >
+              ← Voltar à lista
+            </button>
+          )}
+          <PainelProducaoCalendario casos={[escolhido ?? casos[0]]} />
         </div>
       ) : (
         <PainelProducaoListaCasos casos={casos} onEscolher={setCaso} />
