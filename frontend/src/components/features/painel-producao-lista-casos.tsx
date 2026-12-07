@@ -46,18 +46,13 @@ export function PainelProducaoListaCasos({
   }, [casos, busca]);
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-sm text-muted-foreground">
-          Escolha um estabelecimento para ver o gráfico.
-        </p>
-        <Input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por CNES, estabelecimento ou município"
-          aria-label="Buscar caso"
-          className="max-w-sm"
-        />
-      </div>
+      <Input
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+        placeholder="Buscar por CNES, estabelecimento ou município"
+        aria-label="Buscar caso"
+        className="max-w-sm"
+      />
       <div className="max-h-96 overflow-y-auto">
         <Table>
           <TableHeader>
