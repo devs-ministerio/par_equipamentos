@@ -1,5 +1,8 @@
 import { type ImpactoInstrumento } from "@/lib/producao-impacto";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
+import type {
+  CasoEspecial,
+  EntregaSemProducao,
+} from "@/lib/producao-recorte-tipos";
 
 export const num = (v: number) =>
   Math.round(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
@@ -193,5 +196,14 @@ export function montarLinhas(
       efeito: null,
     });
   }
-  return linhas;
+  // Cada unidade entregue é uma linha, com os mesmos números da entrega a que pertence.
+  return linhas.flatMap((l) =>
+    l.quantidade > 1
+      ? Array.from({ length: l.quantidade }, (_, n) => ({
+          ...l,
+          id: `${l.id}#${n + 1}`,
+          quantidade: 1,
+        }))
+      : [l],
+  );
 }

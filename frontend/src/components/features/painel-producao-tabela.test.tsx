@@ -15,7 +15,7 @@ function montar() {
   );
   return userEvent.setup();
 }
-const linhaDe = (nome: string) => screen.getByText(nome).closest("tr")!;
+const linhaDe = (nome: string) => screen.getAllByText(nome)[0].closest("tr")!;
 const estabelecimentos = () =>
   within(screen.getAllByRole("rowgroup")[1])
     .getAllByRole("row")
@@ -24,7 +24,7 @@ const estabelecimentos = () =>
 describe("resultado por instrumento", () => {
   it("lista todos os casos do recorte", () => {
     montar();
-    expect(screen.getByText("5 no recorte")).toBeInTheDocument();
+    expect(screen.getByText("6 no recorte")).toBeInTheDocument();
     for (const nome of [
       "Hospital Alfa",
       "Hospital Beta",
@@ -32,7 +32,13 @@ describe("resultado por instrumento", () => {
       "Hospital Delta",
       "Hospital Epsilon",
     ])
-      expect(screen.getByText(nome)).toBeInTheDocument();
+      expect(screen.getAllByText(nome).length).toBeGreaterThan(0);
+  });
+
+  it("cada unidade entregue é uma linha", () => {
+    montar();
+    expect(screen.getAllByText("Hospital Epsilon")).toHaveLength(2);
+    expect(screen.queryByText(/\d+ un\./)).not.toBeInTheDocument();
   });
 
   it("mostra a situação de cada caso em marcadores", () => {

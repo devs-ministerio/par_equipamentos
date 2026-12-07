@@ -107,10 +107,7 @@ export function PainelProducaoTabela({
                       {` - ${l.cnes}`}
                     </span>
                   </TableCell>
-                  <TableCell>
-                    {l.familia}
-                    {l.quantidade > 1 ? ` (${l.quantidade} un.)` : ""}
-                  </TableCell>
+                  <TableCell>{l.familia}</TableCell>
                   <TableCell>{l.uf}</TableCell>
                   <TableCell className="tabular-nums">
                     {l.instrumento}
