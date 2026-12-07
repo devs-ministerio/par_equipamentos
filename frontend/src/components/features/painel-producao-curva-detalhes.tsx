@@ -1,8 +1,6 @@
+import { A, L, MARGEM_CURVA as MARGEM } from "@/lib/producao-grafico";
 import type { PontoRelativo } from "@/lib/producao-resumo";
 
-export const L = 780;
-export const A = 300;
-export const MARGEM = { e: 44, d: 16, t: 28, b: 30 };
 const MESES_EIXO = [-12, -9, -6, -3, 0, 3, 6, 9, 12];
 
 type Escala = (v: number) => number;

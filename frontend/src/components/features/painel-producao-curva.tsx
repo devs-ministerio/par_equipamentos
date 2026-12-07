@@ -2,12 +2,10 @@ import { useState, type PointerEvent } from "react";
 import {
   CurvaEixoMeses,
   CurvaFundo,
-  A,
   CurvaLegenda,
-  L,
-  MARGEM,
   CurvaTooltip,
 } from "@/components/features/painel-producao-curva-detalhes";
+import { A, L, MARGEM_CURVA as MARGEM } from "@/lib/producao-grafico";
 import type { PontoRelativo } from "@/lib/producao-resumo";
 
 /** Produção média por mês relativo à entrega (índice 100 = média dos 12 meses anteriores). */
