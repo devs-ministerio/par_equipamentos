@@ -10,10 +10,13 @@ const MESES_EIXO = [-12, -9, -6, -3, 0, 3, 6, 9, 12];
 export function PainelProducaoCurva({
   pontos,
   entrega = null,
+  rotuloEquipamento = "Estabelecimentos com entregas",
 }: {
   pontos: PontoRelativo[];
   /** Data (`MM/AAAA`) quando há uma única entrega na curva; vira o rótulo do mês 0. */
   entrega?: string | null;
+  /** Nome do estabelecimento quando o recorte tem só um; senão, o rótulo geral. */
+  rotuloEquipamento?: string;
 }) {
   const [mesAtivo, setMesAtivo] = useState<number | null>(null);
   if (pontos.length === 0)
@@ -214,11 +217,13 @@ export function PainelProducaoCurva({
           >
             <p className="m-0 mb-1.5 font-semibold">{tituloMes(ativo.mes)}</p>
             <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-              <dt className="text-muted-foreground">Equipamento</dt>
+              <dt className="text-muted-foreground">Estabelecimento</dt>
               <dd className="m-0 text-right font-medium">
                 {numero(ativo.indice)}
               </dd>
-              <dt className="text-muted-foreground">Comparação</dt>
+              <dt className="text-muted-foreground">
+                Estabelecimentos semelhantes
+              </dt>
               <dd className="m-0 text-right font-medium">
                 {numero(ativo.indiceControle)}
               </dd>
@@ -232,16 +237,13 @@ export function PainelProducaoCurva({
                 </>
               )}
             </dl>
-            <p className="m-0 mt-1.5 text-muted-foreground">
-              Índice: 12 meses antes = 100
-            </p>
           </div>
         )}
       </div>
       <ul className="m-0 flex list-none flex-wrap justify-center gap-x-5 gap-y-1 p-0 text-sm text-muted-foreground">
         <li className="flex items-center gap-2">
           <span className="h-0.5 w-6 bg-[var(--painel-chart-azul)]" />
-          Equipamento entregue
+          {rotuloEquipamento}
         </li>
         <li className="flex items-center gap-2">
           <span className="h-0 w-6 border-t-2 border-dashed border-[var(--painel-chart-ardosia)]" />

@@ -17,6 +17,7 @@ import {
 import {
   HORIZONTES,
   type Horizonte,
+  type ImpactoInstrumento,
   MESES_ANTES,
   MIN_CONTROLES,
   type CriterioPareamento,
@@ -35,6 +36,12 @@ const pct = (v: number) =>
 
 const pp = (v: number) =>
   `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`;
+
+function rotuloEstabelecimento(itens: ImpactoInstrumento[]): string {
+  const cnes = new Set(itens.map((i) => i.serie.cnes));
+  if (cnes.size !== 1) return "Estabelecimentos com entregas";
+  return itens[0].serie.estabelecimento ?? "Estabelecimento com entrega";
+}
 
 export function PainelSecaoProducao({
   habilitacao,
@@ -222,13 +229,11 @@ export function PainelSecaoProducao({
         ]}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <PainelCartao
-          titulo="Produção antes e depois da entrega"
-          apoio="Cada curva: média dos 12 meses anteriores = 100"
-        >
+        <PainelCartao titulo="Produção antes e depois da entrega">
           <PainelProducaoCurva
             pontos={curvaRelativa(itens, horizonte)}
             entrega={dataUnicaDaEntrega(itens)}
+            rotuloEquipamento={rotuloEstabelecimento(itens)}
           />
         </PainelCartao>
         <PainelCartao titulo="Efeito líquido por equipamento">

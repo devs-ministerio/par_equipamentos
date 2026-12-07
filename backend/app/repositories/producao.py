@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    CnesEstabelecimento,
     EntregaEquipamento,
     EquipamentoCatalogo,
     HabilitacaoOnco,
@@ -98,6 +99,17 @@ def habilitacoes_mais_recentes(db: Session) -> dict[str, HabilitacaoAtual]:
         rotulo = "CACON" if h.cacon else "UNACON" if h.unacon else None
         resultado[h.cnes] = HabilitacaoAtual(uf=h.uf, habilitacao=rotulo)
     return resultado
+
+
+def nomes_por_cnes(db: Session, cnes: set[str]) -> dict[str, str]:
+    if not cnes:
+        return {}
+    linhas = db.execute(
+        select(CnesEstabelecimento.cnes, CnesEstabelecimento.nome_estabelecimento).where(
+            CnesEstabelecimento.cnes.in_(cnes)
+        )
+    )
+    return {c: n for c, n in linhas}
 
 
 def release_vigente(db: Session) -> str | None:
