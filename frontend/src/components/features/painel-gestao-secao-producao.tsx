@@ -24,6 +24,12 @@ import {
   resumirImpacto,
 } from "@/lib/producao-impacto";
 import { montarRecorte } from "@/lib/producao-recorte";
+import {
+  unidadesPorFamilia,
+  visaoAtual,
+  visoesDoRecorte,
+  type Visao,
+} from "@/lib/producao-visoes";
 import { instrumentoEmOperacao } from "@/lib/painel-gestao-andamento";
 import type { Etapas } from "@/lib/painel-gestao-andamento";
 import { PainelProducaoVisoes } from "@/components/features/painel-producao-visoes";
@@ -59,6 +65,7 @@ export function PainelSecaoProducao({
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
   const [horizonte, setHorizonte] = useState<Horizonte>(6);
+  const [visao, setVisao] = useState<Visao>("regular");
   const real = useProducao();
   const ficticio = !real.isLoading && !real.data?.disponivel;
   const dados = useMemo(() => {
@@ -114,7 +121,46 @@ export function PainelSecaoProducao({
   );
   const itens = recorte.itens;
   const resumo = resumirImpacto(itens);
-  const porFamilia = impactoPorFamilia(geral.itens);
+  const contagem = new Map(
+    visoesDoRecorte(itens, recorte.especiais, recorte.semProducao).map(
+      ([v, , n]) => [v, n],
+    ),
+  );
+  // As abas vêm do recorte sem filtro de equipamento, para não sumirem ao escolher um.
+  const abas = visoesDoRecorte(
+    geral.itens,
+    geral.especiais,
+    geral.semProducao,
+  ).map(([v, rotulo]): [Visao, string, number] => [
+    v,
+    rotulo,
+    contagem.get(v) ?? 0,
+  ]);
+  const atual = visaoAtual(abas, visao) ?? "regular";
+  const efeitoNaAba = atual === "regular" || atual === "retomada";
+  const ranking = efeitoNaAba
+    ? impactoPorFamilia(
+        geral.itens.filter((i) =>
+          atual === "retomada" ? i.retomada : !i.retomada,
+        ),
+      ).map((f) => ({
+        rotulo: f.familia,
+        valor: Math.max(0, f.efeitoMedio),
+        texto: pp(f.efeitoMedio),
+        detalhe: `${f.quantidade} com impacto`,
+      }))
+    : unidadesPorFamilia(
+        atual === "servico_novo"
+          ? geral.especiais
+              .filter((c) => c.tipo === "servico_novo")
+              .map((c) => c.serie)
+          : geral.semProducao,
+      ).map((f) => ({
+        rotulo: f.familia,
+        valor: f.quantidade,
+        texto: String(f.quantidade),
+        detalhe: atual === "servico_novo" ? "serviço novo" : "sem produção",
+      }));
   const u = recorte.unidades;
   const detalheEntregues = [
     `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
@@ -233,19 +279,21 @@ export function PainelSecaoProducao({
           itens={itens}
           especiais={recorte.especiais}
           semProducao={recorte.semProducao}
+          abas={abas}
+          atual={atual}
+          onEscolherVisao={setVisao}
           horizonte={horizonte}
           rotuloEquipamento={rotuloEstabelecimento(itens)}
           cnesFiltrado={cnesFiltrado}
           onFiltrarCnes={onFiltrarCnes}
         />
-        <PainelCartao titulo="Efeito líquido por equipamento">
+        <PainelCartao
+          titulo={
+            efeitoNaAba ? "Efeito líquido por equipamento" : "Equipamentos"
+          }
+        >
           <RankingBarras
-            itens={porFamilia.map((f) => ({
-              rotulo: f.familia,
-              valor: Math.max(0, f.efeitoMedio),
-              texto: pp(f.efeitoMedio),
-              detalhe: `${f.quantidade} com impacto`,
-            }))}
+            itens={ranking}
             selecionado={familia}
             onSelecionar={(f) => setFamilia(familia === f ? null : f)}
           />
