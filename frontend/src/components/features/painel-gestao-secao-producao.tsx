@@ -206,7 +206,7 @@ export function PainelSecaoProducao({
               ? pct(resumo.variacaoControleMedia)
               : "—",
             detail: resumo.comEfeitoTotal
-              ? `${MIN_CONTROLES} a 5 estabelecimentos sem entrega, com produção média parecida`
+              ? `${MIN_CONTROLES} a 5 estabelecimentos sem entrega`
               : "Sem estabelecimentos suficientes para comparar",
           },
           {
