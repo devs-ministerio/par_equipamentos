@@ -76,6 +76,24 @@ describe("recorte da produção", () => {
     expect(r.unidades.comEfeito).toBe(2);
   });
 
+  it("soma a produção do último mês uma vez por estabelecimento e família", () => {
+    // 48 meses desde 2020-01: último mês = 12/2023.
+    const r = montarRecorte({
+      ...base,
+      series: [
+        serie("a", 100, 150),
+        serie("b", 100, 150, { quantidade: 2 }),
+        serie("c", 10, 20, { cnes: "2222222" }),
+      ],
+      semSerie: [],
+    });
+    expect(r.ultimoMes).toEqual({
+      total: 150 + 20,
+      estabelecimentos: 2,
+      competencia: "12/2023",
+    });
+  });
+
   it("aponta serviço novo e produção zerada depois da entrega", () => {
     const r = montarRecorte({
       ...base,

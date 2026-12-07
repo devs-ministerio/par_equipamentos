@@ -9,7 +9,7 @@ import {
   type Horizonte,
   type ImpactoInstrumento,
 } from "@/lib/producao-impacto";
-import { indiceDeAAAAMM } from "@/lib/producao-ficticia";
+import { indiceDeAAAAMM, rotuloMes } from "@/lib/producao-ficticia";
 
 export type MotivoSemProducao =
   | "sem_registro"
@@ -46,8 +46,17 @@ export interface ContagemUnidades {
   semRegistro: number;
 }
 
+/** Produção do último mês carregado, somada por estabelecimento e família. */
+export interface ProducaoUltimoMes {
+  total: number;
+  estabelecimentos: number;
+  /** `MM/AAAA` da competência mais recente entre as séries; null sem série. */
+  competencia: string | null;
+}
+
 export interface Recorte {
   unidades: ContagemUnidades;
+  ultimoMes: ProducaoUltimoMes;
   /** Impacto das que têm janela completa. */
   itens: ImpactoInstrumento[];
   semProducao: EntregaSemProducao[];
@@ -121,7 +130,20 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
     xs.reduce((t, x) => t + x.quantidade, 0);
   const dos = (f: (i: ImpactoInstrumento) => boolean) =>
     soma(itens.filter(f).map((i) => i.serie));
+  // Mesmo CNES e família com várias entregas conta uma vez só.
+  const porEstabelecimento = new Map<string, SerieProducao>();
+  for (const s of series) porEstabelecimento.set(`${s.cnes}-${s.familia}`, s);
+  const ultimas = [...porEstabelecimento.values()];
+  const fim = (s: SerieProducao) =>
+    indiceDeAAAAMM(s.inicio) + s.mensal.length - 1;
   return {
+    ultimoMes: {
+      total: ultimas.reduce((t, s) => t + (s.mensal.at(-1) ?? 0), 0),
+      estabelecimentos: ultimas.length,
+      competencia: ultimas.length
+        ? rotuloMes(Math.max(...ultimas.map(fim)))
+        : null,
+    },
     unidades: {
       entregues: soma(series) + soma(semSerie),
       aguardando: soma(series) - soma(completas),

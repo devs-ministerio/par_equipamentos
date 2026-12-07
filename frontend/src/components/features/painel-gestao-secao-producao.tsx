@@ -209,15 +209,14 @@ export function PainelSecaoProducao({
             detail: `${MIN_CONTROLES} a 5 estabelecimentos comparados`,
           },
           {
-            key: "efeito",
-            label: "Efeito líquido",
-            value: resumo.comEfeitoTotal ? pp(resumo.efeitoMedio) : "—",
-            detail: `${resumo.comEfeitoPositivo} de ${resumo.comEfeitoTotal} acima do grupo`,
-            variant: !resumo.comEfeitoTotal
-              ? undefined
-              : resumo.efeitoMedio > 0
-                ? "success"
-                : "destructive",
+            key: "ultimo-mes",
+            label: "Produção do último mês",
+            value: recorte.ultimoMes.competencia
+              ? recorte.ultimoMes.total.toLocaleString("pt-BR")
+              : "—",
+            detail: recorte.ultimoMes.competencia
+              ? `Competência ${recorte.ultimoMes.competencia} · ${recorte.ultimoMes.estabelecimentos} estabelecimentos`
+              : "Sem produção carregada no recorte",
           },
         ]}
       />
