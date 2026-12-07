@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import {
   calcularImpacto,
+  resumirImpacto,
   entregaNoPeriodo,
   escolherControles,
   janelaCompleta,
@@ -141,5 +142,14 @@ describe("impacto da produção", () => {
     expect(janelaCompleta(recente, 3)).toBe(false);
     expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 3)).toBe(true);
     expect(janelaCompleta(serie(1, 1, { entrega: "2023-06" }), 6)).toBe(false);
+  });
+
+  it("variação bruta vale mesmo sem grupo de comparação", () => {
+    const r = resumirImpacto([
+      calcularImpacto(serie(100, 150), [], "producao"),
+    ]);
+    expect(r.comEfeitoTotal).toBe(0);
+    expect(r.comVariacao).toBe(1);
+    expect(r.variacaoMedia).toBeCloseTo(50);
   });
 });

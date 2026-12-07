@@ -197,7 +197,7 @@ export function PainelSecaoProducao({
           {
             key: "variacao",
             label: "Variação bruta",
-            value: resumo.comEfeitoTotal ? pct(resumo.variacaoMedia) : "—",
+            value: resumo.comVariacao ? pct(resumo.variacaoMedia) : "—",
             detail: `${horizonte} meses depois contra ${MESES_ANTES} antes`,
           },
           {
@@ -206,7 +206,9 @@ export function PainelSecaoProducao({
             value: resumo.comEfeitoTotal
               ? pct(resumo.variacaoControleMedia)
               : "—",
-            detail: `${MIN_CONTROLES} a 5 estabelecimentos comparados`,
+            detail: resumo.comEfeitoTotal
+              ? `${MIN_CONTROLES} a 5 estabelecimentos comparados`
+              : "Sem estabelecimentos suficientes para comparar",
           },
           {
             key: "ultimo-mes",

@@ -200,12 +200,15 @@ export function impactoPorFamilia(
 
 export function resumirImpacto(itens: ImpactoInstrumento[]) {
   const comEfeito = itens.filter((i) => i.efeito !== null);
+  const comVariacao = itens.filter((i) => i.variacao !== null);
   return {
     analisados: itens.length,
     semProducaoAntes: itens.filter((i) => i.semProducaoAntes).length,
     semComparacao: itens.filter((i) => i.efeito === null && !i.semProducaoAntes)
       .length,
-    variacaoMedia: media(comEfeito.map((i) => i.variacao as number)),
+    /** Variação bruta não depende de comparação: vale para todo equipamento que tinha produção antes. */
+    variacaoMedia: media(comVariacao.map((i) => i.variacao as number)),
+    comVariacao: comVariacao.length,
     variacaoControleMedia: media(
       comEfeito.map((i) => i.variacaoControle as number),
     ),
