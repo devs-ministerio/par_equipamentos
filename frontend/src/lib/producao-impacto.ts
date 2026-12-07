@@ -164,6 +164,10 @@ export function janelaCompleta(
 const mediaAntes = (valores: number[], fim: number) =>
   media(valores.slice(Math.max(0, fim - MESES_ANTES), fim));
 
+/** Média mensal dos 12 meses antes da entrega (ou antes da parada, na retomada). */
+export const mediaAntesDaSerie = (s: SerieProducao) =>
+  mediaAntes(s.mensal, fimDaBase(s));
+
 function janelas(
   valores: number[],
   e: number,

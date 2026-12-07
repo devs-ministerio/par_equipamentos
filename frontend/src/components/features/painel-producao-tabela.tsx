@@ -208,8 +208,8 @@ function montarLinhas(
             }
           : SELO_SEM_PRODUCAO,
       ],
-      antes: null,
-      depois: null,
+      antes: s.mediaAntes !== null && s.mediaAntes > 0 ? s.mediaAntes : null,
+      depois: s.mediaAntes === null ? null : 0,
       variacao: null,
       semelhantes: null,
       efeito: null,

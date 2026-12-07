@@ -5,6 +5,7 @@ import {
   entregaNoPeriodo,
   detectarRetomada,
   inicioDaProducao,
+  mediaAntesDaSerie,
   type Retomada,
   janelaCompleta,
   servicoNovo,
@@ -32,6 +33,8 @@ export interface EntregaSemProducao {
   motivo: MotivoSemProducao;
   /** Primeiro mês com produção, quando houver. */
   inicioProducao: ReturnType<typeof inicioDaProducao>;
+  /** Média mensal antes da entrega; null sem série no CNES. */
+  mediaAntes: number | null;
 }
 
 /** Contagem em unidades (equipamentos), não em linhas de entrega. */
@@ -123,6 +126,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
       quantidade: s.quantidade,
       motivo: "sem_registro" as const,
       inicioProducao: null,
+      mediaAntes: null,
     })),
     ...series.flatMap((s) => {
       const motivo = motivoDaSerie(s);
@@ -139,6 +143,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
               quantidade: s.quantidade,
               motivo,
               inicioProducao: inicioDaProducao(s),
+              mediaAntes: mediaAntesDaSerie(s),
             },
           ]
         : [];
