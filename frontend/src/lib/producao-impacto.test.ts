@@ -94,9 +94,15 @@ describe("impacto da produção", () => {
   });
 
   it("sem controles suficientes não há comparação nem efeito", () => {
-    const r = calcularImpacto(serie(100, 150), tres().slice(0, 2), "producao");
+    const r = calcularImpacto(serie(100, 150), tres().slice(0, 1), "producao");
     expect(r.controles).toEqual([]);
     expect(r.efeito).toBeNull();
+  });
+
+  it("com dois controles já há comparação", () => {
+    const r = calcularImpacto(serie(100, 150), tres().slice(0, 2), "producao");
+    expect(r.controles).toHaveLength(2);
+    expect(r.efeito).not.toBeNull();
   });
 
   it("nunca usa controle de outra família", () => {

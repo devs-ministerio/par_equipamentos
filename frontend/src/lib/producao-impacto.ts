@@ -14,7 +14,7 @@ export type Horizonte = (typeof HORIZONTES)[number];
 /** Últimos meses da produção carregada, ainda incompletos por atraso de registro. */
 export const MESES_DESCARTADOS = 2;
 /** Estabelecimentos de comparação por equipamento: mínimo para valer e máximo usado. */
-export const MIN_CONTROLES = 3;
+export const MIN_CONTROLES = 2;
 export const MAX_CONTROLES = 5;
 /** Produção anterior do controle até 30% acima ou abaixo da do equipamento. */
 const TOLERANCIA = 0.3;
