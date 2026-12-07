@@ -44,7 +44,7 @@ def _entrega_ativa():
 
 
 def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[EntregaProducao]:
-    """Uma linha por instrumento, família e data de entrega (com a quantidade de unidades), só de instrumentos com CNES e no escopo."""
+    """Uma linha por instrumento, família e data de entrega (com a quantidade de unidades), só de itens controlados por unidade, de instrumentos com CNES e no escopo."""
     linhas = db.execute(
         select(
             InstrumentoEquipamento.nr_convenio,
@@ -61,6 +61,7 @@ def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[Entrega
         .where(
             *_entrega_ativa(),
             ItemPlano.tipo_lancamento == "aquisicao",  # rendimento da aplicação não é equipamento
+            ItemPlano.controla_unidade.is_(True),  # só o equipamento monitorado por unidade, como no painel
             EquipamentoCatalogo.codigo.in_(familias),
             InstrumentoEquipamento.cnes.is_not(None),
             instrumento_no_escopo(),

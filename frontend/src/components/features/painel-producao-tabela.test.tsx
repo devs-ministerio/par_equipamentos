@@ -24,7 +24,7 @@ const estabelecimentos = () =>
 describe("resultado por instrumento", () => {
   it("lista todos os casos do recorte", () => {
     montar();
-    expect(screen.getByText("6 no recorte")).toBeInTheDocument();
+    expect(screen.getByText("5 no recorte")).toBeInTheDocument();
     for (const nome of [
       "Hospital Alfa",
       "Hospital Beta",
@@ -35,10 +35,10 @@ describe("resultado por instrumento", () => {
       expect(screen.getAllByText(nome).length).toBeGreaterThan(0);
   });
 
-  it("cada unidade entregue é uma linha", () => {
+  it("unidades da mesma data ficam numa linha com a quantidade", () => {
     montar();
-    expect(screen.getAllByText("Hospital Epsilon")).toHaveLength(2);
-    expect(screen.queryByText(/\d+ un\./)).not.toBeInTheDocument();
+    expect(screen.getAllByText("Hospital Epsilon")).toHaveLength(1);
+    expect(screen.getByText(/Mamógrafo \(2 un\.\)/)).toBeInTheDocument();
   });
 
   it("mostra a situação de cada caso em marcadores", () => {

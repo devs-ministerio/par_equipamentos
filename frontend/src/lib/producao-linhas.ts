@@ -196,14 +196,5 @@ export function montarLinhas(
       efeito: null,
     });
   }
-  // Cada unidade entregue é uma linha, com os mesmos números da entrega a que pertence.
-  return linhas.flatMap((l) =>
-    l.quantidade > 1
-      ? Array.from({ length: l.quantidade }, (_, n) => ({
-          ...l,
-          id: `${l.id}#${n + 1}`,
-          quantidade: 1,
-        }))
-      : [l],
-  );
+  return linhas;
 }

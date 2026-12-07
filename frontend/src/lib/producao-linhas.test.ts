@@ -60,7 +60,7 @@ describe("linhas do resultado por instrumento", () => {
     expect(linhas.map((l) => l.id).sort()).toEqual(["reg", "sem", "zero"]);
   });
 
-  it("entrega de várias unidades vira uma linha por unidade", () => {
+  it("unidades entregues na mesma data ficam numa linha só, com a quantidade", () => {
     const duas = montarRecorte({
       series: [{ ...serie("duas", 100, 150), quantidade: 2 }],
       semSerie: [],
@@ -70,9 +70,24 @@ describe("linhas do resultado por instrumento", () => {
       passa: () => true,
     });
     const l = montarLinhas(duas.itens, duas.especiais, duas.semProducao);
-    expect(l.map((x) => x.id)).toEqual(["duas#1", "duas#2"]);
-    expect(l.every((x) => x.quantidade === 1)).toBe(true);
-    expect(l[0].efeito).toBe(l[1].efeito);
+    expect(l.map((x) => [x.id, x.quantidade])).toEqual([["duas", 2]]);
+  });
+
+  it("datas de entrega diferentes do mesmo equipamento são linhas separadas", () => {
+    const r = montarRecorte({
+      series: [
+        serie("a", 100, 150),
+        { ...serie("b", 100, 150), entrega: "2022-03" },
+      ],
+      semSerie: [],
+      reserva: controles(),
+      criterio: "producao",
+      horizonte: 6,
+      passa: () => true,
+    });
+    expect(
+      montarLinhas(r.itens, r.especiais, r.semProducao).map((x) => x.id),
+    ).toEqual(["a", "b"]);
   });
 
   it("caso regular tem números e efeito, sem marcador", () => {

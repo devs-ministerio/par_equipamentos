@@ -119,3 +119,57 @@ def test_leitura_uma_linha_por_data_de_entrega_e_aponta_cnes_sem_producao(db, mo
     assert {s.cnes for s in r.series} == {"5555555"}
     assert [(x.id, x.cnes, x.entrega) for x in r.sem_serie] == [("2-pet_ct-2024-04-01", "9999999", "2024-04")]
     assert all(c.cnes for c in r.controles)
+
+
+def test_entregas_so_contam_itens_controlados_por_unidade(db):
+    from datetime import date
+    from uuid import uuid4
+
+    from app.db.models import (
+        CnesEstabelecimento,
+        Convenio,
+        EntregaEquipamento,
+        EquipamentoCatalogo,
+        InstrumentoEquipamento,
+        ItemPlano,
+        UnidadeEquipamento,
+    )
+
+    catalogo = db.scalar(select(EquipamentoCatalogo).where(EquipamentoCatalogo.codigo == "mamografo"))
+    assert catalogo is not None
+    marca = uuid4().hex[:6]
+    numero = f"PRD{marca}"
+    cnes = str(int(marca, 16) % 9_000_000 + 1_000_000)
+    db.add(CnesEstabelecimento(cnes=cnes, nome_estabelecimento=f"Hospital {marca}", uf="SP"))
+    db.flush()
+    conv = Convenio(numero=numero, objeto="x", convenente_nome="x", uf="SP", situacao="Em execução")
+    db.add(conv)
+    db.flush()
+    inst = InstrumentoEquipamento(
+        nr_convenio=numero, nome_convenente=f"Produção {marca}", tipo_contratacao="Convênio", uf="SP", cnes=cnes
+    )
+    db.add(inst)
+    db.flush()
+    entrega = EntregaEquipamento(
+        instrumento_id=inst.id, data_ocorrencia=date(2025, 3, 10), chave_idempotencia=f"prd-{marca}"
+    )
+    db.add(entrega)
+    db.flush()
+    for ordem, controlado in enumerate((True, False), start=1):
+        item = ItemPlano(
+            convenio_id=conv.id,
+            instrumento_id=inst.id,
+            origem="manual",
+            id_origem=f"manual:{numero}:{ordem}",
+            descricao="Mamógrafo",
+            catalogo_id=catalogo.id,
+            tipo_lancamento="aquisicao",
+            controla_unidade=controlado,
+            quantidade_planejada=1,
+        )
+        db.add(item)
+        db.flush()
+        db.add(UnidadeEquipamento(entrega_id=entrega.id, item_id=item.id, ordem=1))
+    db.flush()
+    meus = [e for e in repo.entregas_por_familia(db, ("mamografo",)) if e.nr_convenio == numero]
+    assert [(e.familia, e.quantidade) for e in meus] == [("mamografo", 1)]
