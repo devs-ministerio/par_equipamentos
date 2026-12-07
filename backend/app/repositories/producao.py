@@ -59,6 +59,7 @@ def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[Entrega
         .join(EquipamentoCatalogo, EquipamentoCatalogo.id == ItemPlano.catalogo_id)
         .where(
             *_entrega_ativa(),
+            ItemPlano.tipo_lancamento == "aquisicao",  # rendimento da aplicação não é equipamento
             EquipamentoCatalogo.codigo.in_(familias),
             InstrumentoEquipamento.cnes.is_not(None),
             instrumento_no_escopo(),
