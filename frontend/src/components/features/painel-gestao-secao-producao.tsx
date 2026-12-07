@@ -109,9 +109,9 @@ export function PainelSecaoProducao({
   const u = recorte.unidades;
   const partes = [
     `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
-    `${u.comEfeito} com efeito`,
+    `${u.semProducaoAntes} serviço novo`,
+    `${u.comEfeito} com impacto`,
     `${u.semComparacao} sem comparação`,
-    `${u.semProducaoAntes} sem produção antes`,
     `${u.aguardando} aguardando ${horizonte} meses`,
     `${u.semRegistro} sem registro de produção`,
   ].filter((t, i) => i === 0 || !t.startsWith("0 "));
@@ -233,7 +233,7 @@ export function PainelSecaoProducao({
               rotulo: f.familia,
               valor: Math.max(0, f.efeitoMedio),
               texto: pp(f.efeitoMedio),
-              detalhe: `${f.quantidade} com efeito`,
+              detalhe: `${f.quantidade} com impacto`,
             }))}
             selecionado={familia}
             onSelecionar={(f) => setFamilia(familia === f ? null : f)}
