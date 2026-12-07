@@ -233,7 +233,7 @@ export function PainelSecaoProducao({
               rotulo: f.familia,
               valor: Math.max(0, f.efeitoMedio),
               texto: pp(f.efeitoMedio),
-              detalhe: `${f.quantidade} entregues`,
+              detalhe: `${f.quantidade} com efeito`,
             }))}
             selecionado={familia}
             onSelecionar={(f) => setFamilia(familia === f ? null : f)}
