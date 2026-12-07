@@ -97,9 +97,9 @@ export function PainelProducaoTabela({
                         <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium">
                           {`Retomada · ${i.retomada.mesesParado} meses parado`}
                         </span>
-                        {i.retomada.variacao !== null && (
+                        {i.variacao !== null && (
                           <span className="text-xs text-muted-foreground">
-                            {`${pct(i.retomada.variacao)} contra antes da parada`}
+                            {`${pct(i.variacao)} contra antes da parada`}
                           </span>
                         )}
                       </span>

@@ -30,10 +30,8 @@ export interface Retomada {
   mesesParado: number;
   /** Última produção antes da parada (`AAAA-MM`). */
   ultimaProducao: string;
-  /** Média mensal dos 12 meses até a última produção antes da parada. */
+  /** Média mensal dos 12 meses até a última produção antes da parada (a base da comparação). */
   mediaAntesParada: number;
-  /** Variação da média depois da entrega contra a anterior à parada; null se a referência for zero. */
-  variacao: number | null;
 }
 
 export interface ImpactoInstrumento {
@@ -90,10 +88,7 @@ const somaMes = (inicio: string, i: number) => {
 };
 
 /** Retomada após parada: produziu antes da janela de 12 meses, nada dentro dela, e voltou depois. */
-export function detectarRetomada(
-  s: SerieProducao,
-  horizonte: Horizonte,
-): Retomada | null {
+export function detectarRetomada(s: SerieProducao): Retomada | null {
   const e = indiceEntrega(s);
   if (servicoNovo(s) || e - MESES_ANTES < 0) return null;
   if (s.mensal.slice(e - MESES_ANTES, e).some((v) => v > 0)) return null;
@@ -101,16 +96,22 @@ export function detectarRetomada(
   if (ultima < 0) return null;
   const primeiraDepois = s.mensal.findIndex((v, i) => i > e && v > 0);
   const fimParada = primeiraDepois < 0 ? s.mensal.length : primeiraDepois;
-  const referencia = media(
-    s.mensal.slice(Math.max(0, ultima - 11), ultima + 1),
-  );
-  const depois = media(s.mensal.slice(e + 1, e + 1 + horizonte));
   return {
     mesesParado: fimParada - ultima - 1,
     ultimaProducao: somaMes(s.inicio, ultima),
-    mediaAntesParada: referencia,
-    variacao: referencia > 0 ? (depois / referencia - 1) * 100 : null,
+    mediaAntesParada: media(
+      s.mensal.slice(Math.max(0, ultima - 11), ultima + 1),
+    ),
   };
+}
+
+/** Fim (exclusivo) da janela de base: o mês da entrega; na retomada, o mês seguinte à última produção antes da parada. */
+export function fimDaBase(s: SerieProducao): number {
+  const r = detectarRetomada(s);
+  if (!r) return indiceEntrega(s);
+  const [ano, mes] = r.ultimaProducao.split("-").map(Number);
+  const [a0, m0] = s.inicio.split("-").map(Number);
+  return (ano - a0) * 12 + (mes - m0) + 1;
 }
 
 /** Só entram entregas de 2022 a 2026. */
@@ -128,11 +129,17 @@ export function janelaCompleta(
   return e - MESES_ANTES >= 0 && e + horizonte < s.mensal.length;
 }
 
-const mediaAntes = (valores: number[], e: number) =>
-  media(valores.slice(e - MESES_ANTES, e));
+/** Média dos 12 meses que terminam em `fim` (exclusivo); usa só os meses existentes. */
+const mediaAntes = (valores: number[], fim: number) =>
+  media(valores.slice(Math.max(0, fim - MESES_ANTES), fim));
 
-function janelas(valores: number[], e: number, horizonte: Horizonte) {
-  const antes = media(valores.slice(e - MESES_ANTES, e));
+function janelas(
+  valores: number[],
+  e: number,
+  horizonte: Horizonte,
+  fimBase: number = e,
+) {
+  const antes = mediaAntes(valores, fimBase);
   const depois = media(valores.slice(e + 1, e + 1 + horizonte));
   return {
     antes,
@@ -147,8 +154,8 @@ export function escolherControles(
   reserva: ControleProducao[],
   criterio: CriterioPareamento,
 ): ControleProducao[] {
-  const e = indiceEntrega(s);
-  const alvo = mediaAntes(s.mensal, e);
+  const fim = fimDaBase(s);
+  const alvo = mediaAntes(s.mensal, fim);
   if (alvo <= 0) return [];
   const candidatos = reserva
     .filter(
@@ -159,7 +166,7 @@ export function escolherControles(
             c.uf === s.uf &&
             c.habilitacao === s.habilitacao)),
     )
-    .map((c) => ({ c, razao: mediaAntes(c.mensal, e) / alvo }))
+    .map((c) => ({ c, razao: mediaAntes(c.mensal, fim) / alvo }))
     .filter((x) => x.razao > 0 && Math.abs(x.razao - 1) <= TOLERANCIA)
     .sort((a, b) => Math.abs(a.razao - 1) - Math.abs(b.razao - 1))
     .slice(0, MAX_CONTROLES)
@@ -174,18 +181,19 @@ export function calcularImpacto(
   horizonte: Horizonte = 12,
 ): ImpactoInstrumento {
   const e = indiceEntrega(s);
-  const eq = janelas(s.mensal, e, horizonte);
+  const fim = fimDaBase(s);
+  const eq = janelas(s.mensal, e, horizonte, fim);
   const novo = servicoNovo(s);
   const controles = novo ? [] : escolherControles(s, reserva, criterio);
   const variacoes = controles
-    .map((c) => janelas(c.mensal, e, horizonte).variacao)
+    .map((c) => janelas(c.mensal, e, horizonte, fim).variacao)
     .filter((v): v is number => v !== null);
   const variacaoControle = variacoes.length ? media(variacoes) : null;
   return {
     serie: s,
     horizonte,
     semProducaoAntes: novo,
-    retomada: detectarRetomada(s, horizonte),
+    retomada: detectarRetomada(s),
     mediaAntes: eq.antes,
     mediaDepois: eq.depois,
     variacao: novo ? null : eq.variacao,
@@ -207,8 +215,8 @@ export interface PontoRelativo {
   indiceControle: number;
 }
 
-const normalizado = (valores: number[], e: number, mes: number) =>
-  (valores[e + mes] / media(valores.slice(e - MESES_ANTES, e))) * 100;
+const normalizado = (valores: number[], e: number, fim: number, mes: number) =>
+  (valores[e + mes] / mediaAntes(valores, fim)) * 100;
 
 /** Curvas médias alinhadas pela entrega, só dos equipamentos que têm comparação. */
 export function curvaRelativa(
@@ -223,14 +231,24 @@ export function curvaRelativa(
       mes,
       indice: media(
         base.map((i) =>
-          normalizado(i.serie.mensal, indiceEntrega(i.serie), mes),
+          normalizado(
+            i.serie.mensal,
+            indiceEntrega(i.serie),
+            fimDaBase(i.serie),
+            mes,
+          ),
         ),
       ),
       indiceControle: media(
         base.map((i) =>
           media(
             i.controles.map((c) =>
-              normalizado(c.mensal, indiceEntrega(i.serie), mes),
+              normalizado(
+                c.mensal,
+                indiceEntrega(i.serie),
+                fimDaBase(i.serie),
+                mes,
+              ),
             ),
           ),
         ),
@@ -285,9 +303,8 @@ export function resumirImpacto(itens: ImpactoInstrumento[]) {
   return {
     analisados: itens.length,
     semProducaoAntes: itens.filter((i) => i.semProducaoAntes).length,
-    semComparacao: itens.filter(
-      (i) => i.efeito === null && !i.semProducaoAntes && !i.retomada,
-    ).length,
+    semComparacao: itens.filter((i) => i.efeito === null && !i.semProducaoAntes)
+      .length,
     /** Variação bruta não depende de comparação: vale para todo equipamento que tinha produção antes. */
     variacaoMedia: media(comVariacao.map((i) => i.variacao as number)),
     comVariacao: comVariacao.length,

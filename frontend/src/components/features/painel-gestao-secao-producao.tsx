@@ -117,8 +117,7 @@ export function PainelSecaoProducao({
   const partes = [
     `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
     `${u.semProducaoAntes} serviço novo`,
-    `${u.retomada} retomada após parada`,
-    `${u.comEfeito} com impacto`,
+    `${u.comEfeito} com impacto${u.retomada ? ` (${u.retomada} retomada após parada)` : ""}`,
     `${u.semComparacao} sem comparação`,
     `${u.aguardando} aguardando ${horizonte} meses`,
     `${u.semRegistro} sem registro de produção`,

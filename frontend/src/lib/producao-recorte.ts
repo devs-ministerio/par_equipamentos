@@ -154,9 +154,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
       entregues: soma(series) + soma(semSerie),
       aguardando: soma(series) - soma(completas),
       comEfeito: dos((i) => i.efeito !== null),
-      semComparacao: dos(
-        (i) => i.efeito === null && !i.semProducaoAntes && !i.retomada,
-      ),
+      semComparacao: dos((i) => i.efeito === null && !i.semProducaoAntes),
       retomada: dos((i) => i.retomada !== null),
       semProducaoAntes: dos((i) => i.semProducaoAntes),
       semRegistro: soma(semSerie),

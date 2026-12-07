@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import {
   calcularImpacto,
+  curvaRelativa,
+  MESES_ANTES,
   dataUnicaDaEntrega,
   resumirImpacto,
   entregaNoPeriodo,
@@ -215,29 +217,39 @@ describe("impacto da produção", () => {
       i <= 5 ? 20 : i >= 26 ? 15 : 0,
     );
     const s = serie(0, 0, { mensal: mensalParada });
-    const r = calcularImpacto(s, tres(), "producao", 6);
+    // Controles com a mesma produção anterior (20/mês nos meses 0 a 5) e 22/mês depois.
+    const mensalControle = Array.from({ length: 48 }, (_, i) =>
+      i <= 5 ? 20 : i >= 25 ? 22 : 0,
+    );
+    const controles = [
+      controle(0, 0, { mensal: mensalControle }),
+      controle(0, 0, { mensal: mensalControle }),
+    ];
+    const r = calcularImpacto(s, controles, "producao", 6);
     expect(r.semProducaoAntes).toBe(false);
     expect(r.retomada).toEqual({
       mesesParado: 20,
       ultimaProducao: "2020-06",
       mediaAntesParada: 20,
-      variacao: -37.5,
     });
-    expect(r.variacao).toBeNull();
-    expect(r.efeito).toBeNull();
-    const resumo = resumirImpacto([r]);
-    expect(resumo.semComparacao).toBe(0);
-    expect(resumo.comVariacao).toBe(0);
+    // A base é a produção anterior à parada, não os 12 meses antes da entrega.
+    expect(r.mediaAntes).toBe(20);
+    expect(r.variacao).toBeCloseTo(-37.5);
+    expect(r.variacaoControle).toBeCloseTo(10);
+    expect(r.efeito).toBeCloseTo(-47.5);
+    const curva = curvaRelativa([r], 6);
+    expect(curva).toHaveLength(MESES_ANTES + 6 + 1);
+    expect(curva.find((p) => p.mes === -1)?.indice).toBe(0);
+    expect(curva.find((p) => p.mes === 6)?.indice).toBe(75);
   });
 
   it("não é retomada com produção dentro dos 12 meses antes nem em serviço novo", () => {
-    expect(detectarRetomada(serie(100, 150), 6)).toBeNull();
+    expect(detectarRetomada(serie(100, 150))).toBeNull();
     expect(
       detectarRetomada(
         serie(0, 0, {
           mensal: Array.from({ length: 48 }, (_, i) => (i >= 30 ? 5 : 0)),
         }),
-        6,
       ),
     ).toBeNull();
   });
