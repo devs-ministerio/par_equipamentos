@@ -39,7 +39,10 @@ export function PainelProducaoSemProducao({
                 <TableCell className="tabular-nums">{i.instrumento}</TableCell>
                 <TableCell className="tabular-nums">{i.cnes}</TableCell>
                 <TableCell>{i.uf}</TableCell>
-                <TableCell>{i.familia}</TableCell>
+                <TableCell>
+                  {i.familia}
+                  {i.quantidade > 1 ? ` (${i.quantidade} un.)` : ""}
+                </TableCell>
                 <TableCell className="tabular-nums">
                   {i.entrega.split("-").reverse().join("/")}
                 </TableCell>

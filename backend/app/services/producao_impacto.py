@@ -51,7 +51,7 @@ def montar_producao(db: Session) -> ProducaoRead:
         s = guardadas.get((e.familia, e.cnes))
         hab = habilitacoes.get(e.cnes)
         uf = e.uf or (hab.uf if hab else "")
-        id_unidade = f"{e.nr_convenio}-{e.familia}-{e.unidade_id}"
+        id_unidade = f"{e.nr_convenio}-{e.familia}-{e.data_entrega.isoformat()}"
         if s is None:
             sem_serie.append(
                 SemSerieProducaoRead(
@@ -62,6 +62,7 @@ def montar_producao(db: Session) -> ProducaoRead:
                     uf=uf,
                     habilitacao=hab.habilitacao if hab else None,
                     entrega=e.data_entrega.strftime("%Y-%m"),
+                    quantidade=e.quantidade,
                 )
             )
             continue
@@ -74,6 +75,7 @@ def montar_producao(db: Session) -> ProducaoRead:
                 uf=uf,
                 habilitacao=hab.habilitacao if hab else None,
                 entrega=e.data_entrega.strftime("%Y-%m"),
+                quantidade=e.quantidade,
                 inicio=_ym(s.cobertura_inicio),
                 mensal=list(s.mensal),
             )

@@ -13,6 +13,7 @@ class SerieProducaoRead(BaseModel):
     uf: str
     habilitacao: str | None
     entrega: str  # AAAA-MM
+    quantidade: int = 1  # unidades entregues nessa data
     inicio: str  # AAAA-MM
     mensal: list[int]
 
@@ -27,6 +28,7 @@ class SemSerieProducaoRead(BaseModel):
     uf: str
     habilitacao: str | None
     entrega: str  # AAAA-MM
+    quantidade: int = 1
 
 
 class ControleProducaoRead(BaseModel):

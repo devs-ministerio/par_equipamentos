@@ -12,6 +12,7 @@ const serie = (id: string, antes: number, depois: number, extra = {}) =>
   ({
     id,
     cnes: "1111111",
+    quantidade: 1,
     instrumento: "10",
     familia: "Acelerador Linear",
     uf: "SP",
@@ -53,14 +54,26 @@ describe("recorte da produção", () => {
           uf: "SP",
           habilitacao: "UNACON",
           entrega: "2023-02",
+          quantidade: 1,
         },
       ],
     });
-    expect(r.entregues).toBe(3);
+    expect(r.unidades.entregues).toBe(3);
     expect(r.itens).toHaveLength(2);
     expect(r.semProducao.map((x) => [x.id, x.motivo])).toEqual([
       ["c", "sem_registro"],
     ]);
+  });
+
+  it("uma linha por data de entrega, contando as unidades", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [serie("a", 100, 150, { quantidade: 2 })],
+      semSerie: [],
+    });
+    expect(r.itens).toHaveLength(1);
+    expect(r.unidades.entregues).toBe(2);
+    expect(r.unidades.comEfeito).toBe(2);
   });
 
   it("aponta serviço novo e produção zerada depois da entrega", () => {
@@ -81,8 +94,8 @@ describe("recorte da produção", () => {
       series: [serie("recente", 100, 150, { entrega: "2023-12" })],
       semSerie: [],
     });
-    expect(r.entregues).toBe(1);
-    expect(r.aguardando).toBe(1);
+    expect(r.unidades.entregues).toBe(1);
+    expect(r.unidades.aguardando).toBe(1);
     expect(r.itens).toHaveLength(0);
   });
 
@@ -96,6 +109,6 @@ describe("recorte da produção", () => {
       semSerie: [],
       passa: (x) => x.instrumento === "10",
     });
-    expect(r.entregues).toBe(1);
+    expect(r.unidades.entregues).toBe(1);
   });
 });

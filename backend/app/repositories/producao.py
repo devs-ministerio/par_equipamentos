@@ -29,7 +29,7 @@ class EntregaProducao:
     uf: str | None
     familia: str
     data_entrega: date
-    unidade_id: int
+    quantidade: int
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ def _entrega_ativa():
 
 
 def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[EntregaProducao]:
-    """Uma linha por unidade entregue (entrega ativa), só de instrumentos com CNES e no escopo."""
+    """Uma linha por instrumento, família e data de entrega (com a quantidade de unidades), só de instrumentos com CNES e no escopo."""
     linhas = db.execute(
         select(
             InstrumentoEquipamento.nr_convenio,
@@ -51,7 +51,7 @@ def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[Entrega
             InstrumentoEquipamento.uf,
             EquipamentoCatalogo.codigo,
             EntregaEquipamento.data_ocorrencia,
-            UnidadeEquipamento.id,
+            func.count(UnidadeEquipamento.id),
         )
         .join(EntregaEquipamento, EntregaEquipamento.instrumento_id == InstrumentoEquipamento.id)
         .join(UnidadeEquipamento, UnidadeEquipamento.entrega_id == EntregaEquipamento.id)
@@ -63,9 +63,16 @@ def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[Entrega
             InstrumentoEquipamento.cnes.is_not(None),
             instrumento_no_escopo(),
         )
-        .order_by(InstrumentoEquipamento.nr_convenio, EquipamentoCatalogo.codigo, UnidadeEquipamento.id)
+        .group_by(
+            InstrumentoEquipamento.nr_convenio,
+            InstrumentoEquipamento.cnes,
+            InstrumentoEquipamento.uf,
+            EquipamentoCatalogo.codigo,
+            EntregaEquipamento.data_ocorrencia,
+        )
+        .order_by(InstrumentoEquipamento.nr_convenio, EquipamentoCatalogo.codigo, EntregaEquipamento.data_ocorrencia)
     ).all()
-    return [EntregaProducao(n, c, uf, f, d, u) for n, c, uf, f, d, u in linhas]
+    return [EntregaProducao(n, c, uf, f, d, q) for n, c, uf, f, d, q in linhas]
 
 
 def cnes_com_entrega(db: Session) -> set[str]:

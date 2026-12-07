@@ -23,6 +23,8 @@ export interface SerieProducao {
   uf: string;
   /** Mês da entrega, `AAAA-MM`. */
   entrega: string;
+  /** Unidades entregues nessa data (uma linha por data de entrega). */
+  quantidade: number;
   /** Produção mensal a partir de `inicio` (`AAAA-MM`), um valor por mês. */
   inicio: string;
   mensal: number[];
@@ -101,6 +103,7 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
       id: `fic-${n + 1}`,
       instrumento: `${900000 + n * 137}/${ano - 1}`,
       cnes: String(2000000 + n * 31),
+      quantidade: 1,
       familia: fam.nome,
       uf: UFS[Math.floor(rnd() * UFS.length)],
       entrega: `${ano}-${String((entrega % 12) + 1).padStart(2, "0")}`,

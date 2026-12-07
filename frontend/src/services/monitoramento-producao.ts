@@ -18,6 +18,7 @@ const serieSchema = z.object({
   uf: z.string(),
   habilitacao: habilitacaoSchema,
   entrega: z.string(),
+  quantidade: z.number().default(1),
   inicio: z.string(),
   mensal: z.array(z.number()),
 });
@@ -30,6 +31,7 @@ const semSerieSchema = z.object({
   uf: z.string(),
   habilitacao: habilitacaoSchema,
   entrega: z.string(),
+  quantidade: z.number().default(1),
 });
 
 const controleSchema = z.object({
@@ -68,6 +70,7 @@ export interface EntregaSemSerie {
   uf: string;
   habilitacao: Habilitacao | null;
   entrega: string;
+  quantidade: number;
 }
 
 export interface ProducaoReal {

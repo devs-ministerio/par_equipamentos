@@ -106,13 +106,14 @@ export function PainelSecaoProducao({
   const itens = recorte.itens;
   const resumo = resumirImpacto(itens);
   const porFamilia = impactoPorFamilia(geral.itens);
+  const u = recorte.unidades;
   const partes = [
     `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
-    `${resumo.comEfeitoTotal} com efeito`,
-    `${resumo.semComparacao} sem comparação`,
-    `${resumo.semProducaoAntes} sem produção antes`,
-    `${recorte.aguardando} aguardando ${horizonte} meses`,
-    `${recorte.semProducao.filter((x) => x.motivo === "sem_registro").length} sem registro de produção`,
+    `${u.comEfeito} com efeito`,
+    `${u.semComparacao} sem comparação`,
+    `${u.semProducaoAntes} sem produção antes`,
+    `${u.aguardando} aguardando ${horizonte} meses`,
+    `${u.semRegistro} sem registro de produção`,
   ].filter((t, i) => i === 0 || !t.startsWith("0 "));
   if (real.isLoading)
     return (
@@ -190,7 +191,7 @@ export function PainelSecaoProducao({
           {
             key: "analisados",
             label: "Equipamentos entregues",
-            value: recorte.entregues,
+            value: u.entregues,
             detail: partes.join(" · "),
           },
           {
@@ -205,7 +206,7 @@ export function PainelSecaoProducao({
             value: resumo.comEfeitoTotal
               ? pct(resumo.variacaoControleMedia)
               : "—",
-            detail: `${MIN_CONTROLES} a 5 estabelecimentos por equipamento`,
+            detail: `${MIN_CONTROLES} a 5 estabelecimentos comparados`,
           },
           {
             key: "efeito",

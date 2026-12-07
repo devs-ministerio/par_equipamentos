@@ -24,6 +24,7 @@ export interface EntregaSemProducao {
   familia: string;
   uf: string;
   entrega: string;
+  quantidade: number;
   motivo: MotivoSemProducao;
 }
 
@@ -33,11 +34,20 @@ export const ROTULO_MOTIVO: Record<MotivoSemProducao, string> = {
   sem_producao_depois: "Sem produção depois da entrega",
 };
 
-export interface Recorte {
+/** Contagem em unidades (equipamentos), não em linhas de entrega. */
+export interface ContagemUnidades {
   /** Unidades entregues em operação no período, com ou sem série. */
   entregues: number;
   /** Com série, mas ainda sem meses suficientes para o horizonte. */
   aguardando: number;
+  comEfeito: number;
+  semComparacao: number;
+  semProducaoAntes: number;
+  semRegistro: number;
+}
+
+export interface Recorte {
+  unidades: ContagemUnidades;
   /** Impacto das que têm janela completa. */
   itens: ImpactoInstrumento[];
   semProducao: EntregaSemProducao[];
@@ -83,6 +93,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
       familia: s.familia,
       uf: s.uf,
       entrega: s.entrega,
+      quantidade: s.quantidade,
       motivo: "sem_registro" as const,
     })),
     ...series.flatMap((s) => {
@@ -96,18 +107,30 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
               familia: s.familia,
               uf: s.uf,
               entrega: s.entrega,
+              quantidade: s.quantidade,
               motivo,
             },
           ]
         : [];
     }),
   ];
+  const itens = completas.map((s) =>
+    calcularImpacto(s, r.reserva, r.criterio, r.horizonte),
+  );
+  const soma = (xs: { quantidade: number }[]) =>
+    xs.reduce((t, x) => t + x.quantidade, 0);
+  const dos = (f: (i: ImpactoInstrumento) => boolean) =>
+    soma(itens.filter(f).map((i) => i.serie));
   return {
-    entregues: series.length + semSerie.length,
-    aguardando: series.length - completas.length,
-    itens: completas.map((s) =>
-      calcularImpacto(s, r.reserva, r.criterio, r.horizonte),
-    ),
+    unidades: {
+      entregues: soma(series) + soma(semSerie),
+      aguardando: soma(series) - soma(completas),
+      comEfeito: dos((i) => i.efeito !== null),
+      semComparacao: dos((i) => i.efeito === null && !i.semProducaoAntes),
+      semProducaoAntes: dos((i) => i.semProducaoAntes),
+      semRegistro: soma(semSerie),
+    },
+    itens,
     semProducao,
   };
 }

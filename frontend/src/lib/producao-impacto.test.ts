@@ -20,6 +20,7 @@ const serie = (
 ): SerieProducao => ({
   id: "x",
   cnes: "1111111",
+  quantidade: 1,
   instrumento: "1/2021",
   familia: "Mamógrafo",
   uf: "SP",
