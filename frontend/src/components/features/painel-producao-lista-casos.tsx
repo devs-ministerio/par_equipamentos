@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -10,13 +9,7 @@ import {
 } from "@/components/ui/table";
 import type { CasoEspecial } from "@/lib/producao-recorte";
 
-const semAcento = (t: string) =>
-  t
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
-/** Lista de casos para escolher qual gráfico ver quando não há filtro de estabelecimento ou município. */
+/** Lista de casos para escolher qual gráfico ver . */
 export function PainelProducaoListaCasos({
   casos,
   onEscolher,
@@ -24,35 +17,18 @@ export function PainelProducaoListaCasos({
   casos: CasoEspecial[];
   onEscolher: (id: string) => void;
 }) {
-  const [busca, setBusca] = useState("");
   const linhas = useMemo(() => {
-    const termo = semAcento(busca.trim());
-    return casos
-      .filter(
-        (c) =>
-          !termo ||
-          semAcento(
-            `${c.serie.cnes} ${c.serie.estabelecimento ?? ""} ${c.serie.municipio ?? ""}`,
-          ).includes(termo),
-      )
-      .sort(
-        (a, b) =>
-          a.serie.uf.localeCompare(b.serie.uf) ||
-          (a.serie.estabelecimento ?? "").localeCompare(
-            b.serie.estabelecimento ?? "",
-          ) ||
-          a.serie.entrega.localeCompare(b.serie.entrega),
-      );
-  }, [casos, busca]);
+    return [...casos].sort(
+      (a, b) =>
+        a.serie.uf.localeCompare(b.serie.uf) ||
+        (a.serie.estabelecimento ?? "").localeCompare(
+          b.serie.estabelecimento ?? "",
+        ) ||
+        a.serie.entrega.localeCompare(b.serie.entrega),
+    );
+  }, [casos]);
   return (
     <div className="space-y-3">
-      <Input
-        value={busca}
-        onChange={(e) => setBusca(e.target.value)}
-        placeholder="Buscar por CNES, estabelecimento ou município"
-        aria-label="Buscar caso"
-        className="max-w-sm"
-      />
       <div className="max-h-96 overflow-y-auto">
         <Table>
           <TableHeader>
