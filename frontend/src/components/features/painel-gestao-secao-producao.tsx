@@ -8,8 +8,6 @@ import { useProducao } from "@/hooks/useProducao";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import {
-  ENTREGA_MAX,
-  ENTREGA_MIN,
   gerarControlesFicticios,
   gerarProducaoFicticia,
 } from "@/lib/producao-ficticia";
@@ -116,14 +114,10 @@ export function PainelSecaoProducao({
   const resumo = resumirImpacto(itens);
   const porFamilia = impactoPorFamilia(geral.itens);
   const u = recorte.unidades;
-  const partes = [
-    `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
-    `${u.semProducaoAntes} serviço novo`,
-    `${u.comEfeito} com impacto${u.retomada ? ` (${u.retomada} retomada após parada)` : ""}`,
-    `${u.semComparacao} sem comparação`,
-    `${u.aguardando} aguardando ${horizonte} meses`,
-    `${u.semRegistro} sem registro de produção`,
-  ].filter((t, i) => i === 0 || !t.startsWith("0 "));
+  const detalheEntregues =
+    u.aguardando > 0
+      ? `${u.aguardando} aguardando ${horizonte} meses`
+      : undefined;
   if (real.isLoading)
     return (
       <PainelBloco id="producao" titulo="Produção">
@@ -200,7 +194,7 @@ export function PainelSecaoProducao({
             key: "analisados",
             label: "Equipamentos entregues",
             value: u.entregues,
-            detail: partes.join(" · "),
+            detail: detalheEntregues,
           },
           {
             key: "variacao",
