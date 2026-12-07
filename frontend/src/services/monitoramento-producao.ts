@@ -32,12 +32,10 @@ const controleSchema = z.object({
 
 const producaoSchema = z.object({
   disponivel: z.boolean(),
-  carregando: z.boolean().default(false),
   versao: z.string().nullable().optional(),
   ultimo_mes_por_familia: z.record(z.string(), z.string()).default({}),
   series: z.array(serieSchema).default([]),
   controles: z.array(controleSchema).default([]),
-  falhas: z.number().default(0),
 });
 
 export const NOME_FAMILIA: Record<string, string> = {
@@ -50,18 +48,14 @@ const nomeFamilia = (codigo: string) => NOME_FAMILIA[codigo] ?? codigo;
 
 export interface ProducaoReal {
   disponivel: boolean;
-  carregando: boolean;
   series: SerieProducao[];
   reserva: ControleProducao[];
-  falhas: number;
 }
 
 export async function fetchProducao(): Promise<ProducaoReal> {
   const r = await apiGetAuthed("/monitoramento/producao", producaoSchema);
   return {
     disponivel: r.disponivel,
-    carregando: r.carregando,
-    falhas: r.falhas,
     series: r.series.map((s) => ({
       ...s,
       familia: nomeFamilia(s.familia),

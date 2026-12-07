@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db.models import (
@@ -14,6 +15,8 @@ from app.db.models import (
     HabilitacaoOnco,
     InstrumentoEquipamento,
     ItemPlano,
+    ProducaoRelease,
+    ProducaoSerie,
     UnidadeEquipamento,
 )
 from app.repositories.convenios import instrumento_no_escopo
@@ -91,3 +94,33 @@ def habilitacoes_mais_recentes(db: Session) -> dict[str, HabilitacaoAtual]:
         rotulo = "CACON" if h.cacon else "UNACON" if h.unacon else None
         resultado[h.cnes] = HabilitacaoAtual(uf=h.uf, habilitacao=rotulo)
     return resultado
+
+
+def release_vigente(db: Session) -> str | None:
+    return db.scalar(select(ProducaoRelease.versao).where(ProducaoRelease.vigente.is_(True)))
+
+
+def series_da_release(db: Session, versao: str) -> dict[tuple[str, str], ProducaoSerie]:
+    return {(r.familia, r.cnes): r for r in db.scalars(select(ProducaoSerie).where(ProducaoSerie.versao == versao))}
+
+
+def gravar_release(db: Session, versao: str, linhas: list[dict]) -> None:
+    """Regrava a release (idempotente) sem torná-la vigente; `tornar_vigente` vem depois, na mesma transação."""
+    db.execute(delete(ProducaoSerie).where(ProducaoSerie.versao == versao))
+    db.execute(pg_insert(ProducaoRelease).values(versao=versao, vigente=False).on_conflict_do_nothing())
+    for i in range(0, len(linhas), 500):
+        db.execute(pg_insert(ProducaoSerie), linhas[i : i + 500])
+
+
+def tornar_vigente(db: Session, versao: str) -> None:
+    db.execute(update(ProducaoRelease).where(ProducaoRelease.vigente.is_(True)).values(vigente=False))
+    db.execute(update(ProducaoRelease).where(ProducaoRelease.versao == versao).values(vigente=True))
+
+
+def podar_releases(db: Session, manter: int = 2) -> int:
+    """Mantém a vigente e as mais recentes (para voltar atrás); apaga o resto, séries em cascata."""
+    versoes = list(db.scalars(select(ProducaoRelease.versao).order_by(ProducaoRelease.carregado_em.desc())))
+    sobrar = [v for v in versoes[manter:] if v != release_vigente(db)]
+    if sobrar:
+        db.execute(delete(ProducaoRelease).where(ProducaoRelease.versao.in_(sobrar)))
+    return len(sobrar)

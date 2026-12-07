@@ -40,8 +40,7 @@ export function PainelSecaoProducao({
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
   const real = useProducao();
-  const carregando = real.isLoading || !!real.data?.carregando;
-  const ficticio = !carregando && !real.data?.disponivel;
+  const ficticio = !real.isLoading && !real.data?.disponivel;
   const dados = useMemo(() => {
     if (real.data?.disponivel)
       return { series: real.data.series, reserva: real.data.reserva };
@@ -69,15 +68,10 @@ export function PainelSecaoProducao({
     : todos;
   const resumo = resumirImpacto(itens);
   const porFamilia = impactoPorFamilia(todos);
-  if (carregando)
+  if (real.isLoading)
     return (
       <PainelBloco id="producao" titulo="Produção">
         <Skeleton className="h-64 w-full" />
-        {real.data?.carregando && (
-          <p className="m-0 text-sm text-muted-foreground">
-            Carregando a produção. A primeira carga leva alguns minutos.
-          </p>
-        )}
       </PainelBloco>
     );
   return (

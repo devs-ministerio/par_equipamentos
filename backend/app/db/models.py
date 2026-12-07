@@ -27,7 +27,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy import Enum as PgEnum
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -2231,3 +2231,34 @@ class NotificacaoDestinatario(Base):
     lida_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     arquivada: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ProducaoRelease(Base):
+    """Release da API privada de produção mensal já carregada no banco. No máximo um é vigente."""
+
+    __tablename__ = "producao_release"
+    __table_args__ = (Index("uq_producao_release_vigente", "vigente", unique=True, postgresql_where=text("vigente")),)
+
+    versao: Mapped[str] = mapped_column(String, primary_key=True)
+    vigente: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    carregado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class ProducaoSerie(Base):
+    """Série mensal de procedimentos de um CNES numa família, por release (`frequencia` somada por competência).
+
+    `mensal` vai de `cobertura_inicio` a `cobertura_fim`, um valor por mês; mês sem registro dentro
+    da cobertura vale zero. Carregada por `scripts/sincronizar_producao.py`.
+    """
+
+    __tablename__ = "producao_serie"
+    __table_args__ = (Index("ix_producao_serie_familia_cnes", "familia", "cnes"),)
+
+    versao: Mapped[str] = mapped_column(
+        ForeignKey("producao_release.versao", ondelete="CASCADE", onupdate="RESTRICT"), primary_key=True
+    )
+    familia: Mapped[str] = mapped_column(String, primary_key=True)
+    cnes: Mapped[str] = mapped_column(String(7), primary_key=True)
+    cobertura_inicio: Mapped[str] = mapped_column(String(6), nullable=False)
+    cobertura_fim: Mapped[str] = mapped_column(String(6), nullable=False)
+    mensal: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)
