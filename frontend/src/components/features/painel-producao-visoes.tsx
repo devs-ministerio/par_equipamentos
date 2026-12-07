@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PainelCartao } from "@/components/features/painel-gestao-cartao";
-import { PainelProducaoCasoEspecial } from "@/components/features/painel-producao-caso-especial";
+import { PainelProducaoCalendario } from "@/components/features/painel-producao-calendario";
 import { PainelProducaoCurva } from "@/components/features/painel-producao-curva";
 import {
   curvaRelativa,
@@ -22,11 +22,14 @@ export function PainelProducaoVisoes({
   especiais,
   horizonte,
   rotuloEquipamento,
+  localFiltrado,
 }: {
   itens: ImpactoInstrumento[];
   especiais: CasoEspecial[];
   horizonte: Horizonte;
   rotuloEquipamento: string;
+  /** Há filtro de estabelecimento ou município: libera os gráficos de retomada e serviço novo. */
+  localFiltrado: boolean;
 }) {
   const [escolhida, setEscolhida] = useState<Visao>("regular");
   const regulares = itens.filter(
@@ -62,6 +65,10 @@ export function PainelProducaoVisoes({
                 atual === v
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card hover:bg-muted",
+                v !== "regular" &&
+                  !localFiltrado &&
+                  atual !== v &&
+                  "opacity-60",
               )}
             >
               {`${rotulo} (${n})`}
@@ -75,12 +82,12 @@ export function PainelProducaoVisoes({
           entrega={dataUnicaDaEntrega(itens)}
           rotuloEquipamento={rotuloEquipamento}
         />
+      ) : localFiltrado ? (
+        <PainelProducaoCalendario casos={casos} />
       ) : (
-        <div className="grid max-h-[34rem] gap-3 overflow-y-auto md:grid-cols-2">
-          {casos.map((c) => (
-            <PainelProducaoCasoEspecial key={c.serie.id} caso={c} />
-          ))}
-        </div>
+        <p className="m-0 py-10 text-center text-sm text-muted-foreground">
+          Filtre por estabelecimento ou município para ver o gráfico.
+        </p>
       )}
     </PainelCartao>
   );
