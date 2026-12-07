@@ -88,7 +88,7 @@ def _buscar_varias(busca: BuscaSerie, pares: list[tuple[str, str]]) -> tuple[dic
         try:
             return par, _com_cache(busca, *par), False
         except (api.ProducaoApiErro, ValueError, OSError) as exc:
-            log.warning("produção: falha em %s/%s: %s", par[0], par[1], type(exc).__name__)
+            log.warning("produção: falha em %s/%s: %s", par[0], par[1], getattr(exc, "status", None) or type(exc).__name__)
             return par, None, True
 
     with ThreadPoolExecutor(max_workers=CONCORRENCIA) as pool:
@@ -154,3 +154,48 @@ def montar_producao(db: Session, *, busca: BuscaSerie | None = None) -> Producao
         controles=controles,
         falhas=falhas,
     )
+
+
+# A carga fria leva minutos (limite de taxa da API): roda em segundo plano e a tela consulta de novo.
+_estado: dict[str, object] = {"resultado": None, "quando": 0.0, "thread": None}
+TTL_RESULTADO = 6 * 3600
+TTL_RESULTADO_COM_FALHA = 600
+
+
+def _executar(abrir_sessao: Callable[[], Session], busca: BuscaSerie | None) -> None:
+    try:
+        with abrir_sessao() as db:
+            resultado = montar_producao(db, busca=busca)
+        with _trava:
+            _estado["resultado"], _estado["quando"] = resultado, time.monotonic()
+    except Exception:  # noqa: BLE001 - a thread nunca pode derrubar o processo
+        log.exception("produção: carga em segundo plano falhou")
+    finally:
+        with _trava:
+            _estado["thread"] = None
+
+
+def solicitar_producao(abrir_sessao: Callable[[], Session], busca: BuscaSerie | None = None) -> ProducaoRead:
+    """Devolve o resultado em cache; se vencido ou ausente, dispara a carga e responde `carregando`."""
+    if busca is None and not integracao_disponivel():
+        return ProducaoRead(disponivel=False)
+    with _trava:
+        resultado = _estado["resultado"]
+        ttl = TTL_RESULTADO_COM_FALHA if isinstance(resultado, ProducaoRead) and resultado.falhas else TTL_RESULTADO
+        fresco = resultado is not None and time.monotonic() - float(_estado["quando"]) < ttl  # type: ignore[arg-type]
+        if fresco:
+            return resultado  # type: ignore[return-value]
+        if _estado["thread"] is None:
+            t = threading.Thread(target=_executar, args=(abrir_sessao, busca), daemon=True)
+            _estado["thread"] = t
+            t.start()
+        # resultado vencido ainda serve enquanto recarrega
+        if isinstance(resultado, ProducaoRead):
+            return resultado
+    return ProducaoRead(disponivel=True, carregando=True)
+
+
+def limpar_estado() -> None:
+    with _trava:
+        _estado.update(resultado=None, quando=0.0, thread=None)
+    limpar_cache()

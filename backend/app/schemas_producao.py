@@ -29,6 +29,7 @@ class ProducaoRead(BaseModel):
     """`disponivel=false`: integração desligada ou sem credencial (a tela usa dados fictícios)."""
 
     disponivel: bool
+    carregando: bool = False
     versao: str | None = None
     unidade: str = "procedimentos_associados"
     ultimo_mes_por_familia: dict[str, str] = {}

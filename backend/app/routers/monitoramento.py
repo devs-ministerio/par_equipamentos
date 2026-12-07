@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import require_current_user, require_monitoramento_editor
 from app.authz import usuario_pode_editar_instrumento
-from app.db.base import get_db
+from app.db.base import SessionLocal, get_db
 from app.db.models import (
     User,
 )
@@ -72,7 +72,7 @@ from app.services.monitoramento_instrumentos import (
     obter_timeline_instrumento,
 )
 from app.services.monitoramento_resumo import montar_resumo_monitoramento
-from app.services.producao_impacto import montar_producao
+from app.services.producao_impacto import solicitar_producao
 from app.services.repasses import fases_calculadas_em_lote
 
 router = APIRouter(prefix="/monitoramento", tags=["monitoramento"])
@@ -154,12 +154,11 @@ def listar_colaboradores(
 
 @router.get("/producao", response_model=ProducaoRead)
 def obter_producao(
-    db: Session = Depends(get_db),
     _: User = Depends(require_current_user),
 ):
     """Séries mensais de procedimentos por CNES (API privada de produção) para a seção Produção do painel.
     `disponivel=false` quando a integração não está configurada."""
-    return montar_producao(db)
+    return solicitar_producao(SessionLocal)
 
 
 @router.get("/instrumentos/{nr_convenio}", response_model=InstrumentoTimelineRead)

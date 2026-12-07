@@ -20,6 +20,11 @@ CORPO = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _sem_espera(monkeypatch):
+    monkeypatch.setattr(api.time, "sleep", lambda _: None)
+
+
 class Resp:
     def __init__(self, status, corpo=None):
         self.status_code, self._c = status, corpo
@@ -68,6 +73,21 @@ def test_404_e_sem_snapshot_e_outros_erros_levantam():
     for status in (403, 500):
         with pytest.raises(api.ProducaoApiErro):
             api.buscar_serie(sessao=Sessao(Resp(status)), **kw)
+
+
+def test_repete_em_429_e_depois_entrega():
+    class Seq:
+        def __init__(self):
+            self.n = 0
+
+        def get(self, url, headers=None, timeout=None):
+            self.n += 1
+            return Resp(429) if self.n < 3 else Resp(200, CORPO)
+
+    s = Seq()
+    kw = dict(base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED)
+    assert api.buscar_serie(sessao=s, **kw) is not None
+    assert s.n == 3
 
 
 def test_resposta_fora_do_contrato():

@@ -41,3 +41,34 @@ def test_cache_evita_segunda_chamada():
     svc._com_cache(busca, "pet_ct", "0000001")
     assert chamadas == [("pet_ct", "0000001")]
     svc.limpar_cache()
+
+
+def test_solicitar_devolve_carregando_e_depois_o_resultado():
+    import time
+
+    svc.limpar_estado()
+
+    class DbFalso:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    chamou = []
+    original = svc.montar_producao
+    svc.montar_producao = lambda db, busca=None: (chamou.append(1), svc.ProducaoRead(disponivel=True, versao="v"))[1]
+    try:
+        r1 = svc.solicitar_producao(DbFalso, busca=lambda f, c: None)
+        assert r1.carregando is True
+        for _ in range(50):
+            time.sleep(0.02)
+            r2 = svc.solicitar_producao(DbFalso, busca=lambda f, c: None)
+            if not r2.carregando:
+                break
+        assert r2.carregando is False and r2.versao == "v"
+        svc.solicitar_producao(DbFalso, busca=lambda f, c: None)
+        assert len(chamou) == 1
+    finally:
+        svc.montar_producao = original
+        svc.limpar_estado()

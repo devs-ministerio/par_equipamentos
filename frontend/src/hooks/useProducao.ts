@@ -8,5 +8,7 @@ export function useProducao() {
     queryFn: fetchProducao,
     staleTime: 30 * 60 * 1000,
     retry: false,
+    // A primeira carga roda no servidor em segundo plano: consulta de novo até ficar pronta.
+    refetchInterval: (q) => (q.state.data?.carregando ? 5000 : false),
   });
 }

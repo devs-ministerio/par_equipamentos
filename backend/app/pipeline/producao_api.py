@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,8 +24,16 @@ _CNES = re.compile(r"^\d{7}$")
 _COMPETENCIA = re.compile(r"^\d{6}$")
 
 
+RETENTAVEIS = {429, 500, 502, 503, 504}
+ESPERAS = (1.0, 2.0, 4.0, 8.0)
+
+
 class ProducaoApiErro(Exception):
     """Falha de integração (credencial, rede ou resposta fora do contrato)."""
+
+    def __init__(self, mensagem: str, status: int | None = None):
+        super().__init__(mensagem)
+        self.status = status
 
 
 @dataclass(frozen=True)
@@ -110,11 +119,22 @@ def buscar_serie(
         if not chave or not segredo:
             raise ProducaoApiErro("credencial AWS ausente")
         credenciais = Credentials(chave, segredo, os.environ.get("AWS_SESSION_TOKEN"))
-    resposta = (sessao or requests).get(url, headers=assinar(url, regiao, credenciais), timeout=timeout)
+    for tentativa in range(len(ESPERAS) + 1):
+        try:
+            resposta = (sessao or requests).get(url, headers=assinar(url, regiao, credenciais), timeout=timeout)
+        except requests.RequestException as exc:
+            if tentativa == len(ESPERAS):
+                raise ProducaoApiErro("falha de rede") from exc
+            time.sleep(ESPERAS[tentativa])
+            continue
+        if resposta.status_code in RETENTAVEIS and tentativa < len(ESPERAS):
+            time.sleep(ESPERAS[tentativa])
+            continue
+        break
     if resposta.status_code == 404:
         return None
     if resposta.status_code != 200:
-        raise ProducaoApiErro(f"API respondeu {resposta.status_code}")
+        raise ProducaoApiErro(f"API respondeu {resposta.status_code}", resposta.status_code)
     try:
         return interpretar(resposta.json())
     except ValueError as exc:
