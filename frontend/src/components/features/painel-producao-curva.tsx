@@ -1,10 +1,14 @@
 import { useState, type PointerEvent } from "react";
+import {
+  CurvaEixoMeses,
+  CurvaFundo,
+  A,
+  CurvaLegenda,
+  L,
+  MARGEM,
+  CurvaTooltip,
+} from "@/components/features/painel-producao-curva-detalhes";
 import type { PontoRelativo } from "@/lib/producao-resumo";
-
-const L = 780;
-const A = 300;
-const MARGEM = { e: 44, d: 16, t: 28, b: 30 };
-const MESES_EIXO = [-12, -9, -6, -3, 0, 3, 6, 9, 12];
 
 /** Produção média por mês relativo à entrega (índice 100 = média dos 12 meses anteriores). */
 export function PainelProducaoCurva({
@@ -64,8 +68,6 @@ export function PainelProducaoCurva({
     );
     setMesAtivo(mes < mesMin || mes > mesMax ? null : mes);
   };
-  const numero = (v: number) =>
-    v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   const tituloMes = (m: number) =>
     m === 0
       ? entrega
@@ -84,49 +86,7 @@ export function PainelProducaoCurva({
           role="img"
           aria-label="Produção média antes e depois da entrega do equipamento, com os estabelecimentos semelhantes"
         >
-          {[
-            { de: -12, ate: -1, rotulo: "12 meses antes", fim: false },
-            { de: 1, ate: mesMax, rotulo: `${mesMax} meses depois`, fim: true },
-          ].map((f) => (
-            <g key={f.rotulo}>
-              <rect
-                x={x(f.de)}
-                y={MARGEM.t}
-                width={x(f.ate) - x(f.de)}
-                height={A - MARGEM.t - MARGEM.b}
-                className="fill-muted/50"
-              />
-              <text
-                x={f.fim ? x(0) + 34 : x(0) - 34}
-                y={MARGEM.t - 10}
-                textAnchor={f.fim ? "start" : "end"}
-                className="fill-muted-foreground text-[11px]"
-              >
-                {f.rotulo}
-              </text>
-            </g>
-          ))}
-          {grade.map((v) => (
-            <g key={v}>
-              <line
-                x1={MARGEM.e}
-                x2={L - MARGEM.d}
-                y1={y(v)}
-                y2={y(v)}
-                stroke="currentColor"
-                strokeOpacity={v === 100 ? 0.3 : 0.1}
-                strokeWidth={v === 100 ? 1.5 : 1}
-              />
-              <text
-                x={MARGEM.e - 6}
-                y={y(v) + 4}
-                textAnchor="end"
-                className="fill-muted-foreground text-[11px]"
-              >
-                {v}
-              </text>
-            </g>
-          ))}
+          <CurvaFundo x={x} y={y} grade={grade} mesMax={mesMax} />
           <path d={area} className="fill-primary/10" />
           <line
             x1={x(0)}
@@ -194,62 +154,17 @@ export function PainelProducaoCurva({
               ))}
             </g>
           )}
-          {MESES_EIXO.filter((m) => m <= mesMax).map((m) => (
-            <text
-              key={m}
-              x={x(m)}
-              y={A - 8}
-              textAnchor="middle"
-              className="fill-muted-foreground text-[11px]"
-            >
-              {m === 0 && entrega ? entrega : `${m > 0 ? `+${m}` : m} m`}
-            </text>
-          ))}
+          <CurvaEixoMeses x={x} mesMax={mesMax} entrega={entrega} />
         </svg>
         {ativo && (
-          <div
-            role="status"
-            className="pointer-events-none absolute top-1 z-10 w-48 rounded-md border bg-card p-2.5 text-xs shadow-md"
-            style={{
-              left: `${(x(ativo.mes) / L) * 100}%`,
-              transform: `translateX(${ativo.mes > 2 ? "calc(-100% - 12px)" : "12px"})`,
-            }}
-          >
-            <p className="m-0 mb-1.5 font-semibold">{tituloMes(ativo.mes)}</p>
-            <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-              <dt className="text-muted-foreground">Estabelecimento</dt>
-              <dd className="m-0 text-right font-medium">
-                {numero(ativo.indice)}
-              </dd>
-              <dt className="text-muted-foreground">
-                Estabelecimentos semelhantes
-              </dt>
-              <dd className="m-0 text-right font-medium">
-                {numero(ativo.indiceControle)}
-              </dd>
-              {ativo.mes > 0 && (
-                <>
-                  <dt className="text-muted-foreground">Diferença</dt>
-                  <dd className="m-0 text-right font-semibold text-primary">
-                    {ativo.indice - ativo.indiceControle > 0 ? "+" : ""}
-                    {numero(ativo.indice - ativo.indiceControle)}
-                  </dd>
-                </>
-              )}
-            </dl>
-          </div>
+          <CurvaTooltip
+            ponto={ativo}
+            esquerdaPct={(x(ativo.mes) / L) * 100}
+            titulo={tituloMes(ativo.mes)}
+          />
         )}
       </div>
-      <ul className="m-0 flex list-none flex-wrap justify-center gap-x-5 gap-y-1 p-0 text-sm text-muted-foreground">
-        <li className="flex items-center gap-2">
-          <span className="h-0.5 w-6 bg-[var(--painel-chart-azul)]" />
-          {rotuloEquipamento}
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="h-0 w-6 border-t-2 border-dashed border-[var(--painel-chart-ardosia)]" />
-          Estabelecimentos semelhantes
-        </li>
-      </ul>
+      <CurvaLegenda rotuloEquipamento={rotuloEquipamento} />
     </div>
   );
 }
