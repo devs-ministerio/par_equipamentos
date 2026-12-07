@@ -9,11 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  LIMITE_INICIO_TARDIO,
-  inicioDaProducao,
-  type ImpactoInstrumento,
-} from "@/lib/producao-impacto";
+import { type ImpactoInstrumento } from "@/lib/producao-impacto";
 import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte";
 
 const num = (v: number) =>
@@ -115,12 +111,6 @@ function selosDe(i: ImpactoInstrumento): Selo[] {
     selos.push({
       rotulo: "Base baixa",
       detalhe: `Menos de ${BASE_BAIXA} por mês antes da entrega: a variação pode exagerar.`,
-    });
-  const inicio = inicioDaProducao(i.serie);
-  if (inicio && inicio.defasagem >= LIMITE_INICIO_TARDIO)
-    selos.push({
-      rotulo: "Início tardio",
-      detalhe: `Primeira produção em ${mesAno(inicio.mes)}, ${inicio.defasagem} meses depois da entrega.`,
     });
   return selos;
 }
