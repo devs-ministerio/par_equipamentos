@@ -2,12 +2,9 @@ import { PainelCartao } from "@/components/features/painel-gestao-cartao";
 import { PainelProducaoListaCasos } from "@/components/features/painel-producao-lista-casos";
 import { PainelProducaoCalendario } from "@/components/features/painel-producao-calendario";
 import { PainelProducaoCurva } from "@/components/features/painel-producao-curva";
-import {
-  curvaRelativa,
-  dataUnicaDaEntrega,
-  type Horizonte,
-  type ImpactoInstrumento,
-} from "@/lib/producao-impacto";
+import { curvaRelativa, dataUnicaDaEntrega } from "@/lib/producao-resumo";
+import { type Horizonte } from "@/lib/producao-janelas";
+import { type ImpactoInstrumento } from "@/lib/producao-impacto";
 import { PainelProducaoListaSemProducao } from "@/components/features/painel-producao-lista-sem-producao";
 import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte";
 import type { Visao } from "@/lib/producao-visoes";

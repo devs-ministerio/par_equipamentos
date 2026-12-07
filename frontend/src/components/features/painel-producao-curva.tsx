@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from "react";
-import type { PontoRelativo } from "@/lib/producao-impacto";
+import type { PontoRelativo } from "@/lib/producao-resumo";
 
 const L = 780;
 const A = 300;

@@ -2,6 +2,10 @@ import type { SerieProducao, ControleProducao } from "@/lib/producao-ficticia";
 import type { EntregaSemSerie } from "@/services/monitoramento-producao";
 import {
   calcularImpacto,
+  type CriterioPareamento,
+  type ImpactoInstrumento,
+} from "@/lib/producao-impacto";
+import {
   entregaNoPeriodo,
   detectarRetomada,
   inicioDaProducao,
@@ -9,10 +13,8 @@ import {
   type Retomada,
   janelaCompleta,
   servicoNovo,
-  type CriterioPareamento,
   type Horizonte,
-  type ImpactoInstrumento,
-} from "@/lib/producao-impacto";
+} from "@/lib/producao-janelas";
 import { indiceDeAAAAMM, rotuloMes } from "@/lib/producao-ficticia";
 
 export type MotivoSemProducao =

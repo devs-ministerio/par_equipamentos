@@ -18,14 +18,15 @@ import {
 import {
   HORIZONTES,
   type Horizonte,
-  type ImpactoInstrumento,
   MESES_ANTES,
+} from "@/lib/producao-janelas";
+import {
+  type ImpactoInstrumento,
   MAX_CONTROLES,
   MIN_CONTROLES,
   type CriterioPareamento,
-  impactoPorFamilia,
-  resumirImpacto,
 } from "@/lib/producao-impacto";
+import { impactoPorFamilia, resumirImpacto } from "@/lib/producao-resumo";
 import { montarRecorte } from "@/lib/producao-recorte";
 import {
   unidadesPorFamilia,

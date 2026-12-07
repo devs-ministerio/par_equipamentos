@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import { calcularImpacto, escolherControles } from "@/lib/producao-impacto";
 import {
-  calcularImpacto,
   curvaRelativa,
   dataUnicaDaEntrega,
   resumirImpacto,
+} from "@/lib/producao-resumo";
+import {
   entregaNoPeriodo,
-  escolherControles,
   ancoraDepois,
   detectarRetomada,
   inicioDaProducao,
   janelaCompleta,
   servicoNovo,
-} from "@/lib/producao-impacto";
+} from "@/lib/producao-janelas";
 
 // Início 2020-01; entrega em 2022-01 = índice 24; 48 meses de produção.
 const mensal = (antes: number, depois: number) =>
