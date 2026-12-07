@@ -56,9 +56,7 @@ export function PainelProducaoTabela({
                 <TableHead className="text-right">Média antes</TableHead>
                 <TableHead className="text-right">Média depois</TableHead>
                 <TableHead className="text-right">Variação</TableHead>
-                <TableHead className="text-right">
-                  Estabelecimentos semelhantes
-                </TableHead>
+                <TableHead className="text-right">Semelhantes</TableHead>
                 <TableHead className="text-right">Efeito</TableHead>
               </TableRow>
             </TableHeader>

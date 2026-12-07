@@ -34,7 +34,6 @@ import {
 import { instrumentoEmOperacao } from "@/lib/painel-gestao-andamento";
 import type { Etapas } from "@/lib/painel-gestao-andamento";
 import { PainelProducaoVisoes } from "@/components/features/painel-producao-visoes";
-import { PainelProducaoSemProducao } from "@/components/features/painel-producao-sem-producao";
 
 const pct = (v: number) =>
   `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
@@ -317,7 +316,6 @@ export function PainelSecaoProducao({
           />
         </PainelCartao>
       </div>
-      <PainelProducaoSemProducao itens={recorte.semProducao} />
       <PainelProducaoTabela itens={itens} />
     </PainelBloco>
   );

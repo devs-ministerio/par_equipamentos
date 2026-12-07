@@ -34,12 +34,6 @@ export interface EntregaSemProducao {
   inicioProducao: ReturnType<typeof inicioDaProducao>;
 }
 
-export const ROTULO_MOTIVO: Record<MotivoSemProducao, string> = {
-  sem_registro: "Sem registro de produção no CNES",
-  sem_producao_antes: "Serviço novo: sem produção antes da entrega",
-  sem_producao_depois: "Sem produção depois da entrega",
-};
-
 /** Contagem em unidades (equipamentos), não em linhas de entrega. */
 export interface ContagemUnidades {
   /** Unidades entregues em operação no período, com ou sem série. */
