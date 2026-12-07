@@ -7,7 +7,14 @@ const MARGEM = { e: 44, d: 16, t: 28, b: 30 };
 const MESES_EIXO = [-12, -9, -6, -3, 0, 3, 6, 9, 12];
 
 /** Produção média por mês relativo à entrega (índice 100 = média dos 12 meses anteriores). */
-export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
+export function PainelProducaoCurva({
+  pontos,
+  entrega = null,
+}: {
+  pontos: PontoRelativo[];
+  /** Data (`MM/AAAA`) quando há uma única entrega na curva; vira o rótulo do mês 0. */
+  entrega?: string | null;
+}) {
   const [mesAtivo, setMesAtivo] = useState<number | null>(null);
   if (pontos.length === 0)
     return (
@@ -58,7 +65,9 @@ export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
     v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   const tituloMes = (m: number) =>
     m === 0
-      ? "Mês da entrega"
+      ? entrega
+        ? `Entrega · ${entrega}`
+        : "Mês da entrega"
       : `${m > 0 ? "+" : "−"}${Math.abs(m)} ${Math.abs(m) === 1 ? "mês" : "meses"}`;
 
   return (
@@ -190,7 +199,7 @@ export function PainelProducaoCurva({ pontos }: { pontos: PontoRelativo[] }) {
               textAnchor="middle"
               className="fill-muted-foreground text-[11px]"
             >
-              {m > 0 ? `+${m}` : m} m
+              {m === 0 && entrega ? entrega : `${m > 0 ? `+${m}` : m} m`}
             </text>
           ))}
         </svg>

@@ -22,6 +22,7 @@ import {
   MIN_CONTROLES,
   type CriterioPareamento,
   curvaRelativa,
+  dataUnicaDaEntrega,
   impactoPorFamilia,
   resumirImpacto,
 } from "@/lib/producao-impacto";
@@ -227,7 +228,10 @@ export function PainelSecaoProducao({
           titulo="Produção antes e depois da entrega"
           apoio="Cada curva: média dos 12 meses anteriores = 100"
         >
-          <PainelProducaoCurva pontos={curvaRelativa(itens, horizonte)} />
+          <PainelProducaoCurva
+            pontos={curvaRelativa(itens, horizonte)}
+            entrega={dataUnicaDaEntrega(itens)}
+          />
         </PainelCartao>
         <PainelCartao titulo="Efeito líquido por equipamento">
           <RankingBarras

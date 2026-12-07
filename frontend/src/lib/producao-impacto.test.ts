@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import {
   calcularImpacto,
+  dataUnicaDaEntrega,
   resumirImpacto,
   entregaNoPeriodo,
   escolherControles,
@@ -157,5 +158,21 @@ describe("impacto da produção", () => {
     expect(r.comEfeitoTotal).toBe(0);
     expect(r.comVariacao).toBe(1);
     expect(r.variacaoMedia).toBeCloseTo(50);
+  });
+
+  it("data única da entrega só quando todos foram no mesmo mês", () => {
+    const a = calcularImpacto(serie(100, 150), tres(), "producao");
+    const b = calcularImpacto(
+      serie(100, 150, { entrega: "2022-01", id: "y" }),
+      tres(),
+      "producao",
+    );
+    expect(dataUnicaDaEntrega([a, b])).toBe("01/2022");
+    const c = calcularImpacto(
+      serie(100, 150, { entrega: "2022-03", id: "z" }),
+      tres(),
+      "producao",
+    );
+    expect(dataUnicaDaEntrega([a, c])).toBeNull();
   });
 });

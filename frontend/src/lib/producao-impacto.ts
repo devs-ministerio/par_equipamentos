@@ -171,6 +171,18 @@ export function curvaRelativa(
   return pontos;
 }
 
+/** `MM/AAAA` da entrega quando todos os equipamentos da curva foram entregues no mesmo mês; senão null. */
+export function dataUnicaDaEntrega(itens: ImpactoInstrumento[]): string | null {
+  const meses = new Set(
+    itens
+      .filter((i) => i.efeito !== null && i.mediaAntes > 0)
+      .map((i) => i.serie.entrega),
+  );
+  if (meses.size !== 1) return null;
+  const [ano, mes] = [...meses][0].split("-");
+  return `${mes}/${ano}`;
+}
+
 export interface ImpactoFamilia {
   familia: string;
   quantidade: number;
