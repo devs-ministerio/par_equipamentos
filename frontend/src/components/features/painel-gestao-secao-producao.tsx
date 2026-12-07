@@ -18,6 +18,7 @@ import {
   type Horizonte,
   type ImpactoInstrumento,
   MESES_ANTES,
+  MAX_CONTROLES,
   MIN_CONTROLES,
   type CriterioPareamento,
   impactoPorFamilia,
@@ -276,7 +277,7 @@ export function PainelSecaoProducao({
               ? pct(resumo.variacaoControleMedia)
               : "—",
             detail: resumo.comEfeitoTotal
-              ? `${MIN_CONTROLES} a 5 estabelecimentos sem entrega`
+              ? `${MIN_CONTROLES} a ${MAX_CONTROLES} estabelecimentos sem entrega`
               : "Sem estabelecimentos suficientes para comparar",
           },
           {

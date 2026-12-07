@@ -13,7 +13,7 @@ export const HORIZONTES = [3, 6, 12] as const;
 export type Horizonte = (typeof HORIZONTES)[number];
 /** Estabelecimentos de comparação por equipamento: mínimo para valer e máximo usado. */
 export const MIN_CONTROLES = 2;
-export const MAX_CONTROLES = 5;
+export const MAX_CONTROLES = 15;
 /** Produção anterior do controle até 30% acima ou abaixo da do equipamento. */
 const TOLERANCIA = 0.3;
 

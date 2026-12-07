@@ -72,15 +72,15 @@ describe("impacto da produção", () => {
     ).toHaveLength(3);
   });
 
-  it("escolhe no máximo 5, os mais próximos", () => {
-    const reserva = [100, 101, 102, 103, 104, 105, 106].map((v) =>
-      controle(v, v),
+  it("escolhe no máximo 15, os mais próximos", () => {
+    const reserva = Array.from({ length: 20 }, (_, i) =>
+      controle(100 + i, 100 + i),
     );
     const escolhidos = escolherControles(serie(100, 150), reserva, "producao");
-    expect(escolhidos).toHaveLength(5);
-    expect(escolhidos.map((c) => c.mensal[0])).toEqual([
-      100, 101, 102, 103, 104,
-    ]);
+    expect(escolhidos).toHaveLength(15);
+    expect(escolhidos.map((c) => c.mensal[0])).toEqual(
+      Array.from({ length: 15 }, (_, i) => 100 + i),
+    );
   });
 
   it("pareia pela mesma habilitação e UF quando pedido", () => {
