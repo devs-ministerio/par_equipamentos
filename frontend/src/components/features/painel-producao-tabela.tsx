@@ -19,7 +19,10 @@ import {
   pp,
   valorDe,
 } from "@/lib/producao-linhas";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
+import type {
+  CasoEspecial,
+  EntregaSemProducao,
+} from "@/lib/producao-recorte-tipos";
 
 /** Resultado de cada equipamento entregue: quem é, a situação e os números, com o efeito em destaque. */
 export function PainelProducaoTabela({
@@ -97,11 +100,11 @@ export function PainelProducaoTabela({
               {linhas.map((l) => (
                 <TableRow key={l.id}>
                   <TableCell className="whitespace-normal">
-                    <span className="block leading-tight">
+                    <span className="leading-tight">
                       {l.estabelecimento ?? "—"}
                     </span>
-                    <span className="block text-xs tabular-nums text-muted-foreground">
-                      {l.cnes}
+                    <span className="tabular-nums text-muted-foreground">
+                      {` - ${l.cnes}`}
                     </span>
                   </TableCell>
                   <TableCell>
