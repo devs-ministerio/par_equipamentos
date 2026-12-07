@@ -3,7 +3,6 @@ import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import {
   calcularImpacto,
   curvaRelativa,
-  MESES_ANTES,
   dataUnicaDaEntrega,
   resumirImpacto,
   entregaNoPeriodo,
@@ -237,10 +236,8 @@ describe("impacto da produção", () => {
     expect(r.variacao).toBeCloseTo(-37.5);
     expect(r.variacaoControle).toBeCloseTo(10);
     expect(r.efeito).toBeCloseTo(-47.5);
-    const curva = curvaRelativa([r], 6);
-    expect(curva).toHaveLength(MESES_ANTES + 6 + 1);
-    expect(curva.find((p) => p.mes === -1)?.indice).toBe(0);
-    expect(curva.find((p) => p.mes === 6)?.indice).toBe(75);
+    // A retomada não entra na curva média: tem gráfico próprio.
+    expect(curvaRelativa([r], 6)).toEqual([]);
   });
 
   it("não é retomada com produção dentro dos 12 meses antes nem em serviço novo", () => {

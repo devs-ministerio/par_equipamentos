@@ -119,6 +119,26 @@ describe("recorte da produção", () => {
     ]);
   });
 
+  it("separa serviço novo e retomada em casos especiais; quem não voltou a produzir fica de fora", () => {
+    const parada = (volta: number) =>
+      Array.from({ length: 48 }, (_, i) => (i <= 5 ? 20 : i >= volta ? 15 : 0));
+    const r = montarRecorte({
+      ...base,
+      series: [
+        serie("regular", 100, 120),
+        serie("novo", 0, 80),
+        serie("retomada", 0, 0, { mensal: parada(26) }),
+        serie("sem-volta", 0, 0, { mensal: parada(99) }),
+      ],
+      semSerie: [],
+    });
+    expect(r.especiais.map((c) => [c.serie.id, c.tipo])).toEqual([
+      ["retomada", "retomada"],
+      ["novo", "servico_novo"],
+    ]);
+    expect(r.especiais[0].retomada?.mesesParado).toBe(20);
+  });
+
   it("entrega sem meses para o horizonte fica aguardando, mas conta como entregue", () => {
     const r = montarRecorte({
       ...base,

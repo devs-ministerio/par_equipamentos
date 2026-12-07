@@ -95,9 +95,10 @@ export function detectarRetomada(s: SerieProducao): Retomada | null {
   const ultima = s.mensal.slice(0, e - MESES_ANTES).findLastIndex((v) => v > 0);
   if (ultima < 0) return null;
   const primeiraDepois = s.mensal.findIndex((v, i) => i > e && v > 0);
-  const fimParada = primeiraDepois < 0 ? s.mensal.length : primeiraDepois;
+  // Sem produção depois da entrega a retomada ainda não aconteceu.
+  if (primeiraDepois < 0) return null;
   return {
-    mesesParado: fimParada - ultima - 1,
+    mesesParado: primeiraDepois - ultima - 1,
     ultimaProducao: somaMes(s.inicio, ultima),
     mediaAntesParada: media(
       s.mensal.slice(Math.max(0, ultima - 11), ultima + 1),
@@ -218,12 +219,14 @@ export interface PontoRelativo {
 const normalizado = (valores: number[], e: number, fim: number, mes: number) =>
   (valores[e + mes] / mediaAntes(valores, fim)) * 100;
 
-/** Curvas médias alinhadas pela entrega, só dos equipamentos que têm comparação. */
+/** Curvas médias alinhadas pela entrega, só dos equipamentos regulares com comparação (retomada e serviço novo têm gráfico próprio). */
 export function curvaRelativa(
   itens: ImpactoInstrumento[],
   horizonte: Horizonte,
 ): PontoRelativo[] {
-  const base = itens.filter((i) => i.efeito !== null && i.mediaAntes > 0);
+  const base = itens.filter(
+    (i) => i.efeito !== null && i.mediaAntes > 0 && !i.retomada,
+  );
   if (base.length === 0) return [];
   const pontos: PontoRelativo[] = [];
   for (let mes = -MESES_ANTES; mes <= horizonte; mes++) {
@@ -262,7 +265,7 @@ export function curvaRelativa(
 export function dataUnicaDaEntrega(itens: ImpactoInstrumento[]): string | null {
   const meses = new Set(
     itens
-      .filter((i) => i.efeito !== null && i.mediaAntes > 0)
+      .filter((i) => i.efeito !== null && i.mediaAntes > 0 && !i.retomada)
       .map((i) => i.serie.entrega),
   );
   if (meses.size !== 1) return null;

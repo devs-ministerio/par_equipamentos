@@ -29,6 +29,7 @@ import {
 import { montarRecorte } from "@/lib/producao-recorte";
 import { instrumentoEmOperacao } from "@/lib/painel-gestao-andamento";
 import type { Etapas } from "@/lib/painel-gestao-andamento";
+import { PainelProducaoCasosEspeciais } from "@/components/features/painel-producao-casos-especiais";
 import { PainelProducaoSemProducao } from "@/components/features/painel-producao-sem-producao";
 
 const pct = (v: number) =>
@@ -249,6 +250,7 @@ export function PainelSecaoProducao({
           />
         </PainelCartao>
       </div>
+      <PainelProducaoCasosEspeciais casos={recorte.especiais} />
       <PainelProducaoSemProducao itens={recorte.semProducao} />
       <PainelProducaoTabela itens={itens} />
     </PainelBloco>

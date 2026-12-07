@@ -3,7 +3,9 @@ import type { EntregaSemSerie } from "@/services/monitoramento-producao";
 import {
   calcularImpacto,
   entregaNoPeriodo,
+  detectarRetomada,
   inicioDaProducao,
+  type Retomada,
   janelaCompleta,
   servicoNovo,
   type CriterioPareamento,
@@ -59,12 +61,22 @@ export interface ProducaoUltimoMes {
   competencia: string | null;
 }
 
+/** Série que não cabe na curva média: serviço novo ou retomada após parada. */
+export interface CasoEspecial {
+  serie: SerieProducao;
+  tipo: "retomada" | "servico_novo";
+  retomada: Retomada | null;
+  inicioProducao: ReturnType<typeof inicioDaProducao>;
+}
+
 export interface Recorte {
   unidades: ContagemUnidades;
   ultimoMes: ProducaoUltimoMes;
   /** Impacto das que têm janela completa. */
   itens: ImpactoInstrumento[];
   semProducao: EntregaSemProducao[];
+  /** Serviços novos e retomadas do recorte, com ou sem janela completa. */
+  especiais: CasoEspecial[];
 }
 
 export interface EntradaRecorte {
@@ -129,6 +141,23 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
         : [];
     }),
   ];
+  const especiais: CasoEspecial[] = series
+    .flatMap((s): CasoEspecial[] => {
+      const inicioProducao = inicioDaProducao(s);
+      if (servicoNovo(s))
+        return [
+          { serie: s, tipo: "servico_novo", retomada: null, inicioProducao },
+        ];
+      const retomada = detectarRetomada(s);
+      return retomada
+        ? [{ serie: s, tipo: "retomada", retomada, inicioProducao }]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        Number(a.tipo === "servico_novo") - Number(b.tipo === "servico_novo") ||
+        a.serie.entrega.localeCompare(b.serie.entrega),
+    );
   const itens = completas.map((s) =>
     calcularImpacto(s, r.reserva, r.criterio, r.horizonte),
   );
@@ -161,5 +190,6 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
     },
     itens,
     semProducao,
+    especiais,
   };
 }
