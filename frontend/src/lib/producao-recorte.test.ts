@@ -94,6 +94,19 @@ describe("recorte da produção", () => {
     });
   });
 
+  it("estabelecimentos contam por CNES, mesmo com duas famílias", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [
+        serie("a", 100, 150),
+        serie("b", 10, 20, { familia: "Mamógrafo" }),
+      ],
+      semSerie: [],
+    });
+    expect(r.ultimoMes.total).toBe(170);
+    expect(r.ultimoMes.estabelecimentos).toBe(1);
+  });
+
   it("aponta serviço novo e produção zerada depois da entrega", () => {
     const r = montarRecorte({
       ...base,

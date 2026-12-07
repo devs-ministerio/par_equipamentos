@@ -46,7 +46,7 @@ export interface ContagemUnidades {
   semRegistro: number;
 }
 
-/** Produção do último mês carregado, somada por estabelecimento e família. */
+/** Produção do último mês carregado: uma série por CNES e família, estabelecimentos contados por CNES. */
 export interface ProducaoUltimoMes {
   total: number;
   estabelecimentos: number;
@@ -139,7 +139,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
   return {
     ultimoMes: {
       total: ultimas.reduce((t, s) => t + (s.mensal.at(-1) ?? 0), 0),
-      estabelecimentos: ultimas.length,
+      estabelecimentos: new Set(ultimas.map((s) => s.cnes)).size,
       competencia: ultimas.length
         ? rotuloMes(Math.max(...ultimas.map(fim)))
         : null,

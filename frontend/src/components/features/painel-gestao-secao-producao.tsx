@@ -215,7 +215,7 @@ export function PainelSecaoProducao({
               ? recorte.ultimoMes.total.toLocaleString("pt-BR")
               : "—",
             detail: recorte.ultimoMes.competencia
-              ? `Competência ${recorte.ultimoMes.competencia} · ${recorte.ultimoMes.estabelecimentos} estabelecimentos`
+              ? `Competência ${recorte.ultimoMes.competencia} · ${recorte.ultimoMes.estabelecimentos} ${recorte.ultimoMes.estabelecimentos === 1 ? "estabelecimento" : "estabelecimentos"}`
               : "Sem produção carregada no recorte",
           },
         ]}
