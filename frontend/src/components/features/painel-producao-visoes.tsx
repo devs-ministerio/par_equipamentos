@@ -57,7 +57,7 @@ export function PainelProducaoVisoes({
     ) : undefined;
   return (
     <PainelCartao titulo="Produção antes e depois da entrega" apoio={voltar}>
-      {abas.length > 1 && (
+      {abas.length > 0 && (
         <div
           role="group"
           aria-label="Tipo de equipamento"
