@@ -147,12 +147,17 @@ export function PainelProducaoCalendario({ casos }: { casos: CasoEspecial[] }) {
                     />
                     <text
                       x={(x(paradaDe) + x(paradaAte)) / 2}
-                      y={A - M.b - 8 - k * 13}
+                      y={M.t + (A - M.t - M.b) * 0.38 - k * 30}
                       textAnchor="middle"
                       className="text-[11px] font-medium"
                       fill={cor}
                     >
-                      {`${r.mesesParado} meses com produção mínima ou nula`}
+                      <tspan x={(x(paradaDe) + x(paradaAte)) / 2} dy="0">
+                        {`${r.mesesParado} meses com`}
+                      </tspan>
+                      <tspan x={(x(paradaDe) + x(paradaAte)) / 2} dy="14">
+                        produção mínima ou nula
+                      </tspan>
                     </text>
                     <line
                       x1={x(Math.max(ini, absoluto(r.ultimaProducao) - 11))}
