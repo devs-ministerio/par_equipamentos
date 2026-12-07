@@ -88,6 +88,7 @@ export interface EntradaRecorte {
   /** Filtros do painel, da família clicada e da operação. */
   passa: (x: {
     instrumento: string;
+    cnes: string;
     familia: string;
     habilitacao: string | null;
   }) => boolean;

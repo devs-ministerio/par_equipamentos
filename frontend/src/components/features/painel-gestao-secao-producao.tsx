@@ -7,6 +7,7 @@ import { PainelBloco } from "@/components/features/painel-tecnico-estrutura";
 import { useProducao } from "@/hooks/useProducao";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { normalizarTexto } from "@/utils/texto";
 import {
   ENTREGA_MAX,
   ENTREGA_MIN,
@@ -41,6 +42,12 @@ const pct = (v: number) =>
 const pp = (v: number) =>
   `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`;
 
+/** Compara o equipamento do filtro (nome canônico) com a família da produção, sem acento, hífen nem barra. */
+const mesmoEquipamento = (familia: string, filtro: string) => {
+  const limpo = (t: string) => normalizarTexto(t).replace(/[^a-z0-9]/g, "");
+  return limpo(familia) === limpo(filtro);
+};
+
 function rotuloEstabelecimento(itens: ImpactoInstrumento[]): string {
   const cnes = new Set(itens.map((i) => i.serie.cnes));
   if (cnes.size !== 1) return "Estabelecimentos com entregas";
@@ -49,12 +56,15 @@ function rotuloEstabelecimento(itens: ImpactoInstrumento[]): string {
 
 export function PainelSecaoProducao({
   habilitacao,
+  equipamento,
   instrumentos,
   etapas,
   cnesFiltrado,
   onFiltrarCnes,
 }: {
   habilitacao: string | null;
+  /** Equipamento do filtro do painel: a produção só considera a unidade desse equipamento, não os outros itens do instrumento. */
+  equipamento: string | null;
   /** Números dos instrumentos que passam nos filtros do painel. */
   instrumentos: ReadonlySet<string>;
   /** Etapas por instrumento: só entra equipamento em operação. */
@@ -90,7 +100,7 @@ export function PainelSecaoProducao({
       ),
     [etapas],
   );
-  const recortar = (nome: string | null) =>
+  const recortar = (nome: string | null, cnes: string | null = null) =>
     montarRecorte({
       ...dados,
       criterio,
@@ -99,7 +109,9 @@ export function PainelSecaoProducao({
         (ficticio ||
           (instrumentos.has(x.instrumento) && emOperacao.has(x.instrumento))) &&
         (!habilitacao || x.habilitacao === habilitacao) &&
-        (!nome || x.familia === nome),
+        (!equipamento || mesmoEquipamento(x.familia, equipamento)) &&
+        (!nome || x.familia === nome) &&
+        (!cnes || x.cnes === cnes),
     });
   const geral = useMemo(
     () => recortar(null),
@@ -109,22 +121,23 @@ export function PainelSecaoProducao({
       criterio,
       horizonte,
       habilitacao,
+      equipamento,
       instrumentos,
       emOperacao,
       ficticio,
     ],
   );
-  const recorte = useMemo(
+  const porEquipamento = useMemo(
     () => (familia ? recortar(familia) : geral),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [geral, familia],
   );
-  const itens = recorte.itens;
-  const resumo = resumirImpacto(itens);
   const contagem = new Map(
-    visoesDoRecorte(itens, recorte.especiais, recorte.semProducao).map(
-      ([v, , n]) => [v, n],
-    ),
+    visoesDoRecorte(
+      porEquipamento.itens,
+      porEquipamento.especiais,
+      porEquipamento.semProducao,
+    ).map(([v, , n]) => [v, n]),
   );
   // As abas vêm do recorte sem filtro de equipamento, para não sumirem ao escolher um.
   const abas = visoesDoRecorte(
@@ -137,6 +150,17 @@ export function PainelSecaoProducao({
     contagem.get(v) ?? 0,
   ]);
   const atual = visaoAtual(abas, visao) ?? "regular";
+  // Aba de retomada ou serviço novo com um só estabelecimento: os cards seguem esse estabelecimento.
+  const casosDaAba = porEquipamento.especiais.filter((c) => c.tipo === atual);
+  const unico =
+    !cnesFiltrado && casosDaAba.length === 1 ? casosDaAba[0].serie.cnes : null;
+  const recorte = useMemo(
+    () => (unico ? recortar(familia, unico) : porEquipamento),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [porEquipamento, unico],
+  );
+  const itens = recorte.itens;
+  const resumo = resumirImpacto(itens);
   const efeitoNaAba = atual === "regular" || atual === "retomada";
   const ranking = efeitoNaAba
     ? impactoPorFamilia(
