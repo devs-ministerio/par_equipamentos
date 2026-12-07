@@ -111,6 +111,13 @@ export function detectarRetomada(s: SerieProducao): Retomada | null {
   };
 }
 
+/** Mês de referência da janela de depois: a entrega; na retomada, o mês anterior ao primeiro com produção (a janela começa na volta, sem contar a partida do equipamento). */
+export function ancoraDepois(s: SerieProducao): number {
+  const e = indiceEntrega(s);
+  if (!detectarRetomada(s)) return e;
+  return s.mensal.findIndex((v, i) => i > e && v > 0) - 1;
+}
+
 /** Fim (exclusivo) da janela de base: o mês da entrega; na retomada, o mês seguinte à última produção antes da parada. */
 export function fimDaBase(s: SerieProducao): number {
   const r = detectarRetomada(s);
@@ -132,7 +139,7 @@ export function janelaCompleta(
   horizonte: Horizonte,
 ): boolean {
   const e = indiceEntrega(s);
-  return e - MESES_ANTES >= 0 && e + horizonte < s.mensal.length;
+  return e - MESES_ANTES >= 0 && ancoraDepois(s) + horizonte < s.mensal.length;
 }
 
 /** Média dos 12 meses que terminam em `fim` (exclusivo); usa só os meses existentes. */
@@ -186,7 +193,7 @@ export function calcularImpacto(
   criterio: CriterioPareamento,
   horizonte: Horizonte = 12,
 ): ImpactoInstrumento {
-  const e = indiceEntrega(s);
+  const e = ancoraDepois(s);
   const fim = fimDaBase(s);
   const eq = janelas(s.mensal, e, horizonte, fim);
   const novo = servicoNovo(s);

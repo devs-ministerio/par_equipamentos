@@ -233,9 +233,11 @@ describe("impacto da produção", () => {
     });
     // A base é a produção anterior à parada, não os 12 meses antes da entrega.
     expect(r.mediaAntes).toBe(20);
-    expect(r.variacao).toBeCloseTo(-37.5);
+    // A janela de depois começa na volta (índice 26), sem contar o mês zerado da partida.
+    expect(r.mediaDepois).toBe(15);
+    expect(r.variacao).toBeCloseTo(-25);
     expect(r.variacaoControle).toBeCloseTo(10);
-    expect(r.efeito).toBeCloseTo(-47.5);
+    expect(r.efeito).toBeCloseTo(-35);
     // A retomada não entra na curva média: tem gráfico próprio.
     expect(curvaRelativa([r], 6)).toEqual([]);
   });
