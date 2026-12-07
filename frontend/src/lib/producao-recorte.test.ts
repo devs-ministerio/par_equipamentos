@@ -41,6 +41,16 @@ const base = {
 };
 
 describe("recorte da produção", () => {
+  it("quem não produz depois da entrega fica só em sem produção, fora do efeito", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [serie("a", 100, 150), serie("z", 100, 0)],
+      semSerie: [],
+    });
+    expect(r.itens.map((i) => i.serie.id)).toEqual(["a"]);
+    expect(r.semProducao.map((s) => s.id)).toEqual(["z"]);
+  });
+
   it("cada unidade conta, e quem não tem série entra na lista sem produção", () => {
     const r = montarRecorte({
       ...base,

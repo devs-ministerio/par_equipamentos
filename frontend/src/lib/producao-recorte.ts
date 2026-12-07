@@ -107,7 +107,10 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
   const semSerie = r.semSerie.filter(
     (s) => entregaNoPeriodo(s.entrega) && r.passa(s),
   );
-  const completas = series.filter((s) => janelaCompleta(s, r.horizonte));
+  // Quem não produz depois da entrega fica só na lista de sem produção, fora do efeito.
+  const completas = series.filter(
+    (s) => janelaCompleta(s, r.horizonte) && !semProducaoDepois(s),
+  );
   const semProducao: EntregaSemProducao[] = [
     ...semSerie.map((s) => ({
       id: s.id,
