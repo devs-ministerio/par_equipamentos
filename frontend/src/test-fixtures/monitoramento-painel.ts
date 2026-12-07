@@ -19,6 +19,11 @@ export function prepararPainel(papel = "admin") {
       disconnect() {}
     },
   );
+  // Sem release carregada: a seção Produção cai no modo de exemplo, sem erro.
+  h.respostas.set("/monitoramento/producao", {
+    body: { disponivel: false },
+    status: 200,
+  });
   h.respostas.set("/monitoramento/marcos", {
     body: criarMarcosInteracao(),
     status: 200,
