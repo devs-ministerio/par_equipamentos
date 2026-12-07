@@ -45,12 +45,16 @@ export function PainelSecaoProducao({
   habilitacao,
   instrumentos,
   etapas,
+  cnesFiltrado,
+  onFiltrarCnes,
 }: {
   habilitacao: string | null;
   /** Números dos instrumentos que passam nos filtros do painel. */
   instrumentos: ReadonlySet<string>;
   /** Etapas por instrumento: só entra equipamento em operação. */
   etapas: Etapas[];
+  cnesFiltrado: string | null;
+  onFiltrarCnes: (cnes: string | null) => void;
 }) {
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
@@ -232,6 +236,8 @@ export function PainelSecaoProducao({
           especiais={recorte.especiais}
           horizonte={horizonte}
           rotuloEquipamento={rotuloEstabelecimento(itens)}
+          cnesFiltrado={cnesFiltrado}
+          onFiltrarCnes={onFiltrarCnes}
         />
         <PainelCartao titulo="Efeito líquido por equipamento">
           <RankingBarras

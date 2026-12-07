@@ -23,14 +23,17 @@ export function PainelProducaoVisoes({
   especiais,
   horizonte,
   rotuloEquipamento,
+  cnesFiltrado,
+  onFiltrarCnes,
 }: {
   itens: ImpactoInstrumento[];
   especiais: CasoEspecial[];
   horizonte: Horizonte;
   rotuloEquipamento: string;
+  cnesFiltrado: string | null;
+  onFiltrarCnes: (cnes: string | null) => void;
 }) {
   const [escolhida, setEscolhida] = useState<Visao>("regular");
-  const [caso, setCaso] = useState<string | null>(null);
   const regulares = itens.filter(
     (i) => i.efeito !== null && i.mediaAntes > 0 && !i.retomada,
   );
@@ -44,10 +47,23 @@ export function PainelProducaoVisoes({
     ] as const
   ).filter(([, , n]) => n > 0);
   const atual = visoes.find(([v]) => v === escolhida)?.[0] ?? visoes[0]?.[0];
-  const casos = atual === "retomada" ? retomadas : novos;
-  const escolhido = casos.find((c) => c.serie.id === caso) ?? null;
+  const todos = atual === "retomada" ? retomadas : novos;
+  const doCnes = cnesFiltrado
+    ? todos.filter((c) => c.serie.cnes === cnesFiltrado)
+    : [];
+  const exibidos = doCnes.length ? doCnes : todos.length === 1 ? todos : [];
+  const voltar =
+    atual !== "regular" && atual !== undefined && cnesFiltrado ? (
+      <button
+        type="button"
+        onClick={() => onFiltrarCnes(null)}
+        className="text-sm text-primary underline-offset-4 hover:underline"
+      >
+        ← Voltar à lista
+      </button>
+    ) : undefined;
   return (
-    <PainelCartao titulo="Produção antes e depois da entrega">
+    <PainelCartao titulo="Produção antes e depois da entrega" apoio={voltar}>
       {visoes.length > 1 && (
         <div
           role="group"
@@ -61,7 +77,7 @@ export function PainelProducaoVisoes({
               aria-pressed={atual === v}
               onClick={() => {
                 setEscolhida(v);
-                setCaso(null);
+                onFiltrarCnes(null);
               }}
               className={cn(
                 "rounded-full border px-3 py-1 transition-colors",
@@ -81,21 +97,17 @@ export function PainelProducaoVisoes({
           entrega={dataUnicaDaEntrega(itens)}
           rotuloEquipamento={rotuloEquipamento}
         />
-      ) : (escolhido ?? (casos.length === 1 ? casos[0] : null)) ? (
-        <div className="space-y-3">
-          {casos.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setCaso(null)}
-              className="text-sm text-primary underline-offset-4 hover:underline"
-            >
-              ← Voltar à lista
-            </button>
-          )}
-          <PainelProducaoCalendario casos={[escolhido ?? casos[0]]} />
-        </div>
+      ) : exibidos.length ? (
+        <PainelProducaoCalendario casos={exibidos} />
       ) : (
-        <PainelProducaoListaCasos casos={casos} onEscolher={setCaso} />
+        <PainelProducaoListaCasos
+          casos={todos}
+          onEscolher={(id) =>
+            onFiltrarCnes(
+              todos.find((c) => c.serie.id === id)?.serie.cnes ?? null,
+            )
+          }
+        />
       )}
     </PainelCartao>
   );

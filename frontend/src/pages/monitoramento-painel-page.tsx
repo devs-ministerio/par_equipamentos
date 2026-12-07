@@ -176,6 +176,8 @@ export function MonitoramentoPainelPage() {
         />
         <PainelSecaoProducao
           habilitacao={filtros.habilitacao}
+          cnesFiltrado={filtros.cnes}
+          onFiltrarCnes={filtros.setCnes}
           etapas={resumo.etapas_por_instrumento}
           instrumentos={
             new Set(instrumentosFiltrados.map((i) => i.nr_convenio))
