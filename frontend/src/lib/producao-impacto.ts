@@ -24,12 +24,26 @@ export const LIMITE_INICIO_TARDIO = 4;
 
 export type CriterioPareamento = "producao" | "producao_habilitacao_uf";
 
+/** Serviço que já produzia, ficou sem produção nos 12 meses antes da entrega e voltou com o equipamento. */
+export interface Retomada {
+  /** Meses sem produção entre a última produção antes e a primeira depois da entrega. */
+  mesesParado: number;
+  /** Última produção antes da parada (`AAAA-MM`). */
+  ultimaProducao: string;
+  /** Média mensal dos 12 meses até a última produção antes da parada. */
+  mediaAntesParada: number;
+  /** Variação da média depois da entrega contra a anterior à parada; null se a referência for zero. */
+  variacao: number | null;
+}
+
 export interface ImpactoInstrumento {
   serie: SerieProducao;
   /** Meses depois da entrega usados na comparação. */
   horizonte: Horizonte;
   /** Serviço novo: nenhuma produção de 2020 até 3 meses antes da entrega. */
   semProducaoAntes: boolean;
+  /** Já produzia antes, mas nada nos 12 meses antes da entrega (parada). */
+  retomada: Retomada | null;
   mediaAntes: number;
   mediaDepois: number;
   /** Variação percentual da média mensal; null se não havia produção antes. */
@@ -66,6 +80,36 @@ export function inicioDaProducao(s: SerieProducao): {
   return {
     mes: `${aaaa}-${String((total % 12) + 1).padStart(2, "0")}`,
     defasagem: i - indiceEntrega(s),
+  };
+}
+
+const somaMes = (inicio: string, i: number) => {
+  const [ano, mes] = inicio.split("-").map(Number);
+  const total = ano * 12 + (mes - 1) + i;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+};
+
+/** Retomada após parada: produziu antes da janela de 12 meses, nada dentro dela, e voltou depois. */
+export function detectarRetomada(
+  s: SerieProducao,
+  horizonte: Horizonte,
+): Retomada | null {
+  const e = indiceEntrega(s);
+  if (servicoNovo(s) || e - MESES_ANTES < 0) return null;
+  if (s.mensal.slice(e - MESES_ANTES, e).some((v) => v > 0)) return null;
+  const ultima = s.mensal.slice(0, e - MESES_ANTES).findLastIndex((v) => v > 0);
+  if (ultima < 0) return null;
+  const primeiraDepois = s.mensal.findIndex((v, i) => i > e && v > 0);
+  const fimParada = primeiraDepois < 0 ? s.mensal.length : primeiraDepois;
+  const referencia = media(
+    s.mensal.slice(Math.max(0, ultima - 11), ultima + 1),
+  );
+  const depois = media(s.mensal.slice(e + 1, e + 1 + horizonte));
+  return {
+    mesesParado: fimParada - ultima - 1,
+    ultimaProducao: somaMes(s.inicio, ultima),
+    mediaAntesParada: referencia,
+    variacao: referencia > 0 ? (depois / referencia - 1) * 100 : null,
   };
 }
 
@@ -141,6 +185,7 @@ export function calcularImpacto(
     serie: s,
     horizonte,
     semProducaoAntes: novo,
+    retomada: detectarRetomada(s, horizonte),
     mediaAntes: eq.antes,
     mediaDepois: eq.depois,
     variacao: novo ? null : eq.variacao,
@@ -240,8 +285,9 @@ export function resumirImpacto(itens: ImpactoInstrumento[]) {
   return {
     analisados: itens.length,
     semProducaoAntes: itens.filter((i) => i.semProducaoAntes).length,
-    semComparacao: itens.filter((i) => i.efeito === null && !i.semProducaoAntes)
-      .length,
+    semComparacao: itens.filter(
+      (i) => i.efeito === null && !i.semProducaoAntes && !i.retomada,
+    ).length,
     /** Variação bruta não depende de comparação: vale para todo equipamento que tinha produção antes. */
     variacaoMedia: media(comVariacao.map((i) => i.variacao as number)),
     comVariacao: comVariacao.length,

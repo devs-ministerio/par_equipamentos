@@ -46,6 +46,8 @@ export interface ContagemUnidades {
   comEfeito: number;
   semComparacao: number;
   semProducaoAntes: number;
+  /** Já produziam, pararam por mais de 12 meses antes da entrega e voltaram. */
+  retomada: number;
   semRegistro: number;
 }
 
@@ -152,7 +154,10 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
       entregues: soma(series) + soma(semSerie),
       aguardando: soma(series) - soma(completas),
       comEfeito: dos((i) => i.efeito !== null),
-      semComparacao: dos((i) => i.efeito === null && !i.semProducaoAntes),
+      semComparacao: dos(
+        (i) => i.efeito === null && !i.semProducaoAntes && !i.retomada,
+      ),
+      retomada: dos((i) => i.retomada !== null),
       semProducaoAntes: dos((i) => i.semProducaoAntes),
       semRegistro: soma(semSerie),
     },

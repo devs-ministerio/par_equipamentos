@@ -89,7 +89,21 @@ export function PainelProducaoTabela({
                     {num(i.mediaDepois)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {i.semProducaoAntes ? (
+                    {i.retomada ? (
+                      <span
+                        title={`Última produção em ${i.retomada.ultimaProducao.split("-").reverse().join("/")}; média de ${num(i.retomada.mediaAntesParada)} por mês antes da parada`}
+                        className="inline-flex flex-col items-end gap-0.5"
+                      >
+                        <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium">
+                          {`Retomada · ${i.retomada.mesesParado} meses parado`}
+                        </span>
+                        {i.retomada.variacao !== null && (
+                          <span className="text-xs text-muted-foreground">
+                            {`${pct(i.retomada.variacao)} contra antes da parada`}
+                          </span>
+                        )}
+                      </span>
+                    ) : i.semProducaoAntes ? (
                       <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium">
                         Serviço novo
                       </span>

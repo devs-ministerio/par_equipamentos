@@ -6,6 +6,7 @@ import {
   resumirImpacto,
   entregaNoPeriodo,
   escolherControles,
+  detectarRetomada,
   inicioDaProducao,
   janelaCompleta,
   servicoNovo,
@@ -206,5 +207,38 @@ describe("impacto da produção", () => {
     });
     expect(inicioDaProducao(antes)).toEqual({ mes: "2021-11", defasagem: -2 });
     expect(inicioDaProducao(serie(0, 0))).toBeNull();
+  });
+
+  it("retomada: produzia, ficou 12 meses sem produção antes da entrega e voltou", () => {
+    // Entrega no índice 24; produção 20/mês nos índices 0 a 5, parada até 25, volta no 26 com 15/mês.
+    const mensalParada = Array.from({ length: 48 }, (_, i) =>
+      i <= 5 ? 20 : i >= 26 ? 15 : 0,
+    );
+    const s = serie(0, 0, { mensal: mensalParada });
+    const r = calcularImpacto(s, tres(), "producao", 6);
+    expect(r.semProducaoAntes).toBe(false);
+    expect(r.retomada).toEqual({
+      mesesParado: 20,
+      ultimaProducao: "2020-06",
+      mediaAntesParada: 20,
+      variacao: -37.5,
+    });
+    expect(r.variacao).toBeNull();
+    expect(r.efeito).toBeNull();
+    const resumo = resumirImpacto([r]);
+    expect(resumo.semComparacao).toBe(0);
+    expect(resumo.comVariacao).toBe(0);
+  });
+
+  it("não é retomada com produção dentro dos 12 meses antes nem em serviço novo", () => {
+    expect(detectarRetomada(serie(100, 150), 6)).toBeNull();
+    expect(
+      detectarRetomada(
+        serie(0, 0, {
+          mensal: Array.from({ length: 48 }, (_, i) => (i >= 30 ? 5 : 0)),
+        }),
+        6,
+      ),
+    ).toBeNull();
   });
 });
