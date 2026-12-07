@@ -7,6 +7,7 @@ import {
   resumirImpacto,
   entregaNoPeriodo,
   escolherControles,
+  ancoraDepois,
   detectarRetomada,
   inicioDaProducao,
   janelaCompleta,
@@ -249,8 +250,49 @@ describe("impacto da produção", () => {
     );
     expect(detectarRetomada(serie(0, 0, { mensal }))).not.toBeNull();
     // Produção relevante dentro da janela (acima de 10% da média anterior) não é parada.
-    const relevante = mensal.map((v, i) => (i === 18 ? 30 : v));
+    const relevante = mensal.map((v, i) => (i === 18 ? 30 : i === 23 ? 1 : v));
     expect(detectarRetomada(serie(0, 0, { mensal: relevante }))).toBeNull();
+  });
+
+  it("parada recente: 3 meses zerados antes da entrega e volta depois contam como retomada", () => {
+    // Entrega no índice 24; 20/mês até o 20, zero de 21 a 23, volta com 18/mês no 25.
+    const mensal = Array.from({ length: 48 }, (_, i) =>
+      i <= 20 ? 20 : i >= 25 ? 18 : 0,
+    );
+    const r = detectarRetomada(serie(0, 0, { mensal }));
+    expect(r).toEqual({
+      mesesParado: 4,
+      ultimaProducao: "2021-09",
+      mediaAntesParada: 20,
+    });
+  });
+
+  it("partida: 2 ou mais meses zerados depois da entrega deslocam a janela de depois", () => {
+    // Produção constante de 10, zeros nos índices 25 e 26 (troca do equipamento), volta no 27.
+    const mensal = Array.from({ length: 48 }, (_, i) =>
+      i === 25 || i === 26 || i === 24 ? 0 : 10,
+    );
+    const s = serie(0, 0, { mensal });
+    expect(detectarRetomada(s)).toBeNull();
+    expect(ancoraDepois(s)).toBe(26);
+    expect(calcularImpacto(s, [], "producao", 6).mediaDepois).toBe(10);
+    // Um único mês zerado depois da entrega não desloca.
+    const um = serie(0, 0, {
+      mensal: mensal.map((v, i) => (i === 26 ? 10 : v)),
+    });
+    expect(ancoraDepois(um)).toBe(24);
+  });
+
+  it("semelhantes pela mediana, sem o controle muito fora do grupo", () => {
+    const controles = [
+      controle(100, 110),
+      controle(100, 112),
+      controle(100, 108),
+      controle(100, 800),
+    ];
+    const r = calcularImpacto(serie(100, 120), controles, "producao", 6);
+    expect(r.controles).toHaveLength(3);
+    expect(r.variacaoControle).toBeCloseTo(10);
   });
 
   it("não é retomada com produção dentro dos 12 meses antes nem em serviço novo", () => {

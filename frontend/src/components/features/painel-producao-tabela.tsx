@@ -83,7 +83,16 @@ export function PainelProducaoTabela({
                     <InicioProducao inicio={inicioDaProducao(i.serie)} />
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {num(i.mediaAntes)}
+                    <span
+                      title={
+                        i.mediaAntes > 0 && i.mediaAntes < 5
+                          ? "Base baixa: menos de 5 por mês antes da entrega; a variação pode exagerar"
+                          : undefined
+                      }
+                    >
+                      {num(i.mediaAntes)}
+                      {i.mediaAntes > 0 && i.mediaAntes < 5 ? " ⚠" : ""}
+                    </span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {num(i.mediaDepois)}

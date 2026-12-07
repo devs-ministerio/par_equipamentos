@@ -90,32 +90,50 @@ const somaMes = (inicio: string, i: number) => {
 /** Produção dos 12 meses antes da entrega que ainda conta como parada: até 10% da média anterior à parada. */
 export const LIMITE_PRODUCAO_MINIMA = 0.1;
 
-/** Retomada após parada: produziu antes da janela de 12 meses, quase nada (até 10% da média anterior) dentro dela, e voltou depois. */
+/** Meses seguidos sem produção logo antes da entrega que já contam como parada. */
+export const PARADA_RECENTE = 3;
+
+/** Meses zerados logo depois da entrega que indicam partida (ou troca) do equipamento. */
+export const PARTIDA_MINIMA = 2;
+
+/** Retomada após parada: produzia antes e parou, voltando depois da entrega. Para quando a janela de 12 meses antes tem quase nada (até 10% da média anterior) ou quando os últimos 3 meses antes da entrega já estavam zerados. */
 export function detectarRetomada(s: SerieProducao): Retomada | null {
   const e = indiceEntrega(s);
   if (servicoNovo(s) || e - MESES_ANTES < 0) return null;
-  const ultima = s.mensal.slice(0, e - MESES_ANTES).findLastIndex((v) => v > 0);
-  const naJanela = media(s.mensal.slice(e - MESES_ANTES, e));
-  if (ultima < 0) return null;
-  const base = media(s.mensal.slice(Math.max(0, ultima - 11), ultima + 1));
-  if (naJanela > base * LIMITE_PRODUCAO_MINIMA) return null;
   const primeiraDepois = s.mensal.findIndex((v, i) => i > e && v > 0);
   // Sem produção depois da entrega a retomada ainda não aconteceu.
   if (primeiraDepois < 0) return null;
+  let ultima = s.mensal.slice(0, e - MESES_ANTES).findLastIndex((v) => v > 0);
+  const baseDe = (u: number) =>
+    media(s.mensal.slice(Math.max(0, u - 11), u + 1));
+  let parou =
+    ultima >= 0 &&
+    media(s.mensal.slice(e - MESES_ANTES, e)) <=
+      baseDe(ultima) * LIMITE_PRODUCAO_MINIMA;
+  if (!parou) {
+    let zeros = 0;
+    while (e - 1 - zeros >= 0 && s.mensal[e - 1 - zeros] === 0) zeros++;
+    if (zeros >= PARADA_RECENTE && e - zeros - 1 >= 0) {
+      ultima = e - zeros - 1;
+      parou = true;
+    }
+  }
+  if (!parou) return null;
   return {
     mesesParado: primeiraDepois - ultima - 1,
     ultimaProducao: somaMes(s.inicio, ultima),
-    mediaAntesParada: media(
-      s.mensal.slice(Math.max(0, ultima - 11), ultima + 1),
-    ),
+    mediaAntesParada: baseDe(ultima),
   };
 }
 
-/** Mês de referência da janela de depois: a entrega; na retomada, o mês anterior ao primeiro com produção (a janela começa na volta, sem contar a partida do equipamento). */
+/** Mês de referência da janela de depois: a entrega; na retomada ou na partida de 2 meses ou mais zerados, o mês anterior ao primeiro com produção (a janela começa na volta, sem contar a partida ou a troca do equipamento). */
 export function ancoraDepois(s: SerieProducao): number {
   const e = indiceEntrega(s);
-  if (!detectarRetomada(s)) return e;
-  return s.mensal.findIndex((v, i) => i > e && v > 0) - 1;
+  const primeira = s.mensal.findIndex((v, i) => i > e && v > 0);
+  if (primeira < 0) return e;
+  if (detectarRetomada(s) || primeira - e - 1 >= PARTIDA_MINIMA)
+    return primeira - 1;
+  return e;
 }
 
 /** Fim (exclusivo) da janela de base: o mês da entrega; na retomada, o mês seguinte à última produção antes da parada. */
@@ -187,6 +205,38 @@ export function escolherControles(
   return candidatos.length >= MIN_CONTROLES ? candidatos : [];
 }
 
+const mediana = (v: number[]) => {
+  const o = [...v].sort((a, b) => a - b);
+  const m = Math.floor(o.length / 2);
+  return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
+};
+
+/** Margem mínima (em pontos percentuais) para descartar um controle fora do grupo. */
+const MARGEM_MINIMA_OUTLIER = 25;
+
+/** Variação dos semelhantes pela mediana, sem os controles muito fora do grupo (crescimento de serviço novo, por exemplo). */
+function resumirControles(pares: { c: ControleProducao; v: number | null }[]): {
+  controles: ControleProducao[];
+  variacaoControle: number | null;
+} {
+  const validos = pares.filter(
+    (p): p is { c: ControleProducao; v: number } => p.v !== null,
+  );
+  if (validos.length === 0) return { controles: [], variacaoControle: null };
+  let mantidos = validos;
+  if (validos.length >= 3) {
+    const med = mediana(validos.map((p) => p.v));
+    const mad = mediana(validos.map((p) => Math.abs(p.v - med)));
+    const limite = 5 * Math.max(mad, MARGEM_MINIMA_OUTLIER);
+    const dentro = validos.filter((p) => Math.abs(p.v - med) <= limite);
+    if (dentro.length >= MIN_CONTROLES) mantidos = dentro;
+  }
+  return {
+    controles: mantidos.map((p) => p.c),
+    variacaoControle: mediana(mantidos.map((p) => p.v)),
+  };
+}
+
 export function calcularImpacto(
   s: SerieProducao,
   reserva: ControleProducao[],
@@ -197,11 +247,13 @@ export function calcularImpacto(
   const fim = fimDaBase(s);
   const eq = janelas(s.mensal, e, horizonte, fim);
   const novo = servicoNovo(s);
-  const controles = novo ? [] : escolherControles(s, reserva, criterio);
-  const variacoes = controles
-    .map((c) => janelas(c.mensal, e, horizonte, fim).variacao)
-    .filter((v): v is number => v !== null);
-  const variacaoControle = variacoes.length ? media(variacoes) : null;
+  const escolhidos = novo ? [] : escolherControles(s, reserva, criterio);
+  const { controles, variacaoControle } = resumirControles(
+    escolhidos.map((c) => ({
+      c,
+      v: janelas(c.mensal, e, horizonte, fim).variacao,
+    })),
+  );
   return {
     serie: s,
     horizonte,

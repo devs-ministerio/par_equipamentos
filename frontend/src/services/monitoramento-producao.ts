@@ -82,12 +82,16 @@ export interface ProducaoReal {
   reserva: ControleProducao[];
 }
 
+/** O último mês carregado ainda decai (processamento incompleto): usa sempre até o penúltimo. */
+const semUltimoMes = (mensal: number[]) => mensal.slice(0, -1);
+
 export async function fetchProducao(): Promise<ProducaoReal> {
   const r = await apiGetAuthed("/monitoramento/producao", producaoSchema);
   return {
     disponivel: r.disponivel,
     series: r.series.map((s) => ({
       ...s,
+      mensal: semUltimoMes(s.mensal),
       familia: nomeFamilia(s.familia),
       habilitacao: s.habilitacao as Habilitacao | null,
     })),
@@ -102,7 +106,7 @@ export async function fetchProducao(): Promise<ProducaoReal> {
       familia: nomeFamilia(c.familia),
       uf: c.uf,
       habilitacao: c.habilitacao as Habilitacao | null,
-      mensal: c.mensal,
+      mensal: semUltimoMes(c.mensal),
     })),
   };
 }

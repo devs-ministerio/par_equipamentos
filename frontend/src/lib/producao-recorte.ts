@@ -93,13 +93,15 @@ export interface EntradaRecorte {
   }) => boolean;
 }
 
-function motivoDaSerie(s: SerieProducao): MotivoSemProducao | null {
+/** Sem nenhuma produção depois da entrega (inclui quem nunca produziu). */
+function semProducaoDepois(s: SerieProducao): boolean {
   const e = indiceDeAAAAMM(s.entrega) - indiceDeAAAAMM(s.inicio);
-  if (servicoNovo(s)) return "sem_producao_antes";
   const depois = s.mensal.slice(e + 1);
-  if (depois.length > 0 && depois.every((v) => v === 0))
-    return "sem_producao_depois";
-  return null;
+  return depois.length > 0 && depois.every((v) => v === 0);
+}
+
+function motivoDaSerie(s: SerieProducao): MotivoSemProducao | null {
+  return semProducaoDepois(s) ? "sem_producao_depois" : null;
 }
 
 export function montarRecorte(r: EntradaRecorte): Recorte {
@@ -144,6 +146,8 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
   const especiais: CasoEspecial[] = series
     .flatMap((s): CasoEspecial[] => {
       const inicioProducao = inicioDaProducao(s);
+      // Quem não produz depois da entrega já está na lista de sem produção.
+      if (semProducaoDepois(s)) return [];
       if (servicoNovo(s))
         return [
           { serie: s, tipo: "servico_novo", retomada: null, inicioProducao },

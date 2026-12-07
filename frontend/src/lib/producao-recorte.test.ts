@@ -107,16 +107,16 @@ describe("recorte da produção", () => {
     expect(r.ultimoMes.estabelecimentos).toBe(1);
   });
 
-  it("aponta serviço novo e produção zerada depois da entrega", () => {
+  it("aponta só a produção zerada depois da entrega; serviço novo tem aba própria e não repete", () => {
     const r = montarRecorte({
       ...base,
       series: [serie("novo", 0, 80), serie("parou", 100, 0)],
       semSerie: [],
     });
     expect(r.semProducao.map((x) => [x.id, x.motivo])).toEqual([
-      ["novo", "sem_producao_antes"],
       ["parou", "sem_producao_depois"],
     ]);
+    expect(r.especiais.map((c) => c.serie.id)).toEqual(["novo"]);
   });
 
   it("separa serviço novo e retomada em casos especiais; quem não voltou a produzir fica de fora", () => {
