@@ -9,7 +9,7 @@ export interface ControleProducao {
   id: string;
   familia: string;
   uf: string;
-  habilitacao: Habilitacao;
+  habilitacao: Habilitacao | null;
   /** Mesmo calendário e mesma escala de `SerieProducao.mensal`. */
   mensal: number[];
 }
@@ -24,7 +24,7 @@ export interface SerieProducao {
   /** Produção mensal a partir de `inicio` (`AAAA-MM`), um valor por mês. */
   inicio: string;
   mensal: number[];
-  habilitacao: Habilitacao;
+  habilitacao: Habilitacao | null;
 }
 
 export const ANO_PRODUCAO_INICIO = 2020;
@@ -36,11 +36,8 @@ export const ENTREGA_MAX = 2026;
 
 const FAMILIAS = [
   { nome: "Mamógrafo", base: 420, ganho: 0.42 },
-  { nome: "Tomógrafo", base: 310, ganho: 0.55 },
-  { nome: "Ressonância", base: 180, ganho: 0.6 },
   { nome: "PET/CT", base: 90, ganho: 0.75 },
   { nome: "Acelerador Linear", base: 640, ganho: 0.3 },
-  { nome: "Gama-câmara/SPECT", base: 130, ganho: 0.28 },
   { nome: "Braquiterapia", base: 60, ganho: 0.5 },
 ];
 const UFS = ["BA", "CE", "GO", "MG", "PA", "PE", "PR", "RS", "SP", "SC"];

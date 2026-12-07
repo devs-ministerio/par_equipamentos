@@ -72,7 +72,9 @@ export function escolherControles(
       (c) =>
         c.familia === s.familia &&
         (criterio === "producao" ||
-          (c.uf === s.uf && c.habilitacao === s.habilitacao)),
+          (s.habilitacao !== null &&
+            c.uf === s.uf &&
+            c.habilitacao === s.habilitacao)),
     )
     .map((c) => ({ c, razao: janelas(c.mensal, e).antes / alvo }))
     .filter((x) => x.razao > 0 && Math.abs(x.razao - 1) <= TOLERANCIA)

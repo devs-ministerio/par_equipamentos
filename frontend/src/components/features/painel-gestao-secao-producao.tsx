@@ -5,6 +5,8 @@ import { PainelProducaoCurva } from "@/components/features/painel-producao-curva
 import { PainelProducaoTabela } from "@/components/features/painel-producao-tabela";
 import { RankingBarras } from "@/components/features/painel-gestao-ranking";
 import { PainelBloco } from "@/components/features/painel-tecnico-estrutura";
+import { useProducao } from "@/hooks/useProducao";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import {
   ENTREGA_MAX,
@@ -37,35 +39,51 @@ export function PainelSecaoProducao({
 }) {
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
-  const dados = useMemo(
-    () => ({
-      series: gerarProducaoFicticia().filter(
+  const real = useProducao();
+  const ficticio = !real.isLoading && !real.data?.disponivel;
+  const dados = useMemo(() => {
+    if (real.data?.disponivel)
+      return { series: real.data.series, reserva: real.data.reserva };
+    return {
+      series: gerarProducaoFicticia(),
+      reserva: gerarControlesFicticios(),
+    };
+  }, [real.data]);
+  const analisaveis = useMemo(
+    () =>
+      dados.series.filter(
         (s) => entregaNoPeriodo(s.entrega) && janelaCompleta(s),
       ),
-      reserva: gerarControlesFicticios(),
-    }),
-    [],
+    [dados],
   );
   const todos = useMemo(
     () =>
-      dados.series
+      analisaveis
         .filter((s) => !habilitacao || s.habilitacao === habilitacao)
         .map((s) => calcularImpacto(s, dados.reserva, criterio)),
-    [dados, criterio, habilitacao],
+    [analisaveis, dados.reserva, criterio, habilitacao],
   );
   const itens = familia
     ? todos.filter((i) => i.serie.familia === familia)
     : todos;
   const resumo = resumirImpacto(itens);
   const porFamilia = impactoPorFamilia(todos);
+  if (real.isLoading)
+    return (
+      <PainelBloco id="producao" titulo="Produção">
+        <Skeleton className="h-64 w-full" />
+      </PainelBloco>
+    );
   return (
     <PainelBloco id="producao" titulo="Produção">
-      <p
-        role="note"
-        className="m-0 inline-block rounded-md border border-warning/40 bg-warning/10 px-3 py-1 text-sm font-medium"
-      >
-        Dados fictícios
-      </p>
+      {ficticio && (
+        <p
+          role="note"
+          className="m-0 inline-block rounded-md border border-warning/40 bg-warning/10 px-3 py-1 text-sm font-medium"
+        >
+          Dados ficticios
+        </p>
+      )}
       <div
         role="group"
         aria-label="Comparar com estabelecimentos de"
