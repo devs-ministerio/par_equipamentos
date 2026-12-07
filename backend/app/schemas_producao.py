@@ -8,6 +8,7 @@ from pydantic import BaseModel
 class SerieProducaoRead(BaseModel):
     id: str
     instrumento: str
+    cnes: str
     familia: str
     uf: str
     habilitacao: str | None
@@ -16,8 +17,21 @@ class SerieProducaoRead(BaseModel):
     mensal: list[int]
 
 
+class SemSerieProducaoRead(BaseModel):
+    """Unidade entregue cujo CNES não tem produção na API (sem snapshot)."""
+
+    id: str
+    instrumento: str
+    cnes: str
+    familia: str
+    uf: str
+    habilitacao: str | None
+    entrega: str  # AAAA-MM
+
+
 class ControleProducaoRead(BaseModel):
     id: str
+    cnes: str
     familia: str
     uf: str
     habilitacao: str | None
@@ -34,3 +48,4 @@ class ProducaoRead(BaseModel):
     ultimo_mes_por_familia: dict[str, str] = {}
     series: list[SerieProducaoRead] = []
     controles: list[ControleProducaoRead] = []
+    sem_serie: list[SemSerieProducaoRead] = []

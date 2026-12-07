@@ -7,6 +7,7 @@ export type Habilitacao = "UNACON" | "CACON";
 /** Estabelecimento sem entrega no período, candidato a grupo de comparação. */
 export interface ControleProducao {
   id: string;
+  cnes: string;
   familia: string;
   uf: string;
   habilitacao: Habilitacao | null;
@@ -17,6 +18,7 @@ export interface ControleProducao {
 export interface SerieProducao {
   id: string;
   instrumento: string;
+  cnes: string;
   familia: string;
   uf: string;
   /** Mês da entrega, `AAAA-MM`. */
@@ -98,6 +100,7 @@ export function gerarProducaoFicticia(quantidade = 42): SerieProducao[] {
     return {
       id: `fic-${n + 1}`,
       instrumento: `${900000 + n * 137}/${ano - 1}`,
+      cnes: String(2000000 + n * 31),
       familia: fam.nome,
       uf: UFS[Math.floor(rnd() * UFS.length)],
       entrega: `${ano}-${String((entrega % 12) + 1).padStart(2, "0")}`,
@@ -119,6 +122,7 @@ export function gerarControlesFicticios(quantidade = 900): ControleProducao[] {
     const crescimento = -0.002 + rnd() * 0.004;
     return {
       id: `ctl-${n + 1}`,
+      cnes: String(3000000 + n * 17),
       familia: fam.nome,
       uf: UFS[Math.floor(rnd() * UFS.length)],
       habilitacao: (rnd() < 0.7 ? "UNACON" : "CACON") as Habilitacao,

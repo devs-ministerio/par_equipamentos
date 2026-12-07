@@ -99,3 +99,23 @@ def test_leitura_devolve_controles_da_release_vigente(db, monkeypatch):
     r = montar_producao(db)
     assert r.disponivel and r.versao == "v1"
     assert r.series == [] and r.controles == []  # sem entrega não há família para comparar
+
+
+def test_leitura_conta_cada_unidade_e_aponta_cnes_sem_producao(db, monkeypatch):
+    from datetime import date
+
+    _habilitar(db, "4444444")
+    _isolar(monkeypatch, [("pet_ct", "5555555")])
+    carga.carregar_release(db=db, aplicar=True, busca=_busca())
+    entregas = [
+        repo.EntregaProducao("1", "5555555", "SP", "pet_ct", date(2024, 3, 10), 11),
+        repo.EntregaProducao("1", "5555555", "SP", "pet_ct", date(2024, 5, 2), 12),
+        repo.EntregaProducao("2", "9999999", "SP", "pet_ct", date(2024, 4, 1), 13),
+    ]
+    monkeypatch.setattr(repo, "entregas_por_familia", lambda *a: entregas)
+    monkeypatch.setattr(repo, "cnes_com_entrega", lambda *a: set())
+    r = montar_producao(db)
+    assert [s.id for s in r.series] == ["1-pet_ct-11", "1-pet_ct-12"]
+    assert {s.cnes for s in r.series} == {"5555555"}
+    assert [(x.id, x.cnes, x.entrega) for x in r.sem_serie] == [("2-pet_ct-13", "9999999", "2024-04")]
+    assert all(c.cnes for c in r.controles)

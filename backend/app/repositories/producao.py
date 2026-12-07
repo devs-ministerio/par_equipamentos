@@ -29,6 +29,7 @@ class EntregaProducao:
     uf: str | None
     familia: str
     data_entrega: date
+    unidade_id: int
 
 
 @dataclass(frozen=True)
@@ -42,14 +43,15 @@ def _entrega_ativa():
 
 
 def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[EntregaProducao]:
-    """Primeira entrega ativa por instrumento e família, só de instrumentos com CNES e no escopo."""
+    """Uma linha por unidade entregue (entrega ativa), só de instrumentos com CNES e no escopo."""
     linhas = db.execute(
         select(
             InstrumentoEquipamento.nr_convenio,
             InstrumentoEquipamento.cnes,
             InstrumentoEquipamento.uf,
             EquipamentoCatalogo.codigo,
-            func.min(EntregaEquipamento.data_ocorrencia),
+            EntregaEquipamento.data_ocorrencia,
+            UnidadeEquipamento.id,
         )
         .join(EntregaEquipamento, EntregaEquipamento.instrumento_id == InstrumentoEquipamento.id)
         .join(UnidadeEquipamento, UnidadeEquipamento.entrega_id == EntregaEquipamento.id)
@@ -61,15 +63,9 @@ def entregas_por_familia(db: Session, familias: tuple[str, ...]) -> list[Entrega
             InstrumentoEquipamento.cnes.is_not(None),
             instrumento_no_escopo(),
         )
-        .group_by(
-            InstrumentoEquipamento.nr_convenio,
-            InstrumentoEquipamento.cnes,
-            InstrumentoEquipamento.uf,
-            EquipamentoCatalogo.codigo,
-        )
-        .order_by(InstrumentoEquipamento.nr_convenio, EquipamentoCatalogo.codigo)
+        .order_by(InstrumentoEquipamento.nr_convenio, EquipamentoCatalogo.codigo, UnidadeEquipamento.id)
     ).all()
-    return [EntregaProducao(n, c, uf, f, d) for n, c, uf, f, d in linhas]
+    return [EntregaProducao(n, c, uf, f, d, u) for n, c, uf, f, d, u in linhas]
 
 
 def cnes_com_entrega(db: Session) -> set[str]:

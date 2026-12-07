@@ -20,14 +20,15 @@ import {
   MESES_ANTES,
   MESES_DESCARTADOS,
   MIN_CONTROLES,
-  calcularImpacto,
   type CriterioPareamento,
   curvaRelativa,
-  entregaNoPeriodo,
   impactoPorFamilia,
-  janelaCompleta,
   resumirImpacto,
 } from "@/lib/producao-impacto";
+import { montarRecorte } from "@/lib/producao-recorte";
+import { instrumentoEmOperacao } from "@/lib/painel-gestao-andamento";
+import type { Etapas } from "@/lib/painel-gestao-andamento";
+import { PainelProducaoSemProducao } from "@/components/features/painel-producao-sem-producao";
 
 const pct = (v: number) =>
   `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
@@ -38,10 +39,13 @@ const pp = (v: number) =>
 export function PainelSecaoProducao({
   habilitacao,
   instrumentos,
+  etapas,
 }: {
   habilitacao: string | null;
   /** Números dos instrumentos que passam nos filtros do painel. */
   instrumentos: ReadonlySet<string>;
+  /** Etapas por instrumento: só entra equipamento em operação. */
+  etapas: Etapas[];
 }) {
   const [familia, setFamilia] = useState<string | null>(null);
   const [criterio, setCriterio] = useState<CriterioPareamento>("producao");
@@ -50,40 +54,66 @@ export function PainelSecaoProducao({
   const ficticio = !real.isLoading && !real.data?.disponivel;
   const dados = useMemo(() => {
     if (real.data?.disponivel)
-      return { series: real.data.series, reserva: real.data.reserva };
+      return {
+        series: real.data.series,
+        semSerie: real.data.semSerie,
+        reserva: real.data.reserva,
+      };
     return {
       series: gerarProducaoFicticia(),
+      semSerie: [],
       reserva: gerarControlesFicticios(),
     };
   }, [real.data]);
-  const analisaveis = useMemo(
+  const emOperacao = useMemo(
     () =>
-      dados.series.filter(
-        (s) => entregaNoPeriodo(s.entrega) && janelaCompleta(s, horizonte),
+      new Set(
+        etapas
+          .filter((e) => instrumentoEmOperacao(e))
+          .map((e) => e.nr_convenio),
       ),
-    [dados, horizonte],
+    [etapas],
   );
-  const todos = useMemo(
-    () =>
-      analisaveis
-        .filter((s) => ficticio || instrumentos.has(s.instrumento))
-        .filter((s) => !habilitacao || s.habilitacao === habilitacao)
-        .map((s) => calcularImpacto(s, dados.reserva, criterio, horizonte)),
+  const recortar = (nome: string | null) =>
+    montarRecorte({
+      ...dados,
+      criterio,
+      horizonte,
+      passa: (x) =>
+        (ficticio ||
+          (instrumentos.has(x.instrumento) && emOperacao.has(x.instrumento))) &&
+        (!habilitacao || x.habilitacao === habilitacao) &&
+        (!nome || x.familia === nome),
+    });
+  const geral = useMemo(
+    () => recortar(null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      analisaveis,
-      dados.reserva,
+      dados,
       criterio,
       horizonte,
       habilitacao,
       instrumentos,
+      emOperacao,
       ficticio,
     ],
   );
-  const itens = familia
-    ? todos.filter((i) => i.serie.familia === familia)
-    : todos;
+  const recorte = useMemo(
+    () => (familia ? recortar(familia) : geral),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [geral, familia],
+  );
+  const itens = recorte.itens;
   const resumo = resumirImpacto(itens);
-  const porFamilia = impactoPorFamilia(todos);
+  const porFamilia = impactoPorFamilia(geral.itens);
+  const partes = [
+    `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
+    `${resumo.comEfeitoTotal} com efeito`,
+    `${resumo.semComparacao} sem comparação`,
+    `${resumo.semProducaoAntes} sem produção antes`,
+    `${recorte.aguardando} aguardando ${horizonte} meses`,
+    `${recorte.semProducao.filter((x) => x.motivo === "sem_registro").length} sem registro de produção`,
+  ].filter((t, i) => i === 0 || !t.startsWith("0 "));
   if (real.isLoading)
     return (
       <PainelBloco id="producao" titulo="Produção">
@@ -159,9 +189,9 @@ export function PainelSecaoProducao({
         items={[
           {
             key: "analisados",
-            label: "Equipamentos analisados",
-            value: resumo.analisados,
-            detail: `Entregues de ${ENTREGA_MIN} a ${ENTREGA_MAX} · ${resumo.semComparacao} sem comparação · ${resumo.semProducaoAntes} sem produção antes`,
+            label: "Equipamentos entregues",
+            value: recorte.entregues,
+            detail: partes.join(" · "),
           },
           {
             key: "variacao",
@@ -210,6 +240,7 @@ export function PainelSecaoProducao({
           />
         </PainelCartao>
       </div>
+      <PainelProducaoSemProducao itens={recorte.semProducao} />
       <PainelProducaoTabela itens={itens} />
     </PainelBloco>
   );

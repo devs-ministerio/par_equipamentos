@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import { montarRecorte } from "@/lib/producao-recorte";
+
+// Início 2020-01; 48 meses; entrega em 2022-01 = índice 24.
+const mensal = (antes: number, depois: number) =>
+  Array.from({ length: 48 }, (_, i) =>
+    i < 24 ? antes : i === 24 ? 0 : depois,
+  );
+
+const serie = (id: string, antes: number, depois: number, extra = {}) =>
+  ({
+    id,
+    cnes: "1111111",
+    instrumento: "10",
+    familia: "Acelerador Linear",
+    uf: "SP",
+    habilitacao: "UNACON",
+    entrega: "2022-01",
+    inicio: "2020-01",
+    mensal: mensal(antes, depois),
+    ...extra,
+  }) as SerieProducao;
+
+const controles = (): ControleProducao[] =>
+  [100, 105, 95].map((v, n) => ({
+    id: `c${n}`,
+    cnes: `9000${n}`,
+    familia: "Acelerador Linear",
+    uf: "SP",
+    habilitacao: "UNACON",
+    mensal: mensal(v, v),
+  }));
+
+const base = {
+  reserva: controles(),
+  criterio: "producao" as const,
+  horizonte: 6 as const,
+  passa: () => true,
+};
+
+describe("recorte da produção", () => {
+  it("cada unidade conta, e quem não tem série entra na lista sem produção", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [serie("a", 100, 150), serie("b", 100, 150)],
+      semSerie: [
+        {
+          id: "c",
+          instrumento: "11",
+          cnes: "7777777",
+          familia: "Acelerador Linear",
+          uf: "SP",
+          habilitacao: "UNACON",
+          entrega: "2023-02",
+        },
+      ],
+    });
+    expect(r.entregues).toBe(3);
+    expect(r.itens).toHaveLength(2);
+    expect(r.semProducao.map((x) => [x.id, x.motivo])).toEqual([
+      ["c", "sem_registro"],
+    ]);
+  });
+
+  it("aponta serviço novo e produção zerada depois da entrega", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [serie("novo", 0, 80), serie("parou", 100, 0)],
+      semSerie: [],
+    });
+    expect(r.semProducao.map((x) => [x.id, x.motivo])).toEqual([
+      ["novo", "sem_producao_antes"],
+      ["parou", "sem_producao_depois"],
+    ]);
+  });
+
+  it("entrega sem meses para o horizonte fica aguardando, mas conta como entregue", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [serie("recente", 100, 150, { entrega: "2023-12" })],
+      semSerie: [],
+    });
+    expect(r.entregues).toBe(1);
+    expect(r.aguardando).toBe(1);
+    expect(r.itens).toHaveLength(0);
+  });
+
+  it("respeita o filtro de operação e filtros do painel", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [
+        serie("a", 100, 150),
+        serie("b", 100, 150, { instrumento: "20" }),
+      ],
+      semSerie: [],
+      passa: (x) => x.instrumento === "10",
+    });
+    expect(r.entregues).toBe(1);
+  });
+});

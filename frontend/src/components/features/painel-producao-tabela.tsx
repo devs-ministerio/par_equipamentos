@@ -44,15 +44,14 @@ export function PainelProducaoTabela({
             <TableHeader>
               <TableRow>
                 <TableHead>Instrumento</TableHead>
+                <TableHead>CNES</TableHead>
                 <TableHead>Equipamento</TableHead>
                 <TableHead>UF</TableHead>
                 <TableHead>Entrega</TableHead>
                 <TableHead className="text-right">Média antes</TableHead>
                 <TableHead className="text-right">Média depois</TableHead>
                 <TableHead className="text-right">Variação</TableHead>
-                <TableHead className="text-right">
-                  Estabelecimentos de comparação
-                </TableHead>
+                <TableHead>Comparados (CNES)</TableHead>
                 <TableHead className="text-right">Comparação</TableHead>
                 <TableHead className="text-right">Efeito</TableHead>
               </TableRow>
@@ -63,6 +62,7 @@ export function PainelProducaoTabela({
                   <TableCell className="tabular-nums">
                     {i.serie.instrumento}
                   </TableCell>
+                  <TableCell className="tabular-nums">{i.serie.cnes}</TableCell>
                   <TableCell>{i.serie.familia}</TableCell>
                   <TableCell>{i.serie.uf}</TableCell>
                   <TableCell className="tabular-nums">
@@ -85,8 +85,13 @@ export function PainelProducaoTabela({
                       pct(i.variacao)
                     )}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {i.controles.length || "—"}
+                  <TableCell
+                    className="max-w-48 truncate tabular-nums"
+                    title={i.controles
+                      .map((c) => `${c.cnes} ${c.uf}`)
+                      .join(", ")}
+                  >
+                    {i.controles.map((c) => c.cnes).join(", ") || "—"}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {i.variacaoControle === null

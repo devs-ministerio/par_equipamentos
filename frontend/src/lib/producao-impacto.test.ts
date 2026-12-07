@@ -19,6 +19,7 @@ const serie = (
   extra: Partial<SerieProducao> = {},
 ): SerieProducao => ({
   id: "x",
+  cnes: "1111111",
   instrumento: "1/2021",
   familia: "Mamógrafo",
   uf: "SP",
@@ -35,7 +36,8 @@ const controle = (
   depois: number,
   extra: Partial<ControleProducao> = {},
 ): ControleProducao => ({
-  id: `c${n++}`,
+  id: `c${n}`,
+  cnes: `90000${n++}`,
   familia: "Mamógrafo",
   uf: "SP",
   habilitacao: "UNACON",

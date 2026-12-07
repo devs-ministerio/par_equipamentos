@@ -13,6 +13,7 @@ const habilitacaoSchema = z.enum(["UNACON", "CACON"]).nullable();
 const serieSchema = z.object({
   id: z.string(),
   instrumento: z.string(),
+  cnes: z.string(),
   familia: z.string(),
   uf: z.string(),
   habilitacao: habilitacaoSchema,
@@ -21,8 +22,19 @@ const serieSchema = z.object({
   mensal: z.array(z.number()),
 });
 
+const semSerieSchema = z.object({
+  id: z.string(),
+  instrumento: z.string(),
+  cnes: z.string(),
+  familia: z.string(),
+  uf: z.string(),
+  habilitacao: habilitacaoSchema,
+  entrega: z.string(),
+});
+
 const controleSchema = z.object({
   id: z.string(),
+  cnes: z.string(),
   familia: z.string(),
   uf: z.string(),
   habilitacao: habilitacaoSchema,
@@ -36,6 +48,7 @@ const producaoSchema = z.object({
   ultimo_mes_por_familia: z.record(z.string(), z.string()).default({}),
   series: z.array(serieSchema).default([]),
   controles: z.array(controleSchema).default([]),
+  sem_serie: z.array(semSerieSchema).default([]),
 });
 
 export const NOME_FAMILIA: Record<string, string> = {
@@ -46,9 +59,21 @@ export const NOME_FAMILIA: Record<string, string> = {
 };
 const nomeFamilia = (codigo: string) => NOME_FAMILIA[codigo] ?? codigo;
 
+/** Unidade entregue cujo CNES não tem produção na API. */
+export interface EntregaSemSerie {
+  id: string;
+  instrumento: string;
+  cnes: string;
+  familia: string;
+  uf: string;
+  habilitacao: Habilitacao | null;
+  entrega: string;
+}
+
 export interface ProducaoReal {
   disponivel: boolean;
   series: SerieProducao[];
+  semSerie: EntregaSemSerie[];
   reserva: ControleProducao[];
 }
 
@@ -61,8 +86,14 @@ export async function fetchProducao(): Promise<ProducaoReal> {
       familia: nomeFamilia(s.familia),
       habilitacao: s.habilitacao as Habilitacao | null,
     })),
+    semSerie: r.sem_serie.map((x) => ({
+      ...x,
+      familia: nomeFamilia(x.familia),
+      habilitacao: x.habilitacao as Habilitacao | null,
+    })),
     reserva: r.controles.map((c) => ({
       id: c.id,
+      cnes: c.cnes,
       familia: nomeFamilia(c.familia),
       uf: c.uf,
       habilitacao: c.habilitacao as Habilitacao | null,

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.pipeline import producao_api as api
 from app.repositories import producao as repo
-from app.schemas_producao import ControleProducaoRead, ProducaoRead, SerieProducaoRead
+from app.schemas_producao import ControleProducaoRead, ProducaoRead, SemSerieProducaoRead, SerieProducaoRead
 
 
 def _ym(competencia: str) -> str:
@@ -46,17 +46,32 @@ def montar_producao(db: Session) -> ProducaoRead:
     candidatos = sorted(c for c, h in habilitacoes.items() if h.habilitacao and c not in com_entrega)
 
     series: list[SerieProducaoRead] = []
+    sem_serie: list[SemSerieProducaoRead] = []
     for e in entregas:
         s = guardadas.get((e.familia, e.cnes))
-        if s is None:
-            continue
         hab = habilitacoes.get(e.cnes)
+        uf = e.uf or (hab.uf if hab else "")
+        id_unidade = f"{e.nr_convenio}-{e.familia}-{e.unidade_id}"
+        if s is None:
+            sem_serie.append(
+                SemSerieProducaoRead(
+                    id=id_unidade,
+                    instrumento=e.nr_convenio,
+                    cnes=e.cnes,
+                    familia=e.familia,
+                    uf=uf,
+                    habilitacao=hab.habilitacao if hab else None,
+                    entrega=e.data_entrega.strftime("%Y-%m"),
+                )
+            )
+            continue
         series.append(
             SerieProducaoRead(
-                id=f"{e.nr_convenio}-{e.familia}",
+                id=id_unidade,
                 instrumento=e.nr_convenio,
+                cnes=e.cnes,
                 familia=e.familia,
-                uf=e.uf or (hab.uf if hab else ""),
+                uf=uf,
                 habilitacao=hab.habilitacao if hab else None,
                 entrega=e.data_entrega.strftime("%Y-%m"),
                 inicio=_ym(s.cobertura_inicio),
@@ -66,6 +81,7 @@ def montar_producao(db: Session) -> ProducaoRead:
     controles = [
         ControleProducaoRead(
             id=f"{f}-{c}",
+            cnes=c,
             familia=f,
             uf=habilitacoes[c].uf,
             habilitacao=habilitacoes[c].habilitacao,
@@ -82,4 +98,5 @@ def montar_producao(db: Session) -> ProducaoRead:
         ultimo_mes_por_familia={f: _ym(max(s.cobertura_fim for (ff, _), s in guardadas.items() if ff == f)) for f in familias if any(ff == f for ff, _ in guardadas)},
         series=series,
         controles=controles,
+        sem_serie=sem_serie,
     )
