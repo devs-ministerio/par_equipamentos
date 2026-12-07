@@ -35,13 +35,13 @@ _trava = threading.Lock()
 
 def integracao_disponivel() -> bool:
     return bool(
-        settings.producao_api_url and os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY")
+        settings.sisgeo_dados_api_base_url and os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY")
     )
 
 
 def _busca_padrao(familia: str, cnes: str) -> api.SerieProducaoApi | None:
     return api.buscar_serie(
-        base_url=settings.producao_api_url, regiao=settings.producao_api_regiao, familia=familia, cnes=cnes
+        base_url=settings.sisgeo_dados_api_base_url, regiao=settings.aws_default_region, familia=familia, cnes=cnes
     )
 
 

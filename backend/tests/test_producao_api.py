@@ -3,7 +3,7 @@ from botocore.credentials import Credentials
 
 from app.pipeline import producao_api as api
 
-BASE = "https://x4jmnjt1zl.execute-api.us-east-2.amazonaws.com/producao"
+BASE = "https://x4jmnjt1zl.execute-api.us-east-2.amazonaws.com/producao/v1/dados/sisgeo/equipamentos"
 CRED = Credentials("AKIATESTE", "segredo-de-teste")
 CORPO = {
     "familia": "pet_ct",
@@ -40,7 +40,7 @@ class Sessao:
 
 
 def test_url_e_validacao():
-    assert api.montar_url(BASE + "/", "pet_ct", "0000001") == f"{BASE}/v1/dados/sisgeo/equipamentos/pet_ct/0000001"
+    assert api.montar_url(BASE + "/", "pet_ct", "0000001") == f"{BASE}/pet_ct/0000001"
     for f, c in [("tomografo", "0000001"), ("pet_ct", "123"), ("pet_ct", "12/45678")]:
         with pytest.raises(ValueError):
             api.montar_url(BASE, f, c)

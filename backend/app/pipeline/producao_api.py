@@ -1,6 +1,6 @@
 """Cliente da API privada de produção mensal (contrato v1).
 
-GET {base}/v1/dados/sisgeo/equipamentos/{familia}/{cnes}, assinado com SigV4
+GET {base}/{familia}/{cnes}, com base = .../v1/dados/sisgeo/equipamentos, assinado com SigV4
 (serviço `execute-api`). As credenciais AWS vêm do ambiente
 (`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`), nunca de código nem de log.
 `frequencia` mede procedimentos associados à família, não pacientes nem uso.
@@ -55,7 +55,7 @@ def validar_entrada(familia: str, cnes: str) -> None:
 
 def montar_url(base: str, familia: str, cnes: str) -> str:
     validar_entrada(familia, cnes)
-    return f"{base.rstrip('/')}/v1/dados/sisgeo/equipamentos/{familia}/{cnes}"
+    return f"{base.rstrip('/')}/{familia}/{cnes}"
 
 
 def assinar(url: str, regiao: str, credenciais: Credentials) -> dict[str, str]:

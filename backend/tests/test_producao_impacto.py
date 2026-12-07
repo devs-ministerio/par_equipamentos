@@ -25,7 +25,7 @@ def test_mensal_nao_passa_de_cobertura_fim_e_vira_o_ano():
 
 
 def test_integracao_desligada_devolve_indisponivel(monkeypatch):
-    monkeypatch.setattr(svc.settings, "producao_api_url", "")
+    monkeypatch.setattr(svc.settings, "sisgeo_dados_api_base_url", "")
     assert svc.integracao_disponivel() is False
 
 
