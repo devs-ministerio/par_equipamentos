@@ -87,13 +87,18 @@ const somaMes = (inicio: string, i: number) => {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
 };
 
-/** Retomada após parada: produziu antes da janela de 12 meses, nada dentro dela, e voltou depois. */
+/** Produção dos 12 meses antes da entrega que ainda conta como parada: até 10% da média anterior à parada. */
+export const LIMITE_PRODUCAO_MINIMA = 0.1;
+
+/** Retomada após parada: produziu antes da janela de 12 meses, quase nada (até 10% da média anterior) dentro dela, e voltou depois. */
 export function detectarRetomada(s: SerieProducao): Retomada | null {
   const e = indiceEntrega(s);
   if (servicoNovo(s) || e - MESES_ANTES < 0) return null;
-  if (s.mensal.slice(e - MESES_ANTES, e).some((v) => v > 0)) return null;
   const ultima = s.mensal.slice(0, e - MESES_ANTES).findLastIndex((v) => v > 0);
+  const naJanela = media(s.mensal.slice(e - MESES_ANTES, e));
   if (ultima < 0) return null;
+  const base = media(s.mensal.slice(Math.max(0, ultima - 11), ultima + 1));
+  if (naJanela > base * LIMITE_PRODUCAO_MINIMA) return null;
   const primeiraDepois = s.mensal.findIndex((v, i) => i > e && v > 0);
   // Sem produção depois da entrega a retomada ainda não aconteceu.
   if (primeiraDepois < 0) return null;

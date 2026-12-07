@@ -152,7 +152,7 @@ export function PainelProducaoCalendario({ casos }: { casos: CasoEspecial[] }) {
                       className="text-[11px] font-medium"
                       fill={cor}
                     >
-                      {`${r.mesesParado} meses sem produção`}
+                      {`${r.mesesParado} meses com produção mínima ou nula`}
                     </text>
                     <line
                       x1={x(Math.max(ini, absoluto(r.ultimaProducao) - 11))}

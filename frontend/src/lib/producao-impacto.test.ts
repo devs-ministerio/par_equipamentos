@@ -240,6 +240,17 @@ describe("impacto da produção", () => {
     expect(curvaRelativa([r], 6)).toEqual([]);
   });
 
+  it("retomada também quando a janela de 12 meses antes tem produção praticamente nula", () => {
+    // Entrega no índice 24; 20/mês nos índices 0 a 5; 1 produção solta no índice 18; depois 15/mês.
+    const mensal = Array.from({ length: 48 }, (_, i) =>
+      i <= 5 ? 20 : i === 18 ? 1 : i >= 26 ? 15 : 0,
+    );
+    expect(detectarRetomada(serie(0, 0, { mensal }))).not.toBeNull();
+    // Produção relevante dentro da janela (acima de 10% da média anterior) não é parada.
+    const relevante = mensal.map((v, i) => (i === 18 ? 30 : v));
+    expect(detectarRetomada(serie(0, 0, { mensal: relevante }))).toBeNull();
+  });
+
   it("não é retomada com produção dentro dos 12 meses antes nem em serviço novo", () => {
     expect(detectarRetomada(serie(100, 150))).toBeNull();
     expect(
