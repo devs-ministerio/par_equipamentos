@@ -102,16 +102,16 @@ export function PainelSecaoProducao({
       )}
       <div
         role="group"
-        aria-label="Comparar com estabelecimentos de"
+        aria-label="Grupo de comparação"
         className="flex flex-wrap items-center gap-2 text-sm"
       >
-        <span className="text-muted-foreground">Comparar com</span>
+        <span className="text-muted-foreground">Grupo de comparação</span>
         {(
           [
-            ["producao", "Produção parecida"],
+            ["producao", "Estabelecimento com produção similar"],
             [
               "producao_habilitacao_uf",
-              "Produção parecida, mesma habilitação e UF",
+              "Produção similar, mesmo tipo de habilitação e mesmo estado",
             ],
           ] as const
         ).map(([valor, rotulo]) => (
