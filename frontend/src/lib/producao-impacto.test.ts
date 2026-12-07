@@ -6,7 +6,9 @@ import {
   resumirImpacto,
   entregaNoPeriodo,
   escolherControles,
+  inicioDaProducao,
   janelaCompleta,
+  servicoNovo,
 } from "@/lib/producao-impacto";
 
 // Início 2020-01; entrega em 2022-01 = índice 24; 48 meses de produção.
@@ -174,5 +176,35 @@ describe("impacto da produção", () => {
       "producao",
     );
     expect(dataUnicaDaEntrega([a, c])).toBeNull();
+  });
+
+  it("produção que começa até 3 meses antes da entrega ainda é serviço novo", () => {
+    // Entrega no índice 24; produção só nos índices 21 a 23 (3 meses antes).
+    const mensalTolerado = (n: number) =>
+      Array.from({ length: 48 }, (_, i) => (i >= 21 && i !== 24 ? n : 0));
+    const dentro = serie(0, 0, { mensal: mensalTolerado(10) });
+    expect(servicoNovo(dentro)).toBe(true);
+    const r = calcularImpacto(dentro, tres(), "producao");
+    expect(r.semProducaoAntes).toBe(true);
+    expect(r.variacao).toBeNull();
+    expect(r.efeito).toBeNull();
+    expect(r.controles).toEqual([]);
+    // Quatro meses antes já não é.
+    const fora = serie(0, 0, {
+      mensal: mensalTolerado(10).map((v, i) => (i === 20 ? 10 : v)),
+    });
+    expect(servicoNovo(fora)).toBe(false);
+  });
+
+  it("informa o primeiro mês com produção e a defasagem da entrega", () => {
+    const depois = serie(0, 0, {
+      mensal: Array.from({ length: 48 }, (_, i) => (i >= 30 ? 5 : 0)),
+    });
+    expect(inicioDaProducao(depois)).toEqual({ mes: "2022-07", defasagem: 6 });
+    const antes = serie(0, 0, {
+      mensal: Array.from({ length: 48 }, (_, i) => (i >= 22 ? 5 : 0)),
+    });
+    expect(inicioDaProducao(antes)).toEqual({ mes: "2021-11", defasagem: -2 });
+    expect(inicioDaProducao(serie(0, 0))).toBeNull();
   });
 });

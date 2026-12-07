@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { InicioProducao } from "@/components/features/painel-producao-inicio";
 import { ROTULO_MOTIVO, type EntregaSemProducao } from "@/lib/producao-recorte";
 
 /** Equipamentos entregues em operação cujo estabelecimento não mostra produção. */
@@ -30,6 +31,7 @@ export function PainelProducaoSemProducao({
               <TableHead>UF</TableHead>
               <TableHead>Equipamento</TableHead>
               <TableHead>Entrega</TableHead>
+              <TableHead className="text-right">Início da produção</TableHead>
               <TableHead>Situação</TableHead>
             </TableRow>
           </TableHeader>
@@ -45,6 +47,9 @@ export function PainelProducaoSemProducao({
                 </TableCell>
                 <TableCell className="tabular-nums">
                   {i.entrega.split("-").reverse().join("/")}
+                </TableCell>
+                <TableCell className="text-right">
+                  <InicioProducao inicio={i.inicioProducao} />
                 </TableCell>
                 <TableCell>{ROTULO_MOTIVO[i.motivo]}</TableCell>
               </TableRow>

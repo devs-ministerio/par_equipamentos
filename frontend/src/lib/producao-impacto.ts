@@ -17,13 +17,18 @@ export const MAX_CONTROLES = 5;
 /** Produção anterior do controle até 30% acima ou abaixo da do equipamento. */
 const TOLERANCIA = 0.3;
 
+/** Produção até este nº de meses antes da entrega não tira o "serviço novo" (entrega lançada depois da instalação). */
+export const TOLERANCIA_INICIO_ANTES = 3;
+/** A partir deste nº de meses entre a entrega e a primeira produção, o início é sinalizado como tardio. */
+export const LIMITE_INICIO_TARDIO = 4;
+
 export type CriterioPareamento = "producao" | "producao_habilitacao_uf";
 
 export interface ImpactoInstrumento {
   serie: SerieProducao;
   /** Meses depois da entrega usados na comparação. */
   horizonte: Horizonte;
-  /** Nenhuma produção de 2020 até o mês anterior à entrega (serviço novo). */
+  /** Serviço novo: nenhuma produção de 2020 até 3 meses antes da entrega. */
   semProducaoAntes: boolean;
   mediaAntes: number;
   mediaDepois: number;
@@ -41,6 +46,28 @@ const media = (v: number[]) => v.reduce((a, b) => a + b, 0) / (v.length || 1);
 
 const indiceEntrega = (s: SerieProducao) =>
   indiceDeAAAAMM(s.entrega) - indiceDeAAAAMM(s.inicio);
+
+/** Serviço novo: sem produção em nenhum mês até `TOLERANCIA_INICIO_ANTES` meses antes da entrega. */
+export function servicoNovo(s: SerieProducao): boolean {
+  const limite = indiceEntrega(s) - TOLERANCIA_INICIO_ANTES;
+  return limite > 0 && s.mensal.slice(0, limite).every((v) => v === 0);
+}
+
+/** Primeiro mês com produção (`AAAA-MM`) e meses até ele a partir da entrega (negativo = antes). */
+export function inicioDaProducao(s: SerieProducao): {
+  mes: string;
+  defasagem: number;
+} | null {
+  const i = s.mensal.findIndex((v) => v > 0);
+  if (i < 0) return null;
+  const [ano, mes] = s.inicio.split("-").map(Number);
+  const total = ano * 12 + (mes - 1) + i;
+  const aaaa = Math.floor(total / 12);
+  return {
+    mes: `${aaaa}-${String((total % 12) + 1).padStart(2, "0")}`,
+    defasagem: i - indiceEntrega(s),
+  };
+}
 
 /** Só entram entregas de 2022 a 2026. */
 export function entregaNoPeriodo(entrega: string): boolean {
@@ -104,7 +131,8 @@ export function calcularImpacto(
 ): ImpactoInstrumento {
   const e = indiceEntrega(s);
   const eq = janelas(s.mensal, e, horizonte);
-  const controles = escolherControles(s, reserva, criterio);
+  const novo = servicoNovo(s);
+  const controles = novo ? [] : escolherControles(s, reserva, criterio);
   const variacoes = controles
     .map((c) => janelas(c.mensal, e, horizonte).variacao)
     .filter((v): v is number => v !== null);
@@ -112,14 +140,14 @@ export function calcularImpacto(
   return {
     serie: s,
     horizonte,
-    semProducaoAntes: s.mensal.slice(0, e).every((v) => v === 0),
+    semProducaoAntes: novo,
     mediaAntes: eq.antes,
     mediaDepois: eq.depois,
-    variacao: eq.variacao,
+    variacao: novo ? null : eq.variacao,
     controles,
     variacaoControle,
     efeito:
-      eq.variacao !== null && variacaoControle !== null
+      !novo && eq.variacao !== null && variacaoControle !== null
         ? eq.variacao - variacaoControle
         : null,
   };

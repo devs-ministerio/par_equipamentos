@@ -7,7 +7,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { ImpactoInstrumento } from "@/lib/producao-impacto";
+import { InicioProducao } from "@/components/features/painel-producao-inicio";
+import {
+  inicioDaProducao,
+  type ImpactoInstrumento,
+} from "@/lib/producao-impacto";
 
 const num = (v: number) =>
   Math.round(v).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
@@ -48,6 +52,7 @@ export function PainelProducaoTabela({
                 <TableHead>Equipamento</TableHead>
                 <TableHead>UF</TableHead>
                 <TableHead>Entrega</TableHead>
+                <TableHead className="text-right">Início da produção</TableHead>
                 <TableHead className="text-right">Média antes</TableHead>
                 <TableHead className="text-right">Média depois</TableHead>
                 <TableHead className="text-right">Variação</TableHead>
@@ -74,6 +79,9 @@ export function PainelProducaoTabela({
                   <TableCell className="tabular-nums">
                     {i.serie.entrega.split("-").reverse().join("/")}
                   </TableCell>
+                  <TableCell className="text-right">
+                    <InicioProducao inicio={inicioDaProducao(i.serie)} />
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {num(i.mediaAntes)}
                   </TableCell>
@@ -83,7 +91,7 @@ export function PainelProducaoTabela({
                   <TableCell className="text-right tabular-nums">
                     {i.semProducaoAntes ? (
                       <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium">
-                        Sem produção antes
+                        Serviço novo
                       </span>
                     ) : i.variacao === null ? (
                       "—"
