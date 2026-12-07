@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import { montarLinhas } from "@/lib/producao-linhas";
+import { montarRecorte } from "@/lib/producao-recorte";
+
+// Início 2020-01; 48 meses; entrega em 2022-01 = índice 24.
+const mensal = (antes: number, depois: number) =>
+  Array.from({ length: 48 }, (_, i) =>
+    i < 24 ? antes : i === 24 ? 0 : depois,
+  );
+
+const serie = (id: string, antes: number, depois: number) =>
+  ({
+    id,
+    cnes: "1111111",
+    quantidade: 1,
+    instrumento: "10",
+    familia: "Acelerador Linear",
+    uf: "SP",
+    habilitacao: "UNACON",
+    entrega: "2022-01",
+    inicio: "2020-01",
+    mensal: mensal(antes, depois),
+  }) as SerieProducao;
+
+const controles = (): ControleProducao[] =>
+  [100, 105, 95].map((v, n) => ({
+    id: `c${n}`,
+    cnes: `9000${n}`,
+    familia: "Acelerador Linear",
+    uf: "SP",
+    habilitacao: "UNACON",
+    mensal: mensal(v, v),
+  }));
+
+describe("linhas do resultado por instrumento", () => {
+  const r = montarRecorte({
+    series: [serie("reg", 100, 150), serie("zero", 80, 0)],
+    semSerie: [
+      {
+        id: "sem",
+        instrumento: "11",
+        cnes: "2222222",
+        familia: "Mamógrafo",
+        uf: "MG",
+        habilitacao: null,
+        entrega: "2022-01",
+        quantidade: 1,
+      },
+    ],
+    reserva: controles(),
+    criterio: "producao",
+    horizonte: 6,
+    passa: () => true,
+  });
+  const linhas = montarLinhas(r.itens, r.especiais, r.semProducao);
+  const por = (id: string) => linhas.find((l) => l.id === id)!;
+
+  it("lista todos os casos, sem repetir", () => {
+    expect(linhas.map((l) => l.id).sort()).toEqual(["reg", "sem", "zero"]);
+  });
+
+  it("caso regular tem números e efeito, sem marcador", () => {
+    expect(por("reg").selos).toEqual([]);
+    expect(por("reg").efeito).not.toBeNull();
+  });
+
+  it("sem produção depois mostra a média antes, zero depois e nenhum efeito", () => {
+    const l = por("zero");
+    expect(l.selos.map((s) => s.rotulo)).toEqual(["Sem produção"]);
+    expect(l.antes).toBe(80);
+    expect(l.depois).toBe(0);
+    expect(l.efeito).toBeNull();
+  });
+
+  it("sem registro no CNES também aparece como sem produção, sem números", () => {
+    const l = por("sem");
+    expect(l.selos.map((s) => s.rotulo)).toEqual(["Sem produção"]);
+    expect(l.antes).toBeNull();
+    expect(l.depois).toBeNull();
+  });
+});

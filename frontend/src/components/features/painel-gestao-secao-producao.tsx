@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ErrorAlert } from "@/components/common/error-alert";
 import { MetricStrip } from "@/components/common/metric-strip";
 import { PainelCartao } from "@/components/features/painel-gestao-cartao";
 import { PainelProducaoTabela } from "@/components/features/painel-producao-tabela";
@@ -6,6 +7,7 @@ import { RankingBarras } from "@/components/features/painel-gestao-ranking";
 import { PainelBloco } from "@/components/features/painel-tecnico-estrutura";
 import { useProducao } from "@/hooks/useProducao";
 import { Skeleton } from "@/components/ui/skeleton";
+import { mensagemSeguraDoErro } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
 import {
   ENTREGA_MAX,
@@ -70,7 +72,8 @@ export function PainelSecaoProducao({
   const [horizonte, setHorizonte] = useState<Horizonte>(6);
   const [visao, setVisao] = useState<Visao>("regular");
   const real = useProducao();
-  const ficticio = !real.isLoading && !real.data?.disponivel;
+  // Só é fictício quando a API respondeu sem release; falha de rede é erro, nunca dado de exemplo.
+  const ficticio = !real.isLoading && !real.isError && !real.data?.disponivel;
   const dados = useMemo(() => {
     if (real.data?.disponivel)
       return {
@@ -189,6 +192,15 @@ export function PainelSecaoProducao({
     return (
       <PainelBloco id="producao" titulo="Produção">
         <Skeleton className="h-64 w-full" />
+      </PainelBloco>
+    );
+  if (real.isError)
+    return (
+      <PainelBloco id="producao" titulo="Produção">
+        <ErrorAlert
+          mensagem={mensagemSeguraDoErro(real.error)}
+          onRetry={() => void real.refetch()}
+        />
       </PainelBloco>
     );
   return (
