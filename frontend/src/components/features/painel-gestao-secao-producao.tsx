@@ -316,7 +316,11 @@ export function PainelSecaoProducao({
           />
         </PainelCartao>
       </div>
-      <PainelProducaoTabela itens={itens} />
+      <PainelProducaoTabela
+        itens={porEquipamento.itens}
+        especiais={porEquipamento.especiais}
+        semProducao={porEquipamento.semProducao}
+      />
     </PainelBloco>
   );
 }
