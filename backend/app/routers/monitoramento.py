@@ -45,6 +45,7 @@ from app.schemas_monitoramento_api import (
     MotivoExclusao,
     ValorSituacaoAoVivoRead,
 )
+from app.schemas_producao import ProducaoRead
 from app.serializers_monitoramento import _acao_read, _ao_vivo_de, _evento_read
 from app.services.monitoramento_acompanhamento import acompanhamento_dos_instrumentos
 from app.services.monitoramento_eventos import (
@@ -71,6 +72,7 @@ from app.services.monitoramento_instrumentos import (
     obter_timeline_instrumento,
 )
 from app.services.monitoramento_resumo import montar_resumo_monitoramento
+from app.services.producao_impacto import montar_producao
 from app.services.repasses import fases_calculadas_em_lote
 
 router = APIRouter(prefix="/monitoramento", tags=["monitoramento"])
@@ -148,6 +150,16 @@ def listar_colaboradores(
 ):
     """Lista fechada para os selects de responsável do monitoramento."""
     return monitoramento_repo.listar_colaboradores_ativos(db)
+
+
+@router.get("/producao", response_model=ProducaoRead)
+def obter_producao(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_current_user),
+):
+    """Séries mensais de procedimentos por CNES (API privada de produção) para a seção Produção do painel.
+    `disponivel=false` quando a integração não está configurada."""
+    return montar_producao(db)
 
 
 @router.get("/instrumentos/{nr_convenio}", response_model=InstrumentoTimelineRead)

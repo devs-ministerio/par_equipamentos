@@ -1,0 +1,43 @@
+from app.pipeline.producao_api import RegistroProducao, SerieProducaoApi
+from app.services import producao_impacto as svc
+
+
+def _serie(fim="202004", registros=(), sem=()):
+    return SerieProducaoApi(
+        familia="pet_ct",
+        cnes="0000001",
+        versao="v1",
+        cobertura_inicio="202001",
+        cobertura_fim=fim,
+        meses_sem_registro=tuple(sem),
+        registros=tuple(RegistroProducao(c, p, f, n) for c, p, f, n in registros),
+    )
+
+
+def test_mensal_soma_fontes_e_preenche_zero_dentro_da_cobertura():
+    s = _serie(registros=[("202001", "a", "SIA", 3), ("202001", "b", "SIH", 2), ("202003", "a", "SIA", 7)], sem=["202002"])
+    assert svc.mensal_da_serie(s) == [5, 0, 7, 0]  # 202004 está na cobertura: zero
+
+
+def test_mensal_nao_passa_de_cobertura_fim_e_vira_o_ano():
+    s = SerieProducaoApi("pet_ct", "0000001", "v", "202011", "202102", (), (RegistroProducao("202101", "a", "SIA", 4),))
+    assert svc.mensal_da_serie(s) == [0, 0, 4, 0]
+
+
+def test_integracao_desligada_devolve_indisponivel(monkeypatch):
+    monkeypatch.setattr(svc.settings, "producao_api_url", "")
+    assert svc.integracao_disponivel() is False
+
+
+def test_cache_evita_segunda_chamada():
+    svc.limpar_cache()
+    chamadas = []
+
+    def busca(f, c):
+        chamadas.append((f, c))
+        return None
+
+    svc._com_cache(busca, "pet_ct", "0000001")
+    svc._com_cache(busca, "pet_ct", "0000001")
+    assert chamadas == [("pet_ct", "0000001")]
+    svc.limpar_cache()
