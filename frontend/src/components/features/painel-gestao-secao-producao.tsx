@@ -67,14 +67,6 @@ export function PainelSecaoProducao({
     );
   return (
     <PainelBloco id="producao" titulo="Produção">
-      {p.ficticio && (
-        <p
-          role="note"
-          className="m-0 inline-block rounded-md border border-warning/40 bg-warning/10 px-3 py-1 text-sm font-medium"
-        >
-          Dados fictícios
-        </p>
-      )}
       <PainelProducaoControles
         criterio={p.criterio}
         onCriterio={p.setCriterio}

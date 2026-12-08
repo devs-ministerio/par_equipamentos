@@ -1,5 +1,8 @@
 import type { ImpactoInstrumento } from "@/lib/producao-impacto";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
+import type {
+  CasoEspecial,
+  EntregaSemProducao,
+} from "@/lib/producao-recorte-tipos";
 
 export type Visao = "regular" | "retomada" | "servico_novo" | "sem_producao";
 

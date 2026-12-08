@@ -1,4 +1,4 @@
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import {
   type Horizonte,
   type Retomada,

@@ -19,9 +19,9 @@ export function prepararPainel(papel = "admin") {
       disconnect() {}
     },
   );
-  // Sem release carregada: a seção Produção cai no modo de exemplo, sem erro.
+  // Release carregada e vazia: a seção Produção renderiza sem nenhum equipamento no recorte.
   h.respostas.set("/monitoramento/producao", {
-    body: { disponivel: false },
+    body: { disponivel: true, series: [], sem_serie: [], controles: [] },
     status: 200,
   });
   h.respostas.set("/monitoramento/marcos", {

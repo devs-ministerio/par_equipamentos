@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import { montarRecorte } from "@/lib/producao-recorte";
 
 // Início 2020-01; 48 meses; entrega em 2022-01 = índice 24.

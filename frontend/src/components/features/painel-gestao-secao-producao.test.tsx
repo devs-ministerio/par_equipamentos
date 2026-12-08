@@ -1,6 +1,6 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   limparMonitoramentoHttp,
   prepararMonitoramentoHttp,
@@ -11,7 +11,6 @@ import { PainelSecaoProducao } from "./painel-gestao-secao-producao";
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllEnvs();
   limparMonitoramentoHttp();
 });
 
@@ -83,7 +82,7 @@ function montar(
 }
 
 describe("seção Produção do painel de gestão", () => {
-  it("com a release carregada, mostra abas, tabela e não marca como fictício", async () => {
+  it("com a release carregada, mostra abas e tabela", async () => {
     montar(() => ({ corpo: respostaReal() }));
     expect(
       await screen.findByRole("button", { name: "Regular (1)" }),
@@ -91,14 +90,21 @@ describe("seção Produção do painel de gestão", () => {
     expect(
       screen.getByRole("button", { name: "Sem produção (1)" }),
     ).toBeVisible();
-    expect(screen.queryByText("Dados fictícios")).not.toBeInTheDocument();
     expect(screen.getByText("2", { selector: "p" })).toBeInTheDocument();
     expect(screen.getAllByText("Hospital Epsilon").length).toBeGreaterThan(0);
   });
 
-  it("sem release no banco, avisa que os dados são fictícios", async () => {
+  it("sem release carregada, avisa que a produção ainda não foi carregada, sem números de exemplo", async () => {
     montar(() => ({ corpo: { disponivel: false } }));
-    expect(await screen.findByText("Dados fictícios")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Produção ainda não carregada"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Regular/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Resultado por instrumento"),
+    ).not.toBeInTheDocument();
   });
 
   it("falha da API mostra erro com nova tentativa, e a tentativa recarrega", async () => {
@@ -109,7 +115,6 @@ describe("seção Produção do painel de gestão", () => {
     const tentar = await screen.findByRole("button", {
       name: "Tentar novamente",
     });
-    expect(screen.queryByText("Dados fictícios")).not.toBeInTheDocument();
     falhar = false;
     await user.click(tentar);
     expect(
@@ -173,21 +178,6 @@ describe("seção Produção do painel de gestão", () => {
     expect(
       screen.getByText("Nenhum equipamento neste recorte."),
     ).toBeInTheDocument();
-  });
-
-  it("em produção, sem release carregada, avisa que a produção ainda não foi carregada, sem dado de exemplo", async () => {
-    vi.stubEnv("DEV", false);
-    montar(() => ({ corpo: { disponivel: false } }));
-    expect(
-      await screen.findByText("Produção ainda não carregada"),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Dados fictícios")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Regular/ }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Resultado por instrumento"),
-    ).not.toBeInTheDocument();
   });
 
   it("filtro de habilitação UNACON mantém o acelerador; Outros fica só com quem não tem habilitação", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import { calcularImpacto, escolherControles } from "@/lib/producao-impacto";
 import {
   curvaRelativa,

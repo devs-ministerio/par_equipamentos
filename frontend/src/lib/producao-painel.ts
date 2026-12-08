@@ -1,6 +1,6 @@
 import type { Etapas } from "@/lib/painel-gestao-andamento";
 import { instrumentoEmOperacao } from "@/lib/painel-gestao-andamento";
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import type {
   CriterioPareamento,
   ImpactoInstrumento,
@@ -36,8 +36,6 @@ export interface ParametrosRecorte {
   filtroFamilia: ((familia: string) => boolean) | null;
   instrumentos: ReadonlySet<string>;
   emOperacao: ReadonlySet<string>;
-  /** Dado de exemplo: não filtra por instrumento nem por operação. */
-  ficticio: boolean;
   /** Equipamento (família) escolhido no ranking. */
   nome: string | null;
   cnes: string | null;
@@ -64,9 +62,8 @@ export function recortarProducao(p: ParametrosRecorte): Recorte {
     criterio: p.criterio,
     horizonte: p.horizonte,
     passa: (x) =>
-      (p.ficticio ||
-        (p.instrumentos.has(x.instrumento) &&
-          p.emOperacao.has(x.instrumento))) &&
+      p.instrumentos.has(x.instrumento) &&
+      p.emOperacao.has(x.instrumento) &&
       (!p.habilitacao || habilitacaoConfere(p.habilitacao, x.habilitacao)) &&
       (!p.filtroFamilia || p.filtroFamilia(x.familia)) &&
       (!p.nome || x.familia === p.nome) &&

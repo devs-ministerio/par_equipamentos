@@ -1,5 +1,5 @@
 import { MetricStrip } from "@/components/common/metric-strip";
-import { ENTREGA_MAX, ENTREGA_MIN } from "@/lib/producao-ficticia";
+import { ENTREGA_MAX, ENTREGA_MIN } from "@/lib/producao-serie";
 import { MAX_CONTROLES, MIN_CONTROLES } from "@/lib/producao-impacto";
 import { MESES_ANTES, type Horizonte } from "@/lib/producao-janelas";
 import { pct } from "@/lib/producao-painel";

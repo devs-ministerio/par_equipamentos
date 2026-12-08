@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
 import { useProducao } from "@/hooks/useProducao";
 import type { Etapas } from "@/lib/painel-gestao-andamento";
-import {
-  gerarControlesFicticios,
-  gerarProducaoFicticia,
-} from "@/lib/producao-ficticia";
 import type { CriterioPareamento } from "@/lib/producao-impacto";
 import type { Horizonte } from "@/lib/producao-janelas";
 import {
@@ -38,11 +34,9 @@ export function useProducaoPainel({
   const [horizonte, setHorizonte] = useState<Horizonte>(6);
   const [visao, setVisao] = useState<Visao>("regular");
   const real = useProducao();
-  // API respondeu sem release carregada (falha de rede é erro, nunca dado de exemplo).
-  const semRelease = !real.isLoading && !real.isError && !real.data?.disponivel;
-  // Dado de exemplo só existe em desenvolvimento; em produção a seção avisa que a produção ainda não foi carregada.
-  const ficticio = semRelease && import.meta.env.DEV;
-  const aguardandoCarga = semRelease && !import.meta.env.DEV;
+  // API respondeu sem release carregada (falha de rede é erro, não ausência de dado).
+  const aguardandoCarga =
+    !real.isLoading && !real.isError && !real.data?.disponivel;
   const dados = useMemo<DadosProducao>(() => {
     if (real.data?.disponivel)
       return {
@@ -50,11 +44,7 @@ export function useProducaoPainel({
         semSerie: real.data.semSerie,
         reserva: real.data.reserva,
       };
-    return {
-      series: gerarProducaoFicticia(),
-      semSerie: [],
-      reserva: gerarControlesFicticios(),
-    };
+    return { series: [], semSerie: [], reserva: [] };
   }, [real.data]);
   const emOperacao = useMemo(() => instrumentosEmOperacao(etapas), [etapas]);
   const base = useMemo(
@@ -66,7 +56,6 @@ export function useProducaoPainel({
       filtroFamilia,
       instrumentos,
       emOperacao,
-      ficticio,
     }),
     [
       dados,
@@ -76,7 +65,6 @@ export function useProducaoPainel({
       filtroFamilia,
       instrumentos,
       emOperacao,
-      ficticio,
     ],
   );
   const geral = useMemo(
@@ -105,7 +93,6 @@ export function useProducaoPainel({
   );
   return {
     real,
-    ficticio,
     aguardandoCarga,
     criterio,
     setCriterio,

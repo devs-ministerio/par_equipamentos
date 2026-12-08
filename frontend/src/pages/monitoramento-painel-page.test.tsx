@@ -216,7 +216,9 @@ describe("Painel de gestão com composição e HTTP reais simulados", () => {
     expect(
       await screen.findByRole("button", { name: "Tentar novamente" }),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Dados fictícios")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Produção ainda não carregada"),
+    ).not.toBeInTheDocument();
   });
 
   it("rejeita resumo fora do contrato em vez de mostrar indicadores parciais", async () => {

@@ -1,4 +1,4 @@
-import type { SerieProducao } from "@/lib/producao-ficticia";
+import type { SerieProducao } from "@/lib/producao-serie";
 import {
   calcularImpacto,
   type ImpactoInstrumento,
@@ -12,7 +12,7 @@ import {
   mediaAntesDaSerie,
   servicoNovo,
 } from "@/lib/producao-janelas";
-import { indiceDeAAAAMM, rotuloMes } from "@/lib/producao-ficticia";
+import { indiceDeAAAAMM, rotuloMes } from "@/lib/producao-serie";
 import type {
   CasoEspecial,
   EntradaRecorte,

@@ -11,7 +11,7 @@ Branch `feat/painel-producao`: 87 commits à frente da `master`, 0 atrás. Nada 
 
 ## Antes de mesclar
 
-- [x] Em produção, sem release carregada, a seção mostra "Produção ainda não carregada"; os dados de exemplo (com o aviso "Dados fictícios") só existem em desenvolvimento (`import.meta.env.DEV`).
+- [x] Sem release carregada, a seção mostra "Produção ainda não carregada". Os dados fictícios foram removidos do código (não existem mais em nenhum ambiente).
 - [ ] `cd backend && uv run pytest` (com `TEST_DATABASE_URL` local, ver "Teste de banco novo" no `CLAUDE.md`), `uv run ruff check .` e `uv run mypy .`: achado fora da baseline é regressão.
 - [ ] `cd frontend && npm run lint`, `npx tsc -b`, `npm run test`.
 - [ ] Revisão do diff completo (86 arquivos) e escolha de quem abre o PR. **Autorização para push e PR.**
@@ -36,7 +36,7 @@ Branch `feat/painel-producao`: 87 commits à frente da `master`, 0 atrás. Nada 
 
 ## Conferência final (olhando a tela)
 
-- [ ] Seção Produção sem o aviso "Dados fictícios", com abas Regular, Retomada, Serviço novo e Sem produção.
+- [ ] Seção Produção sem o aviso "Produção ainda não carregada", com abas Regular, Retomada, Serviço novo e Sem produção.
 - [ ] "Equipamentos entregues" bate com o número de equipamentos em operação do painel (na homologação, 113 na janela de 2022 a 2026).
 - [ ] Tabela "Resultado por instrumento" com uma linha por data de entrega e todos os casos (inclusive "Aguardando").
 - [ ] Filtros do painel (equipamento, classe, habilitação, CNES) chegam à seção Produção.

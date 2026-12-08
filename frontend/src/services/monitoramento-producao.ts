@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import { apiGetAuthed } from "./monitoramento-client";
 
 /** Séries mensais de procedimentos por CNES (API privada de produção). */

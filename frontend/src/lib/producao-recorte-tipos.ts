@@ -1,4 +1,4 @@
-import type { SerieProducao, ControleProducao } from "@/lib/producao-ficticia";
+import type { SerieProducao, ControleProducao } from "@/lib/producao-serie";
 import type { EntregaSemSerie } from "@/services/monitoramento-producao";
 import type {
   inicioDaProducao,

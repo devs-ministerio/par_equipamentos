@@ -3,7 +3,7 @@ import {
   ENTREGA_MIN,
   indiceDeAAAAMM,
   type SerieProducao,
-} from "@/lib/producao-ficticia";
+} from "@/lib/producao-serie";
 
 /** Meses de base antes da entrega (a entrega fica fora das duas janelas). */
 export const MESES_ANTES = 12;

@@ -1,4 +1,4 @@
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import { montarRecorte } from "@/lib/producao-recorte";
 import type { Recorte } from "@/lib/producao-recorte-tipos";
 

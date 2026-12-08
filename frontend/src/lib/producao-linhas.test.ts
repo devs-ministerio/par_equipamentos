@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-serie";
 import { montarLinhas } from "@/lib/producao-linhas";
 import { montarRecorte } from "@/lib/producao-recorte";
 import { recorteTeste } from "@/test-fixtures/producao";
