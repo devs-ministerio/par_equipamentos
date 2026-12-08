@@ -186,40 +186,6 @@ describe("Mapas do painel com Leaflet real e fontes sintéticas", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("quando os filtros deixam um só estabelecimento, abre o mapa rodoviário da macro dele sem precisar do CNES filtrado", async () => {
-    const { rerender, Tela, instrumentos } = prepararMapa();
-    await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ });
-    rerender(<Tela itens={[instrumentos[2]!]} />);
-    expect(
-      await screen.findByRole("region", {
-        name: "Mapa rodoviário da macrorregião Q2",
-      }),
-    ).toBeInTheDocument();
-    rerender(<Tela itens={instrumentos} />);
-    expect(
-      await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ }),
-    ).toBeInTheDocument();
-  });
-
-  it("instrumento sem CNES no recorte não impede abrir o mapa do único estabelecimento identificado", async () => {
-    const { rerender, Tela, instrumentos } = prepararMapa();
-    await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ });
-    const semCnes = {
-      ...instrumentos[2]!,
-      id: 9,
-      nr_convenio: "QA009",
-      cnes: null,
-      latitude: null,
-      longitude: null,
-    };
-    rerender(<Tela itens={[instrumentos[2]!, semCnes]} />);
-    expect(
-      await screen.findByRole("region", {
-        name: "Mapa rodoviário da macrorregião Q2",
-      }),
-    ).toBeInTheDocument();
-  });
-
   it("estabelecimento sem coordenadas não abre mapa rodoviário", async () => {
     // Given
     const { rerender, Tela, instrumentos } = prepararMapa();

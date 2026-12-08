@@ -21,7 +21,7 @@ export function MonitoramentoPainelGeografia({
   cnesFiltrado = null,
 }: {
   instrumentos: InstrumentoEquipamento[];
-  /** CNES filtrado no painel; sem ele, vale o único CNES que sobra no recorte. */
+  /** CNES filtrado no painel (filtro de CNES ou busca pelo número do CNES). */
   cnesFiltrado?: string | null;
   /** Rótulos canônicos por instrumento (marcadores); sem eles, cai na descrição planejada. */
   equipamentosPorNumero?: ReadonlyMap<string, string[]>;
@@ -88,14 +88,8 @@ export function MonitoramentoPainelGeografia({
       setLocalSelecionado(null);
     }
   }
-  // Quando o recorte do painel se resume a um só estabelecimento (CNES filtrado ou filtros que sobram num único),
-  // abre o mapa rodoviário da macro dele; ao voltar a vários, volta ao mapa nacional.
-  // Instrumento sem CNES vinculado não conta: não tem como dizer a qual estabelecimento pertence.
-  const cnesDoRecorte = new Set(
-    instrumentos.flatMap((i) => (i.cnes ? [i.cnes] : [])),
-  );
-  const cnesUnico = cnesDoRecorte.size === 1 ? [...cnesDoRecorte][0] : null;
-  const cnesAlvo = cnesFiltrado ?? cnesUnico;
+  // Filtrar por um CNES (filtro de CNES ou busca pelo número) abre o mapa rodoviário da macro dele; limpar volta ao nacional.
+  const cnesAlvo = cnesFiltrado;
   const [cnesAnterior, setCnesAnterior] = useState<string | null>(null);
   const [macroDoFiltro, setMacroDoFiltro] = useState(false);
   if (distribuicao && cnesAlvo !== cnesAnterior) {

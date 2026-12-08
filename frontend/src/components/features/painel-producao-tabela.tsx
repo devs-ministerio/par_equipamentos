@@ -77,7 +77,7 @@ export function PainelProducaoTabela({
   return (
     <PainelCartao
       titulo="Resultado por instrumento"
-      apoio={`${linhas.length} no recorte`}
+      apoio={String(linhas.length)}
     >
       {linhas.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">

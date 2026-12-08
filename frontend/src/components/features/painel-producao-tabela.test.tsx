@@ -24,7 +24,8 @@ const estabelecimentos = () =>
 describe("resultado por instrumento", () => {
   it("lista todos os casos do recorte", () => {
     montar();
-    expect(screen.getByText("5 no recorte")).toBeInTheDocument();
+    expect(screen.getByText("5", { selector: "p" })).toBeInTheDocument();
+    expect(screen.queryByText(/no recorte/)).not.toBeInTheDocument();
     for (const nome of [
       "Hospital Alfa",
       "Hospital Beta",

@@ -92,7 +92,7 @@ describe("seção Produção do painel de gestão", () => {
       screen.getByRole("button", { name: "Sem produção (1)" }),
     ).toBeVisible();
     expect(screen.queryByText("Dados fictícios")).not.toBeInTheDocument();
-    expect(screen.getByText("2 no recorte")).toBeInTheDocument();
+    expect(screen.getByText("2", { selector: "p" })).toBeInTheDocument();
     expect(screen.getAllByText("Hospital Epsilon").length).toBeGreaterThan(0);
   });
 

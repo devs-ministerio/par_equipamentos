@@ -4,6 +4,7 @@ import { ErrorAlert } from "@/components/common/error-alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { usePainelGestao } from "@/hooks/usePainelGestao";
+import { cnesDaBusca } from "@/lib/painel-gestao-busca";
 import { PainelGestaoFiltros } from "@/components/features/painel-gestao-filtros";
 import { PainelGestaoRecortes } from "@/components/features/painel-gestao-recortes";
 import { MonitoramentoPainelGeografia } from "@/components/features/monitoramento-painel-geografia";
@@ -123,7 +124,7 @@ export function MonitoramentoPainelPage() {
           <MonitoramentoPainelGeografia
             instrumentos={p.instrumentosFiltrados}
             equipamentosPorNumero={p.equipamentosPorNumero}
-            cnesFiltrado={filtros.cnes}
+            cnesFiltrado={filtros.cnes ?? cnesDaBusca(filtros.busca)}
           />
         </PainelBloco>
       </div>
