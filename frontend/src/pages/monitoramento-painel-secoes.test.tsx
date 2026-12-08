@@ -95,4 +95,19 @@ describe("seções do painel de gestão", () => {
       screen.getByRole("heading", { name: "Prazo médio entre etapas" }),
     ).toBeInTheDocument();
   });
+
+  it("sem nenhum instrumento no recorte, cada seção mostra o estado vazio", async () => {
+    const user = await montar();
+    await user.click(screen.getByRole("button", { name: "Busca" }));
+    await user.type(
+      screen.getByRole("searchbox", { name: /busca/i }),
+      "instrumento inexistente",
+    );
+    expect(metrica("Instrumentos").getByText("0")).toBeInTheDocument();
+    expect(
+      cartao("Instrumentos por UF").getByText(
+        "Nenhum instrumento neste recorte.",
+      ),
+    ).toBeInTheDocument();
+  });
 });

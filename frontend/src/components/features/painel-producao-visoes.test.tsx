@@ -131,4 +131,27 @@ describe("produção antes e depois da entrega", () => {
       screen.queryByRole("group", { name: "Tipo de equipamento" }),
     ).not.toBeInTheDocument();
   });
+
+  it("sem nenhum equipamento no recorte, explica em vez de mostrar gráfico vazio", () => {
+    render(
+      <PainelProducaoVisoes
+        itens={[]}
+        especiais={[]}
+        semProducao={[]}
+        horizonte={6}
+        rotuloEquipamento="x"
+        abas={[]}
+        atual={undefined}
+        onEscolherVisao={() => {}}
+        cnesFiltrado={null}
+        onFiltrarCnes={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText(
+        "Nenhum equipamento entregue em operação neste recorte.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
 });

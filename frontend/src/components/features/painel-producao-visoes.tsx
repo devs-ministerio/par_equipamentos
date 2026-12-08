@@ -86,7 +86,9 @@ export function PainelProducaoVisoes({
       )}
       {(abas.find(([v]) => v === atual)?.[2] ?? 0) === 0 ? (
         <p className="m-0 py-10 text-center text-sm text-muted-foreground">
-          Nenhum equipamento deste tipo no recorte.
+          {abas.length === 0
+            ? "Nenhum equipamento entregue em operação neste recorte."
+            : "Nenhum equipamento deste tipo no recorte."}
         </p>
       ) : atual === "regular" || atual === undefined ? (
         <PainelProducaoCurva

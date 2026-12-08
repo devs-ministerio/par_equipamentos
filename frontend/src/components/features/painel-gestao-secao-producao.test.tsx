@@ -139,4 +139,38 @@ describe("seção Produção do painel de gestão", () => {
       ).toBeInTheDocument(),
     );
   });
+
+  it("enquanto carrega, anuncia o carregamento", async () => {
+    const h = prepararMonitoramentoHttp();
+    h.fetch.mockImplementation(() => new Promise(() => {}));
+    render(
+      <PainelSecaoProducao
+        habilitacao={null}
+        filtroFamilia={null}
+        instrumentos={new Set()}
+        etapas={[]}
+        cnesFiltrado={null}
+        onFiltrarCnes={() => {}}
+      />,
+      { wrapper: h.wrapper },
+    );
+    expect(
+      screen.getByRole("status", { name: "Carregando produção" }),
+    ).toBeInTheDocument();
+  });
+
+  it("filtros que não deixam nenhum equipamento mostram o estado vazio, sem erro", async () => {
+    montar(() => ({ corpo: respostaReal() }), {
+      instrumentos: new Set(["999"]),
+    });
+    expect(
+      await screen.findByText(
+        "Nenhum equipamento entregue em operação neste recorte.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Nenhum equipamento neste recorte."),
+    ).toBeInTheDocument();
+  });
 });

@@ -41,7 +41,9 @@ export function PainelSecaoProducao({
   if (real.isLoading)
     return (
       <PainelBloco id="producao" titulo="Produção">
-        <Skeleton className="h-64 w-full" />
+        <div role="status" aria-label="Carregando produção">
+          <Skeleton className="h-64 w-full" />
+        </div>
       </PainelBloco>
     );
   if (real.isError)

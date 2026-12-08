@@ -75,7 +75,7 @@ function Linha({
             item.cor
               ? "h-full rounded-full"
               : !item.segmentos
-                ? "h-full rounded-full bg-gradient-to-r from-primary to-primary/70"
+                ? "h-full rounded-full bg-primary"
                 : "h-full rounded-full bg-primary/25"
           }
           style={{
