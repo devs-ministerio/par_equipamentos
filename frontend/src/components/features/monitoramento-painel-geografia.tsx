@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { MonitoramentoPainelGeografiaLateral } from "./monitoramento-painel-geografia-lateral";
 import { useQuery } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
@@ -21,7 +21,7 @@ export function MonitoramentoPainelGeografia({
   cnesFiltrado = null,
 }: {
   instrumentos: InstrumentoEquipamento[];
-  /** CNES filtrado no painel (filtro de CNES ou busca pelo número do CNES). */
+  /** CNES filtrado (lista de produção ou busca pelo número): deixa o mapa no rodoviário da macro dele, sem mover a página. */
   cnesFiltrado?: string | null;
   /** Rótulos canônicos por instrumento (marcadores); sem eles, cai na descrição planejada. */
   equipamentosPorNumero?: ReadonlyMap<string, string[]>;
@@ -88,7 +88,7 @@ export function MonitoramentoPainelGeografia({
       setLocalSelecionado(null);
     }
   }
-  // Filtrar por um CNES (filtro de CNES ou busca pelo número) abre o mapa rodoviário da macro dele; limpar volta ao nacional.
+  // Filtrar por um CNES (lista de produção ou busca pelo número) deixa o mapa no rodoviário da macro dele; limpar volta ao nacional.
   const cnesAlvo = cnesFiltrado;
   const [cnesAnterior, setCnesAnterior] = useState<string | null>(null);
   const [macroDoFiltro, setMacroDoFiltro] = useState(false);
@@ -110,13 +110,6 @@ export function MonitoramentoPainelGeografia({
       setMacroDoFiltro(false);
     }
   }
-  // Ao abrir o mapa pelo filtro de estabelecimento, traz a seção para a tela (ela fica no fim do painel).
-  useEffect(() => {
-    if (macroDoFiltro && cnesAlvo && macroSelecionada)
-      document
-        .getElementById("territorio")
-        ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  }, [macroDoFiltro, cnesAlvo, macroSelecionada]);
   const municipios = new Set(
     (distribuicao?.pontos ?? []).map(
       (p) =>

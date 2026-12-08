@@ -165,6 +165,7 @@ describe("Mapas do painel com Leaflet real e fontes sintéticas", () => {
     secao.id = "territorio";
     secao.scrollIntoView = rolar;
     document.body.append(secao);
+    vi.spyOn(window, "scrollTo");
     // When
     rerender(<Tela itens={[instrumentos[2]!]} cnes="0000003" />);
     // Then
@@ -173,7 +174,8 @@ describe("Mapas do painel com Leaflet real e fontes sintéticas", () => {
         name: "Mapa rodoviário da macrorregião Q2",
       }),
     ).toBeInTheDocument();
-    expect(rolar).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    // O mapa muda no lugar, sem levar a pessoa até a seção.
+    expect(rolar).not.toHaveBeenCalled();
     secao.remove();
     // When
     rerender(<Tela itens={instrumentos} cnes={null} />);
