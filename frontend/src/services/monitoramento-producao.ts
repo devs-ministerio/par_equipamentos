@@ -1,9 +1,5 @@
 import { z } from "zod";
-import type {
-  ControleProducao,
-  Habilitacao,
-  SerieProducao,
-} from "@/lib/producao-ficticia";
+import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import { apiGetAuthed } from "./monitoramento-client";
 
 /** Séries mensais de procedimentos por CNES (API privada de produção). */
@@ -64,18 +60,8 @@ export const NOME_FAMILIA: Record<string, string> = {
 };
 const nomeFamilia = (codigo: string) => NOME_FAMILIA[codigo] ?? codigo;
 
-/** Unidade entregue cujo CNES não tem produção na API. */
-export interface EntregaSemSerie {
-  id: string;
-  instrumento: string;
-  cnes: string;
-  estabelecimento?: string | null;
-  familia: string;
-  uf: string;
-  habilitacao: Habilitacao | null;
-  entrega: string;
-  quantidade: number;
-}
+/** Unidade entregue cujo CNES não tem produção na API (tipo derivado do contrato). */
+export type EntregaSemSerie = z.infer<typeof semSerieSchema>;
 
 export interface ProducaoReal {
   disponivel: boolean;
@@ -95,19 +81,19 @@ export async function fetchProducao(): Promise<ProducaoReal> {
       ...s,
       mensal: semUltimoMes(s.mensal),
       familia: nomeFamilia(s.familia),
-      habilitacao: s.habilitacao as Habilitacao | null,
+      habilitacao: s.habilitacao,
     })),
     semSerie: r.sem_serie.map((x) => ({
       ...x,
       familia: nomeFamilia(x.familia),
-      habilitacao: x.habilitacao as Habilitacao | null,
+      habilitacao: x.habilitacao,
     })),
     reserva: r.controles.map((c) => ({
       id: c.id,
       cnes: c.cnes,
       familia: nomeFamilia(c.familia),
       uf: c.uf,
-      habilitacao: c.habilitacao as Habilitacao | null,
+      habilitacao: c.habilitacao,
       mensal: semUltimoMes(c.mensal),
     })),
   };

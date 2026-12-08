@@ -60,6 +60,7 @@ describe("recorte da produção", () => {
           id: "c",
           instrumento: "11",
           cnes: "7777777",
+          estabelecimento: null,
           familia: "Acelerador Linear",
           uf: "SP",
           habilitacao: "UNACON",

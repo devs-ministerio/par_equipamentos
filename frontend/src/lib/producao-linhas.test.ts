@@ -41,6 +41,7 @@ describe("linhas do resultado por instrumento", () => {
         id: "sem",
         instrumento: "11",
         cnes: "2222222",
+        estabelecimento: null,
         familia: "Mamógrafo",
         uf: "MG",
         habilitacao: null,
