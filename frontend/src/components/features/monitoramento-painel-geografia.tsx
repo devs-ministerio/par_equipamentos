@@ -21,7 +21,7 @@ export function MonitoramentoPainelGeografia({
   cnesFiltrado = null,
 }: {
   instrumentos: InstrumentoEquipamento[];
-  /** CNES filtrado no painel: abre o mapa rodoviário da macrorregião do estabelecimento. */
+  /** CNES filtrado no painel; sem ele, vale o único CNES que sobra no recorte. */
   cnesFiltrado?: string | null;
   /** Rótulos canônicos por instrumento (marcadores); sem eles, cai na descrição planejada. */
   equipamentosPorNumero?: ReadonlyMap<string, string[]>;
@@ -88,14 +88,21 @@ export function MonitoramentoPainelGeografia({
       setLocalSelecionado(null);
     }
   }
-  // Filtrar um estabelecimento abre o mapa rodoviário da macro dele; limpar o filtro volta ao mapa nacional.
+  // Quando o recorte do painel se resume a um só estabelecimento (CNES filtrado ou filtros que sobram num único),
+  // abre o mapa rodoviário da macro dele; ao voltar a vários, volta ao mapa nacional.
+  // Instrumento sem CNES vinculado não conta: não tem como dizer a qual estabelecimento pertence.
+  const cnesDoRecorte = new Set(
+    instrumentos.flatMap((i) => (i.cnes ? [i.cnes] : [])),
+  );
+  const cnesUnico = cnesDoRecorte.size === 1 ? [...cnesDoRecorte][0] : null;
+  const cnesAlvo = cnesFiltrado ?? cnesUnico;
   const [cnesAnterior, setCnesAnterior] = useState<string | null>(null);
   const [macroDoFiltro, setMacroDoFiltro] = useState(false);
-  if (distribuicao && cnesFiltrado !== cnesAnterior) {
-    setCnesAnterior(cnesFiltrado);
-    if (cnesFiltrado) {
+  if (distribuicao && cnesAlvo !== cnesAnterior) {
+    setCnesAnterior(cnesAlvo);
+    if (cnesAlvo) {
       const ponto = distribuicao.pontos.find(
-        (p) => p.instrumento.cnes === cnesFiltrado && p.macroId,
+        (p) => p.instrumento.cnes === cnesAlvo && p.macroId,
       );
       if (ponto?.macroId) {
         setAvisoMacro(null);
@@ -111,11 +118,11 @@ export function MonitoramentoPainelGeografia({
   }
   // Ao abrir o mapa pelo filtro de estabelecimento, traz a seção para a tela (ela fica no fim do painel).
   useEffect(() => {
-    if (macroDoFiltro && cnesFiltrado && macroSelecionada)
+    if (macroDoFiltro && cnesAlvo && macroSelecionada)
       document
         .getElementById("territorio")
         ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  }, [macroDoFiltro, cnesFiltrado, macroSelecionada]);
+  }, [macroDoFiltro, cnesAlvo, macroSelecionada]);
   const municipios = new Set(
     (distribuicao?.pontos ?? []).map(
       (p) =>
