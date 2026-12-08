@@ -70,7 +70,8 @@ export function recortarProducao(p: ParametrosRecorte): Recorte {
 export function rotuloEstabelecimento(itens: ImpactoInstrumento[]): string {
   const cnes = new Set(itens.map((i) => i.serie.cnes));
   if (cnes.size !== 1) return "Estabelecimentos com entregas";
-  return itens[0].serie.estabelecimento ?? "Estabelecimento com entrega";
+  const { estabelecimento, cnes: codigo } = itens[0].serie;
+  return `${estabelecimento ?? "Estabelecimento com entrega"} (${codigo})`;
 }
 
 /** Abas do card: as do recorte sem filtro de equipamento, com a contagem do recorte atual. */
