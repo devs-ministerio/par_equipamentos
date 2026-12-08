@@ -20,7 +20,13 @@ from sqlalchemy.engine import make_url
 from app.config import settings
 from app.db.base import SessionLocal, engine
 from app.domain_errors import ValidationError
-from app.services.producao_carga import carregar_release
+from app.services.producao_carga import ResumoCarga, carregar_release
+
+
+def executar_carga(*, aplicar: bool, concorrencia: int = 4, sondar: bool = False) -> ResumoCarga:
+    """Carga da release vigente da API; usada pelo comando manual e pelo executor agendado."""
+    with SessionLocal() as db:
+        return carregar_release(db=db, aplicar=aplicar, concorrencia=concorrencia, sondar=sondar)
 
 
 def main() -> int:
@@ -38,8 +44,7 @@ def main() -> int:
         print("SISGEO_DADOS_API_BASE_URL não definida.")
         return 2
     try:
-        with SessionLocal() as db:
-            r = carregar_release(db=db, aplicar=args.aplicar, concorrencia=args.concorrencia)
+        r = executar_carga(aplicar=args.aplicar, concorrencia=args.concorrencia)
     except ValidationError as exc:
         print(f"Abortado: {exc}")
         return 1

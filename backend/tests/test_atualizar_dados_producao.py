@@ -4,7 +4,13 @@ import pytest
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import OperationalError
 
-from scripts.atualizar_dados_producao import TAREFAS, diagnostico_seguro, validar_ambiente
+from scripts.atualizar_dados_producao import (
+    TAREFAS,
+    VARIAVEIS_PRODUCAO,
+    diagnostico_seguro,
+    validar_ambiente,
+    validar_ambiente_producao,
+)
 
 
 @pytest.fixture
@@ -51,6 +57,24 @@ def test_executor_inclui_descoberta_ausente_no_workflow_antigo():
     # Assert
     assert modulo == "scripts.job_descoberta_siconv"
     assert fonte == "siconv_descoberta"
+
+
+def test_executor_inclui_a_carga_de_producao():
+    modulo, fonte = TAREFAS["producao"]
+    assert modulo == "scripts.sincronizar_producao"
+    assert fonte == "producao_cnes"
+
+
+def test_carga_de_producao_exige_a_api_e_as_credenciais_sem_expor_valores():
+    completo = {nome: "valor-sintetico-secreto" for nome in VARIAVEIS_PRODUCAO}
+    validar_ambiente_producao(completo)
+    for nome in VARIAVEIS_PRODUCAO:
+        incompleto = {k: v for k, v in completo.items() if k != nome}
+        with pytest.raises(ValueError, match=nome) as erro:
+            validar_ambiente_producao(incompleto)
+        assert "valor-sintetico-secreto" not in str(erro.value)
+    with pytest.raises(ValueError, match="SISGEO_DADOS_API_BASE_URL"):
+        validar_ambiente_producao({**completo, "SISGEO_DADOS_API_BASE_URL": ""})
 
 
 def test_diagnostico_de_contrato_identifica_campo_sem_expor_valor():

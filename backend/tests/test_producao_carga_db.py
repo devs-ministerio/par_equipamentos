@@ -173,3 +173,40 @@ def test_entregas_so_contam_itens_controlados_por_unidade(db):
     db.flush()
     meus = [e for e in repo.entregas_por_familia(db, ("mamografo",)) if e.nr_convenio == numero]
     assert [(e.familia, e.quantidade) for e in meus] == [("mamografo", 1)]
+
+
+def test_sondagem_evita_buscar_tudo_quando_a_release_ja_e_a_vigente(db, monkeypatch):
+    _isolar(monkeypatch, [("pet_ct", "5555555"), ("pet_ct", "6666666"), ("pet_ct", "7777777")])
+    carga.carregar_release(db=db, aplicar=True, busca=_busca("v1"))
+    chamadas: list[tuple[str, str]] = []
+    base = _busca("v1")
+
+    def contando(familia, cnes):
+        chamadas.append((familia, cnes))
+        return base(familia, cnes)
+
+    r = carga.carregar_release(db=db, aplicar=True, busca=contando, sondar=True)
+    assert r.ja_vigente and not r.gravado and r.versao == "v1"
+    assert len(chamadas) == 1  # só a sondagem, não as três séries
+
+
+def test_sondagem_com_release_nova_busca_tudo_e_grava(db, monkeypatch):
+    _isolar(monkeypatch, [("pet_ct", "5555555"), ("pet_ct", "6666666")])
+    carga.carregar_release(db=db, aplicar=True, busca=_busca("v1"))
+    chamadas: list[tuple[str, str]] = []
+    base = _busca("v2")
+
+    def contando(familia, cnes):
+        chamadas.append((familia, cnes))
+        return base(familia, cnes)
+
+    r = carga.carregar_release(db=db, aplicar=True, busca=contando, sondar=True)
+    assert r.gravado and r.versao == "v2"
+    assert len(chamadas) == 3  # sondagem + as duas séries
+
+
+def test_sondagem_que_falha_nao_grava_nada(db, monkeypatch):
+    _isolar(monkeypatch, [("pet_ct", "5555555")])
+    with pytest.raises(ValidationError, match="sondagem"):
+        carga.carregar_release(db=db, aplicar=True, busca=_busca(falhar="5555555"), sondar=True)
+    assert db.scalar(select(func.count()).select_from(ProducaoRelease)) == 0

@@ -61,10 +61,43 @@ def _buscar(busca: BuscaSerie, pares: list[tuple[str, str]], concorrencia: int):
         return list(pool.map(um, pares))
 
 
+SONDAGEM_MAXIMA = 5
+
+
+def _versao_da_api(busca: BuscaSerie, pares: list[tuple[str, str]]) -> tuple[str | None, int]:
+    """Versão da release lida em poucas consultas (a primeira com série); evita ~1.600 chamadas por rodada agendada."""
+    consultados = 0
+    for par in pares[:SONDAGEM_MAXIMA]:
+        _, serie, erro = _buscar(busca, [par], 1)[0]
+        consultados += 1
+        if erro:
+            raise ValidationError(f"sondagem falhou; nada foi gravado. Ex.: {erro}")
+        if serie is not None:
+            return serie.versao, consultados
+    return None, consultados
+
+
 def carregar_release(
-    *, db: Session, aplicar: bool, busca: BuscaSerie | None = None, concorrencia: int = 4
+    *,
+    db: Session,
+    aplicar: bool,
+    busca: BuscaSerie | None = None,
+    concorrencia: int = 4,
+    sondar: bool = False,
 ) -> ResumoCarga:
     pares = pares_a_consultar(db)
+    if sondar:
+        # Rodada agendada: só busca tudo quando a API já está numa release que ainda não foi carregada.
+        versao_api, consultados = _versao_da_api(busca or busca_padrao, pares)
+        if versao_api is not None and repo.release_vigente(db) == versao_api:
+            return ResumoCarga(
+                versao=versao_api,
+                consultados=consultados,
+                com_snapshot=0,
+                sem_snapshot=0,
+                ja_vigente=True,
+                gravado=False,
+            )
     resultados = _buscar(busca or busca_padrao, pares, concorrencia)
     erros = [e for _, _, e in resultados if e]
     if erros:
