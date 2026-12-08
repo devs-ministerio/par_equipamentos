@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { rotuloEstabelecimento } from "@/lib/producao-painel";
+import {
+  habilitacaoConfere,
+  rotuloEstabelecimento,
+} from "@/lib/producao-painel";
 import { recorteTeste } from "@/test-fixtures/producao";
 
 describe("rótulo do estabelecimento na legenda", () => {
@@ -28,5 +31,19 @@ describe("rótulo do estabelecimento na legenda", () => {
     expect(rotuloEstabelecimento([itens[0], outro])).toBe(
       "Estabelecimentos com entregas",
     );
+  });
+});
+
+describe("filtro de habilitação", () => {
+  it("UNACON e CACON só aceitam a própria habilitação", () => {
+    expect(habilitacaoConfere("UNACON", "UNACON")).toBe(true);
+    expect(habilitacaoConfere("UNACON", "CACON")).toBe(false);
+    expect(habilitacaoConfere("CACON", null)).toBe(false);
+  });
+
+  it("Outros reúne quem não é UNACON nem CACON, inclusive sem habilitação", () => {
+    expect(habilitacaoConfere("OUTROS", null)).toBe(true);
+    expect(habilitacaoConfere("OUTROS", "UNACON")).toBe(false);
+    expect(habilitacaoConfere("OUTROS", "CACON")).toBe(false);
   });
 });

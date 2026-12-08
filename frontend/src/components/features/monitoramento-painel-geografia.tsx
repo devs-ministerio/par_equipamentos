@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MonitoramentoPainelGeografiaLateral } from "./monitoramento-painel-geografia-lateral";
 import { useQuery } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
@@ -18,8 +18,11 @@ import { MonitoramentoPainelColunaMapa } from "./monitoramento-painel-coluna-map
 export function MonitoramentoPainelGeografia({
   instrumentos,
   equipamentosPorNumero,
+  cnesFiltrado = null,
 }: {
   instrumentos: InstrumentoEquipamento[];
+  /** CNES filtrado no painel: abre o mapa rodoviário da macrorregião do estabelecimento. */
+  cnesFiltrado?: string | null;
   /** Rótulos canônicos por instrumento (marcadores); sem eles, cai na descrição planejada. */
   equipamentosPorNumero?: ReadonlyMap<string, string[]>;
 }) {
@@ -85,6 +88,34 @@ export function MonitoramentoPainelGeografia({
       setLocalSelecionado(null);
     }
   }
+  // Filtrar um estabelecimento abre o mapa rodoviário da macro dele; limpar o filtro volta ao mapa nacional.
+  const [cnesAnterior, setCnesAnterior] = useState<string | null>(null);
+  const [macroDoFiltro, setMacroDoFiltro] = useState(false);
+  if (distribuicao && cnesFiltrado !== cnesAnterior) {
+    setCnesAnterior(cnesFiltrado);
+    if (cnesFiltrado) {
+      const ponto = distribuicao.pontos.find(
+        (p) => p.instrumento.cnes === cnesFiltrado && p.macroId,
+      );
+      if (ponto?.macroId) {
+        setAvisoMacro(null);
+        setMacroSelecionada(ponto.macroId);
+        setLocalSelecionado(null);
+        setMacroDoFiltro(true);
+      }
+    } else if (macroDoFiltro) {
+      setMacroSelecionada(null);
+      setLocalSelecionado(null);
+      setMacroDoFiltro(false);
+    }
+  }
+  // Ao abrir o mapa pelo filtro de estabelecimento, traz a seção para a tela (ela fica no fim do painel).
+  useEffect(() => {
+    if (macroDoFiltro && cnesFiltrado && macroSelecionada)
+      document
+        .getElementById("territorio")
+        ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [macroDoFiltro, cnesFiltrado, macroSelecionada]);
   const municipios = new Set(
     (distribuicao?.pontos ?? []).map(
       (p) =>

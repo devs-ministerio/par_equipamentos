@@ -123,6 +123,7 @@ export function MonitoramentoPainelPage() {
           <MonitoramentoPainelGeografia
             instrumentos={p.instrumentosFiltrados}
             equipamentosPorNumero={p.equipamentosPorNumero}
+            cnesFiltrado={filtros.cnes}
           />
         </PainelBloco>
       </div>

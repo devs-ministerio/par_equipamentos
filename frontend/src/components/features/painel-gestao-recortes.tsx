@@ -20,7 +20,8 @@ export function PainelGestaoRecortes({
     ? [
         {
           rotulo: "Habilitação",
-          valor: filtros.habilitacao,
+          valor:
+            filtros.habilitacao === "OUTROS" ? "Outros" : filtros.habilitacao,
           remover: () => filtros.setHabilitacao(null),
         },
       ]

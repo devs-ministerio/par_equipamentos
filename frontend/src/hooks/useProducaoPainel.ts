@@ -38,8 +38,11 @@ export function useProducaoPainel({
   const [horizonte, setHorizonte] = useState<Horizonte>(6);
   const [visao, setVisao] = useState<Visao>("regular");
   const real = useProducao();
-  // Só é fictício quando a API respondeu sem release; falha de rede é erro, nunca dado de exemplo.
-  const ficticio = !real.isLoading && !real.isError && !real.data?.disponivel;
+  // API respondeu sem release carregada (falha de rede é erro, nunca dado de exemplo).
+  const semRelease = !real.isLoading && !real.isError && !real.data?.disponivel;
+  // Dado de exemplo só existe em desenvolvimento; em produção a seção avisa que a produção ainda não foi carregada.
+  const ficticio = semRelease && import.meta.env.DEV;
+  const aguardandoCarga = semRelease && !import.meta.env.DEV;
   const dados = useMemo<DadosProducao>(() => {
     if (real.data?.disponivel)
       return {
@@ -103,6 +106,7 @@ export function useProducaoPainel({
   return {
     real,
     ficticio,
+    aguardandoCarga,
     criterio,
     setCriterio,
     horizonte,

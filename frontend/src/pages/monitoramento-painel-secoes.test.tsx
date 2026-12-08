@@ -110,4 +110,17 @@ describe("seções do painel de gestão", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("filtro de habilitação oferece Todas, UNACON, CACON e Outros e mostra o recorte escolhido", async () => {
+    const user = await montar();
+    await user.click(screen.getByRole("button", { name: "Habilitação" }));
+    for (const nome of ["Todas as habilitações", "UNACON", "CACON", "Outros"])
+      expect(screen.getByRole("button", { name: nome })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Outros" }));
+    expect(
+      screen.getByRole("button", {
+        name: "Remover filtro Habilitação: Outros",
+      }),
+    ).toBeInTheDocument();
+  });
 });

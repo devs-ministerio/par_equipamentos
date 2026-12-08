@@ -78,7 +78,9 @@ export function useMonitoramentoInternoFiltros<
   const responsavel = searchParams.get("responsavel");
   const habilitacaoNaUrl = searchParams.get("habilitacao");
   const habilitacao =
-    habilitacaoNaUrl === "UNACON" || habilitacaoNaUrl === "CACON"
+    habilitacaoNaUrl === "UNACON" ||
+    habilitacaoNaUrl === "CACON" ||
+    habilitacaoNaUrl === "OUTROS"
       ? habilitacaoNaUrl
       : null;
   const referencia = referenciaValida(

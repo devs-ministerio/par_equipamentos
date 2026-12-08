@@ -11,7 +11,7 @@ Branch `feat/painel-producao`: 87 commits à frente da `master`, 0 atrás. Nada 
 
 ## Antes de mesclar
 
-- [ ] Decidir o que a seção mostra em produção enquanto não há release carregada. Hoje cai em "Dados fictícios" (útil em desenvolvimento). **Recomendação:** em produção mostrar estado vazio ("Produção ainda não carregada") e deixar os dados de exemplo só em desenvolvimento.
+- [x] Em produção, sem release carregada, a seção mostra "Produção ainda não carregada"; os dados de exemplo (com o aviso "Dados fictícios") só existem em desenvolvimento (`import.meta.env.DEV`).
 - [ ] `cd backend && uv run pytest` (com `TEST_DATABASE_URL` local, ver "Teste de banco novo" no `CLAUDE.md`), `uv run ruff check .` e `uv run mypy .`: achado fora da baseline é regressão.
 - [ ] `cd frontend && npm run lint`, `npx tsc -b`, `npm run test`.
 - [ ] Revisão do diff completo (86 arquivos) e escolha de quem abre o PR. **Autorização para push e PR.**

@@ -81,10 +81,19 @@ function prepararMapa() {
       cnes: "0000003",
     }),
   ];
-  function Tela({ itens = instrumentos }: { itens?: typeof instrumentos }) {
+  function Tela({
+    itens = instrumentos,
+    cnes = null,
+  }: {
+    itens?: typeof instrumentos;
+    cnes?: string | null;
+  }) {
     return (
       <MemoryRouter initialEntries={[origem]}>
-        <MonitoramentoPainelGeografia instrumentos={itens} />
+        <MonitoramentoPainelGeografia
+          instrumentos={itens}
+          cnesFiltrado={cnes}
+        />
       </MemoryRouter>
     );
   }
@@ -143,6 +152,55 @@ describe("Mapas do painel com Leaflet real e fontes sintéticas", () => {
     expect(
       regiao.getByTitle("1 instrumento nesta localização"),
     ).toBeInTheDocument();
+  });
+
+  it("filtrar um estabelecimento abre o mapa rodoviário da macro dele e limpar volta ao nacional", async () => {
+    // Given
+    const { rerender, Tela, instrumentos } = prepararMapa();
+    expect(
+      await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ }),
+    ).toBeInTheDocument();
+    const rolar = vi.fn();
+    const secao = document.createElement("section");
+    secao.id = "territorio";
+    secao.scrollIntoView = rolar;
+    document.body.append(secao);
+    // When
+    rerender(<Tela itens={[instrumentos[2]!]} cnes="0000003" />);
+    // Then
+    expect(
+      await screen.findByRole("region", {
+        name: "Mapa rodoviário da macrorregião Q2",
+      }),
+    ).toBeInTheDocument();
+    expect(rolar).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    secao.remove();
+    // When
+    rerender(<Tela itens={instrumentos} cnes={null} />);
+    // Then
+    expect(
+      await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: /Mapa rodoviário/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("estabelecimento sem coordenadas não abre mapa rodoviário", async () => {
+    // Given
+    const { rerender, Tela, instrumentos } = prepararMapa();
+    await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ });
+    const semCoordenadas = {
+      ...instrumentos[2]!,
+      latitude: null,
+      longitude: null,
+    };
+    // When
+    rerender(<Tela itens={[semCoordenadas]} cnes="0000003" />);
+    // Then
+    expect(
+      screen.queryByRole("region", { name: /Mapa rodoviário/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("remove marcador e popup obsoletos quando o filtro exclui a localização aberta", async () => {

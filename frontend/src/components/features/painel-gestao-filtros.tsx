@@ -7,6 +7,8 @@ import { ApresentacaoFiltros } from "@/components/common/controles-filtro";
 const HABILITACOES = [
   { value: "UNACON", label: "UNACON" },
   { value: "CACON", label: "CACON" },
+  // Sem UNACON nem CACON, inclusive estabelecimentos sem nenhuma habilitação.
+  { value: "OUTROS", label: "Outros" },
 ];
 
 export function PainelGestaoFiltros({

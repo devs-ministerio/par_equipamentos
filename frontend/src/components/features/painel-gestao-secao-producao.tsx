@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/common/empty-state";
 import { ErrorAlert } from "@/components/common/error-alert";
 import { PainelCartao } from "@/components/features/painel-gestao-cartao";
 import { RankingBarras } from "@/components/features/painel-gestao-ranking";
@@ -52,6 +53,15 @@ export function PainelSecaoProducao({
         <ErrorAlert
           mensagem={mensagemSeguraDoErro(real.error)}
           onRetry={() => void real.refetch()}
+        />
+      </PainelBloco>
+    );
+  if (p.aguardandoCarga)
+    return (
+      <PainelBloco id="producao" titulo="Produção">
+        <EmptyState
+          titulo="Produção ainda não carregada"
+          descricao="Os dados de produção por estabelecimento serão exibidos aqui depois da primeira carga."
         />
       </PainelBloco>
     );

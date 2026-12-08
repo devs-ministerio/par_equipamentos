@@ -50,6 +50,13 @@ export function instrumentosEmOperacao(etapas: Etapas[]): Set<string> {
   );
 }
 
+/** "OUTROS" reúne quem não é UNACON nem CACON, inclusive sem nenhuma habilitação. */
+export const habilitacaoConfere = (
+  filtro: string,
+  habilitacao: string | null,
+): boolean =>
+  filtro === "OUTROS" ? habilitacao === null : habilitacao === filtro;
+
 /** Recorte da produção com os filtros do painel, o equipamento e o estabelecimento escolhidos. */
 export function recortarProducao(p: ParametrosRecorte): Recorte {
   return montarRecorte({
@@ -60,7 +67,7 @@ export function recortarProducao(p: ParametrosRecorte): Recorte {
       (p.ficticio ||
         (p.instrumentos.has(x.instrumento) &&
           p.emOperacao.has(x.instrumento))) &&
-      (!p.habilitacao || x.habilitacao === p.habilitacao) &&
+      (!p.habilitacao || habilitacaoConfere(p.habilitacao, x.habilitacao)) &&
       (!p.filtroFamilia || p.filtroFamilia(x.familia)) &&
       (!p.nome || x.familia === p.nome) &&
       (!p.cnes || x.cnes === p.cnes),
