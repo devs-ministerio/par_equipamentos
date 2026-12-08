@@ -6,7 +6,10 @@ import { curvaRelativa, dataUnicaDaEntrega } from "@/lib/producao-resumo";
 import { type Horizonte } from "@/lib/producao-janelas";
 import { type ImpactoInstrumento } from "@/lib/producao-impacto";
 import { PainelProducaoListaSemProducao } from "@/components/features/painel-producao-lista-sem-producao";
-import type { CasoEspecial, EntregaSemProducao } from "@/lib/producao-recorte-tipos";
+import type {
+  CasoEspecial,
+  EntregaSemProducao,
+} from "@/lib/producao-recorte-tipos";
 import type { Visao } from "@/lib/producao-visoes";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +73,7 @@ export function PainelProducaoVisoes({
                 onFiltrarCnes(null);
               }}
               className={cn(
-                "rounded-full border px-3 py-1 transition-colors",
+                "rounded-full border px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 atual === v
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card hover:bg-muted",

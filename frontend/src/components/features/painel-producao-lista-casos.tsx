@@ -53,7 +53,7 @@ export function PainelProducaoListaCasos({
                     onEscolher(c.serie.id);
                   }
                 }}
-                className="cursor-pointer"
+                className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 <TableCell className="tabular-nums">{c.serie.cnes}</TableCell>
                 <TableCell className="whitespace-normal">

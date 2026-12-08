@@ -47,4 +47,20 @@ describe("controles da seção Produção", () => {
     await user.click(screen.getByRole("button", { name: "12 meses" }));
     expect(onHorizonte).toHaveBeenCalledWith(12);
   });
+
+  it("é operável só pelo teclado: Tab chega ao botão e Enter ou Espaço aciona", async () => {
+    const { onHorizonte, user } = montar();
+    await user.tab();
+    expect(
+      screen.getByRole("button", {
+        name: "Estabelecimento com produção similar",
+      }),
+    ).toHaveFocus();
+    screen.getByRole("button", { name: "12 meses" }).focus();
+    await user.keyboard("{Enter}");
+    expect(onHorizonte).toHaveBeenLastCalledWith(12);
+    screen.getByRole("button", { name: "3 meses" }).focus();
+    await user.keyboard(" ");
+    expect(onHorizonte).toHaveBeenLastCalledWith(3);
+  });
 });

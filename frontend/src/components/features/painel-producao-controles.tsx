@@ -25,7 +25,7 @@ function Chip({
       aria-pressed={ativo}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1 transition-colors",
+        "rounded-full border px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         ativo
           ? "border-primary bg-primary text-primary-foreground"
           : "border-border bg-card hover:bg-muted",
