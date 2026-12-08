@@ -75,7 +75,8 @@ def _inteiro(valor: object) -> int | None:
 
 
 def _flag(valor: object) -> bool | None:
-    return {0: False, 1: True}.get(_inteiro(valor))
+    numero = _inteiro(valor)
+    return None if numero is None else {0: False, 1: True}.get(numero)
 
 
 def ler_registros(linhas: Iterable[Mapping[str, Any]]) -> tuple[list[RegistroHabilitacao], list[str]]:

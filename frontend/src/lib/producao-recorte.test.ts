@@ -173,4 +173,24 @@ describe("recorte da produção", () => {
     });
     expect(r.unidades.entregues).toBe(1);
   });
+
+  it("aguardando conta só quem espera meses; série completa sem produção depois não entra", () => {
+    const r = montarRecorte({
+      ...base,
+      series: [serie("z", 100, 0)],
+      semSerie: [],
+    });
+    expect(r.semProducao.map((x) => x.id)).toEqual(["z"]);
+    expect(r.aguardando).toEqual([]);
+    expect(r.unidades.aguardando).toBe(0);
+  });
+
+  it("série com janela aberta conta como aguardando", () => {
+    const curta = {
+      ...serie("c", 100, 150),
+      mensal: mensal(100, 150).slice(0, 28),
+    };
+    const r = montarRecorte({ ...base, series: [curta], semSerie: [] });
+    expect(r.unidades.aguardando).toBe(1);
+  });
 });

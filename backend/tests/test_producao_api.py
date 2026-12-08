@@ -1,9 +1,12 @@
+from typing import Any, cast
+
 import pytest
 from botocore.credentials import Credentials
+from requests import Session
 
 from app.pipeline import producao_api as api
 
-BASE = "https://x4jmnjt1zl.execute-api.us-east-2.amazonaws.com/producao/v1/dados/sisgeo/equipamentos"
+BASE = "https://dados.exemplo.test/producao/v1/dados/sisgeo/equipamentos"
 CRED = Credentials("AKIATESTE", "segredo-de-teste")
 CORPO = {
     "familia": "pet_ct",
@@ -14,8 +17,20 @@ CORPO = {
     "cobertura_fim": "202609",
     "meses_sem_registro": ["202003"],
     "registros": [
-        {"competencia": "202001", "procedimento": "0206010095", "fonte": "SIA", "estado": "disponivel", "frequencia": 4},
-        {"competencia": "202002", "procedimento": "0206010095", "fonte": "SIA", "estado": "disponivel", "frequencia": 0},
+        {
+            "competencia": "202001",
+            "procedimento": "0206010095",
+            "fonte": "SIA",
+            "estado": "disponivel",
+            "frequencia": 4,
+        },
+        {
+            "competencia": "202002",
+            "procedimento": "0206010095",
+            "fonte": "SIA",
+            "estado": "disponivel",
+            "frequencia": 0,
+        },
     ],
 }
 
@@ -23,6 +38,11 @@ CORPO = {
 @pytest.fixture(autouse=True)
 def _sem_espera(monkeypatch):
     monkeypatch.setattr(api.time, "sleep", lambda _: None)
+
+
+def _sessao(falsa: object) -> Session:
+    """Sessão falsa tipada como a real: só o `get` é usado pela busca."""
+    return cast(Session, falsa)
 
 
 class Resp:
@@ -61,18 +81,21 @@ def test_assinatura_sigv4():
 
 def test_serie_preserva_zero_e_meses_sem_registro():
     s = Sessao(Resp(200, CORPO))
-    serie = api.buscar_serie(base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED, sessao=s)
+    serie = api.buscar_serie(
+        base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED, sessao=_sessao(s)
+    )
+    assert serie is not None
     assert [r.frequencia for r in serie.registros] == [4, 0]
     assert serie.meses_sem_registro == ("202003",)
     assert serie.cobertura_fim == "202609"
 
 
 def test_404_e_sem_snapshot_e_outros_erros_levantam():
-    kw = dict(base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED)
-    assert api.buscar_serie(sessao=Sessao(Resp(404)), **kw) is None
+    kw: dict[str, Any] = dict(base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED)
+    assert api.buscar_serie(sessao=_sessao(Sessao(Resp(404))), **kw) is None
     for status in (403, 500):
         with pytest.raises(api.ProducaoApiErro):
-            api.buscar_serie(sessao=Sessao(Resp(status)), **kw)
+            api.buscar_serie(sessao=_sessao(Sessao(Resp(status))), **kw)
 
 
 def test_repete_em_429_e_depois_entrega():
@@ -85,13 +108,18 @@ def test_repete_em_429_e_depois_entrega():
             return Resp(429) if self.n < 3 else Resp(200, CORPO)
 
     s = Seq()
-    kw = dict(base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED)
-    assert api.buscar_serie(sessao=s, **kw) is not None
+    kw: dict[str, Any] = dict(base_url=BASE, regiao="us-east-2", familia="pet_ct", cnes="0000001", credenciais=CRED)
+    assert api.buscar_serie(sessao=_sessao(s), **kw) is not None
     assert s.n == 3
 
 
 def test_resposta_fora_do_contrato():
-    ruim = {**CORPO, "registros": [{"competencia": "2020-01", "procedimento": "x", "fonte": "SIA", "estado": "disponivel", "frequencia": 1}]}
+    ruim = {
+        **CORPO,
+        "registros": [
+            {"competencia": "2020-01", "procedimento": "x", "fonte": "SIA", "estado": "disponivel", "frequencia": 1}
+        ],
+    }
     with pytest.raises(api.ProducaoApiErro):
         api.interpretar(ruim)
     with pytest.raises(api.ProducaoApiErro):

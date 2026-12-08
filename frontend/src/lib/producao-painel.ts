@@ -16,11 +16,16 @@ import {
 } from "@/lib/producao-visoes";
 import type { EntregaSemSerie } from "@/services/monitoramento-producao";
 
-export const pct = (v: number) =>
-  `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+// `exceptZero` decide o sinal depois de arredondar: -0,02 vira "0", nunca "-0".
+const formatar = (v: number) =>
+  v.toLocaleString("pt-BR", {
+    maximumFractionDigits: 1,
+    signDisplay: "exceptZero",
+  });
 
-export const pp = (v: number) =>
-  `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`;
+export const pct = (v: number) => `${formatar(v)}%`;
+
+export const pp = (v: number) => `${formatar(v)} p.p.`;
 
 export interface DadosProducao {
   series: SerieProducao[];

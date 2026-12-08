@@ -188,7 +188,7 @@ export function montarLinhas(
           ? {
               rotulo: SELO_SEM_PRODUCAO.rotulo,
               detalhe:
-                "O CNES não tem série de produção para este equipamento.",
+                "O CNES não tem série de produção para este equipamento; não há observação depois da entrega.",
             }
           : SELO_SEM_PRODUCAO,
       ],

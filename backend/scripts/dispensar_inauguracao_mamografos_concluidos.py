@@ -72,15 +72,11 @@ def selecionar(db: Session) -> list[InstrumentoEquipamento]:
     for inst in instrumentos:
         if inst.id in com_acelerador:
             continue
-        concluido = (
-            db.scalars(
-                select(ConclusaoInstrumento.id).where(
-                    ConclusaoInstrumento.instrumento_id == inst.id, ConclusaoInstrumento.deletado_em.is_(None)
-                )
-            ).first()
-            is not None
-            or bool(conclusoes_repo.eventos_concluido_legado(db, inst.id))
-        )
+        concluido = db.scalars(
+            select(ConclusaoInstrumento.id).where(
+                ConclusaoInstrumento.instrumento_id == inst.id, ConclusaoInstrumento.deletado_em.is_(None)
+            )
+        ).first() is not None or bool(conclusoes_repo.eventos_concluido_legado(db, inst.id))
         if not concluido:
             continue
         if monitoramento_repo.obter_evento_mais_recente_do_marco(db, instrumento_id=inst.id, marco_id=previsao.id):
@@ -95,6 +91,8 @@ def executar(db: Session, *, aplicar: bool) -> list[str]:
     escolhidos = selecionar(db)
     if aplicar and escolhidos:
         dispensada = monitoramento_repo.obter_marco_por_codigo(db, MARCO_DISPENSADA)
+        if dispensada is None:
+            raise RuntimeError(f"Marco {MARCO_DISPENSADA} não existe no catálogo; nada foi gravado.")
         for inst in escolhidos:
             novo = EventoMarco(instrumento_id=inst.id, marco_id=dispensada.id, observacao=OBS, autor_id=None)
             monitoramento_repo.adicionar_evento(db, novo)

@@ -137,7 +137,12 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
     },
     unidades: {
       entregues: soma(series) + soma(semSerie),
-      aguardando: soma(series) - soma(completas),
+      // Só quem espera meses para fechar a janela; sem produção depois da entrega já está na lista própria.
+      aguardando: soma(
+        series.filter(
+          (s) => !janelaCompleta(s, r.horizonte) && !semProducaoDepois(s),
+        ),
+      ),
       comEfeito: dos((i) => i.efeito !== null),
       semComparacao: dos((i) => i.efeito === null && !i.semProducaoAntes),
       retomada: dos((i) => i.retomada !== null),
