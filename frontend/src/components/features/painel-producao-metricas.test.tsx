@@ -42,6 +42,7 @@ describe("métricas da seção Produção", () => {
       ultimoMes: { total: 0, estabelecimentos: 0, competencia: null },
       itens: [],
       semProducao: [],
+      aguardando: [],
       especiais: [],
     };
     render(

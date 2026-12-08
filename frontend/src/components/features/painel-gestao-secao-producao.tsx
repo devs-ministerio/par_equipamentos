@@ -105,6 +105,7 @@ export function PainelSecaoProducao({
         itens={p.porEquipamento.itens}
         especiais={p.porEquipamento.especiais}
         semProducao={p.porEquipamento.semProducao}
+        aguardando={p.porEquipamento.aguardando}
       />
     </PainelBloco>
   );

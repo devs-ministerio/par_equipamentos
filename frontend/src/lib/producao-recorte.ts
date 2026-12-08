@@ -4,6 +4,7 @@ import {
   type ImpactoInstrumento,
 } from "@/lib/producao-impacto";
 import {
+  ancoraDepois,
   detectarRetomada,
   entregaNoPeriodo,
   inicioDaProducao,
@@ -101,6 +102,18 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
         Number(a.tipo === "servico_novo") - Number(b.tipo === "servico_novo") ||
         a.serie.entrega.localeCompare(b.serie.entrega),
     );
+  const aguardando = series
+    .filter(
+      (s) =>
+        !janelaCompleta(s, r.horizonte) &&
+        !semProducaoDepois(s) &&
+        !servicoNovo(s) &&
+        !detectarRetomada(s),
+    )
+    .map((s) => ({
+      serie: s,
+      faltam: Math.max(1, ancoraDepois(s) + r.horizonte + 1 - s.mensal.length),
+    }));
   const itens = completas.map((s) =>
     calcularImpacto(s, r.reserva, r.criterio, r.horizonte),
   );
@@ -133,6 +146,7 @@ export function montarRecorte(r: EntradaRecorte): Recorte {
     },
     itens,
     semProducao,
+    aguardando,
     especiais,
   };
 }

@@ -1,5 +1,7 @@
 import { type ImpactoInstrumento } from "@/lib/producao-impacto";
+import { mediaAntesDaSerie } from "@/lib/producao-janelas";
 import type {
+  AguardandoJanela,
   CasoEspecial,
   EntregaSemProducao,
 } from "@/lib/producao-recorte-tipos";
@@ -111,6 +113,7 @@ export function montarLinhas(
   itens: ImpactoInstrumento[],
   especiais: CasoEspecial[],
   semProducao: EntregaSemProducao[],
+  aguardando: AguardandoJanela[] = [],
 ): Linha[] {
   const idsSemProducao = new Set(semProducao.map((s) => s.id));
   const vistos = new Set<string>();
@@ -191,6 +194,32 @@ export function montarLinhas(
       ],
       antes: s.mediaAntes !== null && s.mediaAntes > 0 ? s.mediaAntes : null,
       depois: s.mediaAntes === null ? null : 0,
+      variacao: null,
+      semelhantes: null,
+      efeito: null,
+    });
+  }
+  for (const a of aguardando) {
+    if (vistos.has(a.serie.id)) continue;
+    vistos.add(a.serie.id);
+    const antes = mediaAntesDaSerie(a.serie);
+    linhas.push({
+      id: a.serie.id,
+      estabelecimento: a.serie.estabelecimento ?? null,
+      cnes: a.serie.cnes,
+      familia: a.serie.familia,
+      quantidade: a.serie.quantidade,
+      uf: a.serie.uf,
+      instrumento: a.serie.instrumento,
+      entrega: a.serie.entrega,
+      selos: [
+        {
+          rotulo: "Aguardando",
+          detalhe: `Faltam ${a.faltam} ${a.faltam === 1 ? "mês" : "meses"} de produção depois da entrega para fechar a comparação.`,
+        },
+      ],
+      antes: antes > 0 ? antes : null,
+      depois: null,
       variacao: null,
       semelhantes: null,
       efeito: null,

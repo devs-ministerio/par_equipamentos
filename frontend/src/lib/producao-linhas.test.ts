@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ControleProducao, SerieProducao } from "@/lib/producao-ficticia";
 import { montarLinhas } from "@/lib/producao-linhas";
 import { montarRecorte } from "@/lib/producao-recorte";
+import { recorteTeste } from "@/test-fixtures/producao";
 
 // Início 2020-01; 48 meses; entrega em 2022-01 = índice 24.
 const mensal = (antes: number, depois: number) =>
@@ -109,5 +110,35 @@ describe("linhas do resultado por instrumento", () => {
     expect(l.selos.map((s) => s.rotulo)).toEqual(["Sem produção"]);
     expect(l.antes).toBeNull();
     expect(l.depois).toBeNull();
+  });
+
+  it("equipamento regular com janela ainda aberta aparece como aguardando, com a média antes", () => {
+    const curta = {
+      ...serie("curta", 100, 150),
+      mensal: mensal(100, 150).slice(0, 28),
+    };
+    const r = montarRecorte({
+      series: [curta],
+      semSerie: [],
+      reserva: controles(),
+      criterio: "producao",
+      horizonte: 6,
+      passa: () => true,
+    });
+    expect(r.itens).toHaveLength(0);
+    expect(r.aguardando.map((a) => [a.serie.id, a.faltam])).toEqual([
+      ["curta", 3],
+    ]);
+    const [l] = montarLinhas(r.itens, r.especiais, r.semProducao, r.aguardando);
+    expect(l.selos.map((x) => x.rotulo)).toEqual(["Aguardando"]);
+    expect(l.selos[0].detalhe).toContain("Faltam 3 meses");
+    expect(l.antes).toBe(100);
+    expect(l.depois).toBeNull();
+    expect(l.efeito).toBeNull();
+  });
+
+  it("serviço novo e sem produção não são contados como aguardando", () => {
+    const r = recorteTeste();
+    expect(r.aguardando).toEqual([]);
   });
 });

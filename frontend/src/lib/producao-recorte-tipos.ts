@@ -62,12 +62,21 @@ export interface CasoEspecial {
   inicioProducao: ReturnType<typeof inicioDaProducao>;
 }
 
+/** Equipamento regular cuja janela de comparação ainda não fechou: faltam meses de produção depois da entrega. */
+export interface AguardandoJanela {
+  serie: SerieProducao;
+  /** Meses que faltam chegar para completar o horizonte. */
+  faltam: number;
+}
+
 export interface Recorte {
   unidades: ContagemUnidades;
   ultimoMes: ProducaoUltimoMes;
   /** Impacto das que têm janela completa. */
   itens: ImpactoInstrumento[];
   semProducao: EntregaSemProducao[];
+  /** Regulares sem janela completa: aparecem na tabela como aguardando. */
+  aguardando: AguardandoJanela[];
   /** Serviços novos e retomadas do recorte, com ou sem janela completa. */
   especiais: CasoEspecial[];
 }
