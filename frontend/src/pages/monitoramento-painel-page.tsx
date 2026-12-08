@@ -119,6 +119,8 @@ export function MonitoramentoPainelPage() {
           onFiltrarCnes={filtros.setCnes}
           etapas={resumo.etapas_por_instrumento}
           instrumentos={p.numerosFiltrados}
+          anoInicio={filtros.anoInicio}
+          anoFim={filtros.anoFim}
         />
         <PainelBloco id="territorio" titulo="Território">
           <MonitoramentoPainelGeografia

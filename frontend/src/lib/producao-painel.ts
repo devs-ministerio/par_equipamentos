@@ -14,6 +14,7 @@ import {
   visoesDoRecorte,
   type Visao,
 } from "@/lib/producao-visoes";
+import { ENTREGA_MAX, ENTREGA_MIN } from "@/lib/producao-serie";
 import type { EntregaSemSerie } from "@/services/monitoramento-producao";
 
 // `exceptZero` decide o sinal depois de arredondar: -0,02 vira "0", nunca "-0".
@@ -132,4 +133,19 @@ export function montarRanking(geral: Recorte, atual: Visao): LinhaRanking[] {
     texto: String(f.quantidade),
     detalhe: atual === "servico_novo" ? "serviço novo" : "sem produção",
   }));
+}
+
+/** Anos exibidos na legenda das entregas: o filtro de período do painel, dentro dos anos analisados (2022 a 2026). */
+export function periodoDasEntregas(
+  anoInicio: string | null,
+  anoFim: string | null,
+): { de: number; ate: number } {
+  const limitar = (ano: string | null, padrao: number) =>
+    ano && Number.isFinite(Number(ano))
+      ? Math.min(ENTREGA_MAX, Math.max(ENTREGA_MIN, Number(ano)))
+      : padrao;
+  return {
+    de: limitar(anoInicio, ENTREGA_MIN),
+    ate: limitar(anoFim, ENTREGA_MAX),
+  };
 }

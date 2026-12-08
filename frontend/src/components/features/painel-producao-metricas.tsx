@@ -1,5 +1,4 @@
 import { MetricStrip } from "@/components/common/metric-strip";
-import { ENTREGA_MAX, ENTREGA_MIN } from "@/lib/producao-serie";
 import { MAX_CONTROLES, MIN_CONTROLES } from "@/lib/producao-impacto";
 import { MESES_ANTES, type Horizonte } from "@/lib/producao-janelas";
 import { pct } from "@/lib/producao-painel";
@@ -11,14 +10,17 @@ export function PainelProducaoMetricas({
   recorte,
   resumo,
   horizonte,
+  periodo,
 }: {
   recorte: Recorte;
   resumo: ReturnType<typeof resumirImpacto>;
   horizonte: Horizonte;
+  /** Anos da legenda das entregas (filtro de período do painel). */
+  periodo: { de: number; ate: number };
 }) {
   const u = recorte.unidades;
   const detalheEntregues = [
-    `de ${ENTREGA_MIN} a ${ENTREGA_MAX}`,
+    `de ${periodo.de} a ${periodo.ate}`,
     u.aguardando > 0 ? `${u.aguardando} aguardando ${horizonte} meses` : "",
   ]
     .filter(Boolean)

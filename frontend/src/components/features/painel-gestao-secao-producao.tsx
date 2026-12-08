@@ -11,7 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useProducaoPainel } from "@/hooks/useProducaoPainel";
 import type { Etapas } from "@/lib/painel-gestao-andamento";
 import { mensagemSeguraDoErro } from "@/lib/api-error";
-import { rotuloEstabelecimento } from "@/lib/producao-painel";
+import {
+  periodoDasEntregas,
+  rotuloEstabelecimento,
+} from "@/lib/producao-painel";
 
 export function PainelSecaoProducao({
   habilitacao,
@@ -20,6 +23,8 @@ export function PainelSecaoProducao({
   etapas,
   cnesFiltrado,
   onFiltrarCnes,
+  anoInicio = null,
+  anoFim = null,
 }: {
   habilitacao: string | null;
   /** Filtros por equipamento do painel (equipamento, classe e família do gráfico); `null` quando nenhum está ativo. */
@@ -30,6 +35,9 @@ export function PainelSecaoProducao({
   etapas: Etapas[];
   cnesFiltrado: string | null;
   onFiltrarCnes: (cnes: string | null) => void;
+  /** Filtro de período do painel; muda os anos da legenda das entregas. */
+  anoInicio?: string | null;
+  anoFim?: string | null;
 }) {
   const p = useProducaoPainel({
     habilitacao,
@@ -77,6 +85,7 @@ export function PainelSecaoProducao({
         recorte={recorte}
         resumo={p.resumo}
         horizonte={p.horizonte}
+        periodo={periodoDasEntregas(anoInicio, anoFim)}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <PainelProducaoVisoes

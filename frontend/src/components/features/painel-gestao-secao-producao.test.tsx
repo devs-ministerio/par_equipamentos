@@ -198,4 +198,17 @@ describe("seção Produção do painel de gestão", () => {
       screen.queryByRole("button", { name: /Regular/ }),
     ).not.toBeInTheDocument();
   });
+
+  it("o filtro de período do painel muda os anos da legenda das entregas", async () => {
+    montar(() => ({ corpo: respostaReal() }), {
+      anoInicio: "2023",
+      anoFim: "2026",
+    });
+    expect(await screen.findByText(/^de 2023 a 2026/)).toBeInTheDocument();
+  });
+
+  it("sem filtro de período, a legenda mostra 2022 a 2026", async () => {
+    montar(() => ({ corpo: respostaReal() }));
+    expect(await screen.findByText(/^de 2022 a 2026/)).toBeInTheDocument();
+  });
 });

@@ -12,6 +12,7 @@ describe("métricas da seção Produção", () => {
         recorte={recorte}
         resumo={resumirImpacto(recorte.itens)}
         horizonte={6}
+        periodo={{ de: 2022, ate: 2026 }}
       />,
     );
     expect(screen.getByText("Equipamentos entregues")).toBeInTheDocument();
@@ -50,6 +51,7 @@ describe("métricas da seção Produção", () => {
         recorte={vazio}
         resumo={resumirImpacto([])}
         horizonte={3}
+        periodo={{ de: 2022, ate: 2026 }}
       />,
     );
     expect(
@@ -58,5 +60,19 @@ describe("métricas da seção Produção", () => {
     expect(
       screen.getByText("Sem produção carregada no recorte"),
     ).toBeInTheDocument();
+  });
+
+  it("a legenda das entregas mostra os anos do período filtrado", () => {
+    const recorte = recorteTeste();
+    render(
+      <PainelProducaoMetricas
+        recorte={recorte}
+        resumo={resumirImpacto(recorte.itens)}
+        horizonte={6}
+        periodo={{ de: 2023, ate: 2026 }}
+      />,
+    );
+    expect(screen.getByText(/^de 2023 a 2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/de 2022 a 2026/)).not.toBeInTheDocument();
   });
 });

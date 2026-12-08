@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   habilitacaoConfere,
   pct,
+  periodoDasEntregas,
   pp,
   rotuloEstabelecimento,
 } from "@/lib/producao-painel";
@@ -61,5 +62,21 @@ describe("formatação de variação", () => {
     expect(pct(12.34)).toBe("+12,3%");
     expect(pct(-3.5)).toBe("-3,5%");
     expect(pp(7)).toBe("+7 p.p.");
+  });
+});
+
+describe("período da legenda das entregas", () => {
+  it("sem filtro, mostra todos os anos analisados", () => {
+    expect(periodoDasEntregas(null, null)).toEqual({ de: 2022, ate: 2026 });
+  });
+
+  it("segue o filtro de período do painel", () => {
+    expect(periodoDasEntregas("2023", "2026")).toEqual({ de: 2023, ate: 2026 });
+    expect(periodoDasEntregas("2024", null)).toEqual({ de: 2024, ate: 2026 });
+    expect(periodoDasEntregas(null, "2025")).toEqual({ de: 2022, ate: 2025 });
+  });
+
+  it("limita aos anos analisados quando o filtro vai além", () => {
+    expect(periodoDasEntregas("2019", "2030")).toEqual({ de: 2022, ate: 2026 });
   });
 });
