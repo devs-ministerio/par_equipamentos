@@ -65,11 +65,10 @@ def _recorte_monitorado(
         if por_etapa:
             anos = anos_da_referencia(etapas.get(i.instrumento.nr_convenio), filtro.periodo_por)
             return no_periodo(anos, ano_inicio, ano_fim)
-        return ano_inicio is None or (
-            i.instrumento.ano_instrumento is not None
-            and ano_fim is not None
-            and ano_inicio <= i.instrumento.ano_instrumento <= ano_fim
-        )
+        if ano_inicio is None and ano_fim is None:
+            return True
+        ano = i.instrumento.ano_instrumento
+        return ano is not None and (ano_inicio is None or ano >= ano_inicio) and (ano_fim is None or ano <= ano_fim)
 
     return [
         i
