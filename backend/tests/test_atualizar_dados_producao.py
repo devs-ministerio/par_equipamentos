@@ -4,6 +4,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import OperationalError
 
+from app.domain_errors import ValidationError as ValidationErroDominio
 from scripts.atualizar_dados_producao import (
     TAREFAS,
     VARIAVEIS_PRODUCAO,
@@ -108,4 +109,24 @@ def test_diagnostico_de_erro_dbapi_identifica_sqlstate_sem_expor_mensagem():
     assert diagnostico["sqlstate"] == "57014"
     assert diagnostico["conexao_invalidada"] is True
     assert url_sintetica not in str(diagnostico)
+    assert "senha-sintetica" not in str(diagnostico)
+
+
+def test_diagnostico_de_erro_de_dominio_inclui_o_motivo():
+    # Arrange
+    erro = ValidationErroDominio("sondagem falhou; nada foi gravado. Ex.: acelerador_linear/0000434: 403")
+    # Act
+    diagnostico = diagnostico_seguro(erro)
+    # Assert
+    assert diagnostico["tipo"] == "ValidationError"
+    assert diagnostico["motivo"] == "sondagem falhou; nada foi gravado. Ex.: acelerador_linear/0000434: 403"
+
+
+def test_diagnostico_de_erro_comum_nao_inclui_motivo():
+    # Arrange
+    erro = RuntimeError("postgresql://usuario:senha-sintetica@exemplo.neon.tech/sigeo")
+    # Act
+    diagnostico = diagnostico_seguro(erro)
+    # Assert
+    assert "motivo" not in diagnostico
     assert "senha-sintetica" not in str(diagnostico)
