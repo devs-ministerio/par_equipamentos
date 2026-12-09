@@ -41,6 +41,23 @@ const etapa = (nr: string, modo: string, inauguracao: string | null) => ({
   unidades_entregues: [],
 });
 
+function anosOferecidos(referencia: string) {
+  const filtros = {
+    uf: null,
+    anoInicio: null,
+    anoFim: null,
+    referencia,
+    programa: null,
+    tipoContratacao: null,
+    equipamento: null,
+    municipio: null,
+    cnes: null,
+    nomeEstabelecimento: null,
+  } as unknown as Parameters<typeof useRelatorioConvenios>[0];
+  const { result } = renderHook(() => useRelatorioConvenios(filtros, null));
+  return result.current.anoOptions.map((opcao) => opcao.value);
+}
+
 function recorte(referencia: string, anoInicio: string, anoFim: string) {
   const filtros = {
     uf: null,
@@ -86,5 +103,11 @@ describe("useRelatorioConvenios: período por referência", () => {
 
   it("inauguração prevista usa o ano da previsão", () => {
     expect(recorte("inauguracao_prevista", "2027", "2027")).toEqual(["C"]);
+  });
+
+  it("os anos oferecidos seguem a referência", () => {
+    expect(anosOferecidos("ano_instrumento")).toEqual(["2024", "2023", "2022"]);
+    expect(anosOferecidos("inicio_operacao")).toEqual(["2025", "2024"]);
+    expect(anosOferecidos("inauguracao_prevista")).toEqual(["2027"]);
   });
 });

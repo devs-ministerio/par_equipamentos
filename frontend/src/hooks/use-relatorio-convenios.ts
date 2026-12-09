@@ -16,7 +16,7 @@ import type { SituacaoDecodificada } from "@/lib/situacao-relatorio";
 
 const situacaoExibida = (item: ConvenioUnificado) => item.situacao;
 const SEM_MONITORADOS = new Set<string>();
-type IgnorarExtra = "municipio" | "cnes" | "estabelecimento";
+type IgnorarExtra = "municipio" | "cnes" | "estabelecimento" | "periodo";
 type Filtros = ReturnType<typeof useRelatorioInstrumentosFiltros>;
 
 /** Convênios do relatório: recorte em cascata por todos os filtros, opções de cada seletor e fase do monitoramento. */
@@ -55,20 +55,24 @@ export function useRelatorioConvenios(
     resumo?.inauguracoes ?? null,
     resumo?.etapas_por_instrumento ?? null,
   );
+  const anosDoItem = useCallback(
+    (item: ConvenioUnificado) =>
+      anosDe({
+        nr_convenio: item.numero,
+        ano_instrumento: item.anoInstrumento,
+      } as InstrumentoMonitoramentoFiltravel),
+    [anosDe],
+  );
   const dentroDoPeriodo = useCallback(
     (item: ConvenioUnificado) => {
       if (!anoInicio && !anoFim) return true;
-      const alvo = {
-        nr_convenio: item.numero,
-        ano_instrumento: item.anoInstrumento,
-      } as InstrumentoMonitoramentoFiltravel;
-      return anosDe(alvo).some(
+      return anosDoItem(item).some(
         (ano) =>
           (!anoInicio || ano >= Number(anoInicio)) &&
           (!anoFim || ano <= Number(anoFim)),
       );
     },
-    [anoInicio, anoFim, anosDe],
+    [anoInicio, anoFim, anosDoItem],
   );
 
   // Filtro único, cascateando TODOS os campos entre si -- achado ao vivo
@@ -100,7 +104,7 @@ export function useRelatorioConvenios(
       );
       return base.filter(
         (item) =>
-          dentroDoPeriodo(item) &&
+          (ignorarExtra === "periodo" || dentroDoPeriodo(item)) &&
           (ignorarExtra === "municipio" ||
             !municipio ||
             municipiosDoInstrumento(item).some(
@@ -135,7 +139,7 @@ export function useRelatorioConvenios(
   const {
     ufs,
     equipamentoOptions,
-    anoOptions,
+    anoOptions: anoOptionsInstrumento,
     situacaoOptions: situacaoInstrumentoOptions,
     programaOptions,
   } = useDadosOficiaisOpcoes({
@@ -143,6 +147,17 @@ export function useRelatorioConvenios(
     filtrar: filtrarConvenios,
     situacaoExibida,
   });
+
+  // Os anos oferecidos seguem a referência: com início de operação ou inauguração prevista, são os dessas datas.
+  const anoOptions = useMemo(() => {
+    if (referencia === "ano_instrumento") return anoOptionsInstrumento;
+    const anos = new Set<number>();
+    for (const item of filtrarTudo(undefined, "periodo"))
+      for (const ano of anosDoItem(item)) anos.add(ano);
+    return [...anos]
+      .sort((a, b) => b - a)
+      .map((ano) => ({ value: String(ano), label: String(ano) }));
+  }, [referencia, anoOptionsInstrumento, filtrarTudo, anosDoItem]);
 
   const municipioOptions = useMemo(
     () =>
