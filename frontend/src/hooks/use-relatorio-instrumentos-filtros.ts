@@ -1,4 +1,9 @@
 import { useState } from "react";
+import type { OPCOES_REFERENCIA_GESTAO } from "@/lib/referencia-periodo-painel";
+
+/** Referência do período dos relatórios: as mesmas opções do Painel de gestão. */
+export type ReferenciaRelatorio =
+  (typeof OPCOES_REFERENCIA_GESTAO)[number]["value"];
 
 /** Filtros do relatório de Instrumentos e Repasse -- mesmo vocabulário de
  * "Instrumentos e repasses" (Dados Oficiais, `use-dados-oficiais-filtros.ts`),
@@ -24,6 +29,8 @@ export function useRelatorioInstrumentosFiltros() {
   const [situacao, setSituacao] = useState<string | null>(null);
   const [anoInicio, setAnoInicio] = useState<string | null>(null);
   const [anoFim, setAnoFim] = useState<string | null>(null);
+  const [referencia, setReferencia] =
+    useState<ReferenciaRelatorio>("ano_instrumento");
   const [programa, setPrograma] = useState<string | null>(null);
   const [tipoContratacao, setTipoContratacao] = useState<string | null>(null);
   const [monitorado, setMonitorado] = useState<string | null>(null);
@@ -39,6 +46,7 @@ export function useRelatorioInstrumentosFiltros() {
     setSituacao(null);
     setAnoInicio(null);
     setAnoFim(null);
+    setReferencia("ano_instrumento");
     setPrograma(null);
     setTipoContratacao(null);
     setMonitorado(null);
@@ -53,6 +61,7 @@ export function useRelatorioInstrumentosFiltros() {
     situacao ||
     anoInicio ||
     anoFim ||
+    referencia !== "ano_instrumento" ||
     programa ||
     tipoContratacao ||
     monitorado ||
@@ -71,6 +80,8 @@ export function useRelatorioInstrumentosFiltros() {
     setAnoInicio,
     anoFim,
     setAnoFim,
+    referencia,
+    setReferencia,
     programa,
     setPrograma,
     tipoContratacao,

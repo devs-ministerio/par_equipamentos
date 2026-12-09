@@ -64,8 +64,13 @@ export interface FiltroRelatorio {
   /** Origem do valor de `situacao` (filtro único): as demais seções ficam fora do relatório. */
   situacaoOrigem?: "instrumento" | "monitoramento" | "proposta";
   /** Referência do período: ano de origem do instrumento (padrão) ou data do evento (conclusão em Concluídos,
-   * entrega em Equipamento entregue), com datas completas em ISO (aaaa-mm-dd). */
-  periodoPor?: "ano_instrumento" | "data_do_evento";
+   * entrega em Equipamento entregue), com datas completas em ISO (aaaa-mm-dd); nos relatórios de Equipamentos e
+   * Instrumentos também o ano de início de operação ou da inauguração prevista. */
+  periodoPor?:
+    | "ano_instrumento"
+    | "data_do_evento"
+    | "inicio_operacao"
+    | "inauguracao_prevista";
   dataInicio?: string;
   dataFim?: string;
 }

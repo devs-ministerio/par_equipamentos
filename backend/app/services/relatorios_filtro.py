@@ -28,6 +28,13 @@ Nivel = Literal["simplificado", "completo"]
 Formato = Literal["xlsx", "docx"]
 
 EtapaRelatorio = Literal["propostas", "sem", "monitorado"]
+
+# Referência do período (mesmas opções do Painel de gestão): o ano do instrumento (padrão), a data do evento
+# (Concluídos e Entregues) ou, só nos relatórios de monitoramento, o ano em que o instrumento entra em operação
+# ou o da inauguração prevista.
+PeriodoPor = Literal["ano_instrumento", "data_do_evento", "inicio_operacao", "inauguracao_prevista"]
+ROTULO_REFERENCIA_ETAPA = {"inicio_operacao": "início de operação", "inauguracao_prevista": "inauguração prevista"}
+TIPOS_COM_REFERENCIA_DE_ETAPA = ("equipamentos_monitorados", "instrumentos_monitorados")
 TipoRelatorio = Literal[
     "instrumentos_repasse", "analise_merito", "equipamentos_monitorados", "instrumentos_monitorados", "propostas"
 ]
@@ -75,12 +82,21 @@ class FiltroRelatorio:
     situacao_origem: Literal["instrumento", "monitoramento", "proposta"] | None = None
     # Referência do período (D02): por padrão o ano de origem do instrumento; "data_do_evento" usa datas completas
     # e vale só nas extrações por evento (Concluídos = data da conclusão, Equipamento entregue = data da entrega).
-    periodo_por: Literal["ano_instrumento", "data_do_evento"] = "ano_instrumento"
+    periodo_por: PeriodoPor = "ano_instrumento"
     data_inicio: date | None = None
     data_fim: date | None = None
 
-    def validar_referencia_do_periodo(self) -> None:
+    def recusar_referencia_de_etapa(self, tipo_relatorio: str | None = None) -> None:
+        """Início de operação e inauguração prevista só valem nos relatórios de Equipamentos e Instrumentos."""
+        if self.por_etapa() and (self.encerramento != "todos" or tipo_relatorio not in TIPOS_COM_REFERENCIA_DE_ETAPA):
+            raise ValidationError(
+                "O período por início de operação ou inauguração prevista vale só nos relatórios de "
+                "Equipamentos e Instrumentos; use o ano do instrumento nos demais."
+            )
+
+    def validar_referencia_do_periodo(self, tipo_relatorio: str | None = None) -> None:
         """Na geração do arquivo, o período por data do evento só tem sentido nas extrações por evento."""
+        self.recusar_referencia_de_etapa(tipo_relatorio)
         if self.por_data_do_evento() and self.encerramento == "todos":
             raise ValidationError(
                 "O período por data do evento vale só em Concluídos e Equipamento entregue; "
@@ -89,6 +105,9 @@ class FiltroRelatorio:
 
     def por_data_do_evento(self) -> bool:
         return self.periodo_por == "data_do_evento"
+
+    def por_etapa(self) -> bool:
+        return self.periodo_por in ROTULO_REFERENCIA_ETAPA
 
     def rotulo_evento(self) -> str:
         return "entrega" if self.encerramento == "entregues" else "conclusão"
@@ -100,6 +119,7 @@ class FiltroRelatorio:
         }.get(self.situacao_origem or "", "Situação do convênio")
 
     def filtro_encerrados(self) -> FiltroEncerramento:
+        self.recusar_referencia_de_etapa()
         return FiltroEncerramento(
             uf=self.ufs(),
             municipio=self.municipio_do_escopo(),
@@ -168,18 +188,20 @@ class FiltroRelatorio:
         }[self.escopo]
         if self.ano_inicio is None and self.ano_fim is None:
             return base
-        if self.ano_inicio == self.ano_fim:
-            return f"{base} -- {self.ano_inicio}"
-        return f"{base} -- {self.ano_inicio} a {self.ano_fim}"
+        anos = str(self.ano_inicio) if self.ano_inicio == self.ano_fim else f"{self.ano_inicio} a {self.ano_fim}"
+        return (
+            f"{base} -- {anos} ({ROTULO_REFERENCIA_ETAPA[self.periodo_por]})"
+            if self.por_etapa()
+            else f"{base} -- {anos}"
+        )
 
     def periodo_referencia(self) -> str | None:
         """Texto de "Período de referência" pro cabeçalho do Word (Bloco 8) --
         `None` quando nenhum dos 2 campos foi informado (omite a linha)."""
         if self.ano_inicio is None and self.ano_fim is None:
             return None
-        if self.ano_inicio == self.ano_fim:
-            return str(self.ano_inicio)
-        return f"{self.ano_inicio} a {self.ano_fim}"
+        anos = str(self.ano_inicio) if self.ano_inicio == self.ano_fim else f"{self.ano_inicio} a {self.ano_fim}"
+        return f"{anos} ({ROTULO_REFERENCIA_ETAPA[self.periodo_por]})" if self.por_etapa() else anos
 
 
 def _valor_global_confiavel(convenio: Convenio) -> float | None:

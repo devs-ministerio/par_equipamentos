@@ -27,7 +27,7 @@ from app.services.fase_acompanhamento import FaseAcompanhamento
 from app.services.relatorios import FiltroRelatorio, montar_relatorio
 from app.services.relatorios_encerrados import previa_encerrados
 from app.services.relatorios_entregues import previa_entregues
-from app.services.relatorios_filtro import EtapaRelatorio, TipoRelatorio
+from app.services.relatorios_filtro import EtapaRelatorio, PeriodoPor, TipoRelatorio
 from app.services.relatorios_modelo import nome_arquivo as montar_nome_arquivo
 from app.services.relatorios_monitorados import Celula, SituacaoEquipamento, TipoMonitorado, montar_relatorio_monitorado
 from app.services.relatorios_recorte import previa_propostas
@@ -56,7 +56,7 @@ def _parametros_do_filtro(
     etapa: EtapaRelatorio | None = Query(default=None),
     encerramento: Literal["todos", "encerrados", "entregues"] = "todos",
     situacao_origem: Literal["instrumento", "monitoramento", "proposta"] | None = Query(default=None),
-    periodo_por: Literal["ano_instrumento", "data_do_evento"] = "ano_instrumento",
+    periodo_por: PeriodoPor = "ano_instrumento",
     data_inicio: date | None = Query(default=None),
     data_fim: date | None = Query(default=None),
 ) -> dict[str, Any]:
@@ -165,7 +165,7 @@ def consultar_monitorados(
     usuario: User = Depends(require_current_user),
     fase_instrumento: Annotated[list[FaseAcompanhamento] | None, Query()] = None,
 ) -> PreviaRelatorio:
-    filtro.validar_referencia_do_periodo()
+    filtro.validar_referencia_do_periodo(tipo_relatorio)
     if tipo_relatorio == "instrumentos_repasse":
         total, propostas = previa_propostas(db=db, filtro=filtro, pagina=pagina, limite=limite)
         return PreviaRelatorio(
