@@ -12,7 +12,7 @@ const previaSchema = z.object({
   linhas: z.array(z.array(z.union([z.string(), z.number()]).nullable())),
   total: z.number().int().nonnegative(),
   total_linhas: z.number().int().nonnegative(),
-  unidade: z.enum(["instrumentos", "unidades", "propostas"]),
+  unidade: z.enum(["instrumentos", "unidades", "propostas", "entregas"]),
 });
 
 export type PreviaRelatorio = z.infer<typeof previaSchema>;
