@@ -21,7 +21,7 @@ CASOS = [
     ("uf", FiltroRelatorio(escopo="uf", uf="BA"), (1, 3, 5), (1, 3, 5)),
     ("municipio", FiltroRelatorio(escopo="municipio", uf="SP", municipio="São Paulo"), (4,), (4,)),
     ("cnes", FiltroRelatorio(escopo="cnes", cnes="0000701"), (1, 3, 5), (1, 3, 5)),
-    ("ano_origem", FiltroRelatorio(escopo="brasil", ano_inicio=2025), (1, 4), (1, 4)),
+    ("ano_origem", FiltroRelatorio(escopo="brasil", ano_inicio=2025), (1, 3, 4), (1, 3, 4, 5)),
     ("historico", FiltroRelatorio(escopo="brasil", ano_fim=2024), (2,), (2,)),
     ("ano_corrente", FiltroRelatorio(escopo="brasil", ano_inicio=2026), (3,), (1, 3, 4, 5)),
     ("periodo", FiltroRelatorio(escopo="brasil", ano_inicio=2024, ano_fim=2026), (1, 2, 3, 4), (1, 2, 3, 4, 5)),

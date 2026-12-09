@@ -105,7 +105,7 @@ def test_filtro_cnes_nao_filtra_por_uf():
 
 def test_filtro_titulo_inclui_ano_quando_informado():
     filtro = FiltroRelatorio(escopo="uf", uf="SP", ano_inicio=2023)
-    assert filtro.titulo() == "UF SP -- 2023"
+    assert filtro.titulo() == "UF SP -- 2023 em diante"
 
 
 def test_filtro_titulo_inclui_periodo_quando_ano_inicio_e_fim_diferem():
@@ -152,11 +152,10 @@ def test_filtro_ano_fim_antes_de_ano_inicio_levanta_erro():
         FiltroRelatorio(escopo="brasil", ano_inicio=2023, ano_fim=2020)
 
 
-def test_filtro_ano_fim_isolado_espelha_para_ano_inicio():
-    # Espelho de ano_inicio-só (já testado acima) -- informar só ano_fim
-    # também preenche ano_inicio com o mesmo valor (período de 1 ano).
+def test_filtro_ano_fim_isolado_fica_aberto_no_inicio():
+    # Só ano_fim: "até 2024", sem preencher o ano de início.
     filtro = FiltroRelatorio(escopo="brasil", ano_fim=2024)
-    assert filtro.ano_inicio == 2024
+    assert filtro.ano_inicio is None
     assert filtro.ano_fim == 2024
 
 
@@ -198,7 +197,7 @@ def test_data_inauguracao_previsao_variacoes():
 
 def test_filtro_periodo_referencia_variacoes():
     assert FiltroRelatorio(escopo="brasil").periodo_referencia() is None
-    assert FiltroRelatorio(escopo="brasil", ano_inicio=2023).periodo_referencia() == "2023"
+    assert FiltroRelatorio(escopo="brasil", ano_inicio=2023).periodo_referencia() == "2023 em diante"
     assert FiltroRelatorio(escopo="brasil", ano_inicio=2020, ano_fim=2023).periodo_referencia() == "2020 a 2023"
 
 

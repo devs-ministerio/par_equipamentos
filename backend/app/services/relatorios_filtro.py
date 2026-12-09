@@ -286,7 +286,7 @@ def _descricao_recorte(filtro: FiltroRelatorio) -> str:
         return lugar
     if filtro.ano_inicio is not None and filtro.ano_inicio == filtro.ano_fim:
         return f"{lugar} no ano de {filtro.ano_inicio}"
-    return f"{lugar} no período {filtro.texto_do_periodo()}"
+    return f"{lugar} no período de {filtro.texto_do_periodo()}"
 
 
 def _legendas_resumo(filtro: FiltroRelatorio) -> tuple[str, str, str]:
