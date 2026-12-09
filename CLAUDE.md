@@ -1449,6 +1449,12 @@ revisão em `docs/diagnosticos/revisao-prelancamento-2026-10-22.md`; procediment
 - **Agendamentos LIGADOS (conferido em 21/11/2026):** `pipelines.yml` e `radar_convenios.yml` rodam por cron porque as
   variáveis `ATUALIZACOES_PIPELINES_ATIVAS` e `ATUALIZACOES_RADAR_ATIVAS` estão `true` no GitHub desde 27/10/2026. Para
   suspender, trocar a variável para `false`. Escrevem em produção e geram notificações.
+- **Carga de produção por CNES (`producao_cnes.yml`, agendamento DESLIGADO):** executor `scripts.atualizar_dados_producao producao`
+  (mesmas guardas dos outros: Actions, role `sigeo_runtime`, preflight com DML em `producao_release`/`producao_serie`). Cada rodada
+  sonda a versão da API em até 5 consultas e só busca as ~1.600 séries quando a release é nova; falha em qualquer consulta não grava e a
+  release anterior segue vigente. Registra a captura `producao_cnes`. Liga-se com a variável `ATUALIZACOES_PRODUCAO_CNES_ATIVAS=true`
+  **depois** de configurar no environment Production os secrets `SISGEO_DADOS_API_BASE_URL`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`
+  e `AWS_SECRET_ACCESS_KEY` e de uma rodada manual supervisionada. A migration `c8c85bc01f6f` vem antes.
 - **Conferência de produção só de leitura:** usar `psql` com heredoc de aspas simples (`<<'SQL'`) para não esbarrar
   na expansão de `!` do zsh; sempre confirmar `select current_database(), current_user` antes, porque uma variável de
   ambiente vazia faz o `psql` cair no Postgres local sem aviso.

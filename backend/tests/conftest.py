@@ -23,6 +23,9 @@ os.environ.setdefault("ALLOWED_HOSTS", "testserver,localhost,127.0.0.1")
 
 _DB_TEST_MODULES = {
     "test_ajustar_inauguracao_entregues_db.py",
+    "test_dispensar_inauguracao_mamografos_db.py",
+    "test_habilitacoes_onco_db.py",
+    "test_producao_carga_db.py",
     "test_avisos_siconv_db.py",
     "test_cancelamento_unidade_db.py",
     "test_conclusao_acompanhamento_db.py",

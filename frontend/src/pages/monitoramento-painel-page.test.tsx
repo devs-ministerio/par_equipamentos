@@ -205,6 +205,22 @@ describe("Painel de gestão com composição e HTTP reais simulados", () => {
     expect(await pronto()).toBeInTheDocument();
   });
 
+  it("falha na API de produção mostra erro com nova tentativa, nunca dado de exemplo", async () => {
+    // Given
+    const h = prepararPainel();
+    h.respostas.set("/monitoramento/producao", { body: {}, status: 503 });
+    // When
+    montar(h);
+    // Then
+    expect(await pronto()).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Tentar novamente" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Produção ainda não carregada"),
+    ).not.toBeInTheDocument();
+  });
+
   it("rejeita resumo fora do contrato em vez de mostrar indicadores parciais", async () => {
     // Given
     const h = prepararPainel();

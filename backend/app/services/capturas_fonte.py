@@ -31,6 +31,7 @@ ROTULOS_FONTE = {
     "cnes_ressonancia": "Cobertura de ressonância magnética",
     "cnes_pet_ct": "Cobertura de PET-CT",
     "populacao_ans": "Referência de população ANS",
+    "producao_cnes": "Produção assistencial por CNES",
     "alerta_vigencia": "Alertas de vigência",
     "siconv_legado": "SICONV (convênios legados)",
     "siconv_descoberta": "SICONV (descoberta de novos convênios)",

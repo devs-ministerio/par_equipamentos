@@ -19,6 +19,11 @@ export function prepararPainel(papel = "admin") {
       disconnect() {}
     },
   );
+  // Release carregada e vazia: a seção Produção renderiza sem nenhum equipamento no recorte.
+  h.respostas.set("/monitoramento/producao", {
+    body: { disponivel: true, series: [], sem_serie: [], controles: [] },
+    status: 200,
+  });
   h.respostas.set("/monitoramento/marcos", {
     body: criarMarcosInteracao(),
     status: 200,

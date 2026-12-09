@@ -76,6 +76,13 @@ export function useMonitoramentoInternoFiltros<
   const situacao = searchParams.get("situacao");
   const programa = searchParams.get("programa");
   const responsavel = searchParams.get("responsavel");
+  const habilitacaoNaUrl = searchParams.get("habilitacao");
+  const habilitacao =
+    habilitacaoNaUrl === "UNACON" ||
+    habilitacaoNaUrl === "CACON" ||
+    habilitacaoNaUrl === "OUTROS"
+      ? habilitacaoNaUrl
+      : null;
   const referencia = referenciaValida(
     searchParams.get("referencia"),
     etapasDeOperacao !== null,
@@ -164,6 +171,9 @@ export function useMonitoramentoInternoFiltros<
     responsavel,
     setResponsavel: (valor: string | null) =>
       definirFiltro("responsavel", valor),
+    habilitacao,
+    setHabilitacao: (valor: string | null) =>
+      definirFiltro("habilitacao", valor),
     referencia,
     setReferencia,
     temReferencias: inauguracoes !== null,

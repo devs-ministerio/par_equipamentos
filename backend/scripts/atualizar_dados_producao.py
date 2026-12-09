@@ -33,7 +33,11 @@ TAREFAS = {
     "ressonancia": ("scripts.run_pipeline_ressonancia", "cnes_ressonancia"),
     "pet-ct": ("scripts.run_pipeline_pet_ct", "cnes_pet_ct"),
     "populacao": ("scripts.importar_populacao_municipios", "populacao_ans"),
+    "producao": ("scripts.sincronizar_producao", "producao_cnes"),
 }
+# Variáveis que a carga de produção exige além das comuns; só os nomes são verificados, nunca os valores.
+VARIAVEIS_PRODUCAO = ("SISGEO_DADOS_API_BASE_URL", "AWS_DEFAULT_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")
+TABELAS_PRODUCAO = ("producao_release", "producao_serie")
 CHAVE_LOCK = 739021027
 
 
@@ -53,7 +57,13 @@ def validar_ambiente(ambiente: Mapping[str, str]) -> None:
         raise ValueError("Runner deve usar secrets explícitos, sem arquivo .env.")
 
 
-def _preflight() -> None:
+def validar_ambiente_producao(ambiente: Mapping[str, str]) -> None:
+    ausentes = [nome for nome in VARIAVEIS_PRODUCAO if not ambiente.get(nome)]
+    if ausentes:
+        raise ValueError(f"A carga de produção exige variáveis ausentes: {', '.join(ausentes)}.")
+
+
+def _preflight(tarefa: str = "preflight") -> None:
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
@@ -67,11 +77,18 @@ def _preflight() -> None:
             raise ValueError("Schema de produção difere das migrations do executor; nenhuma carga iniciada.")
         if conexao.execute(text("SELECT current_user")).scalar_one() != "sigeo_runtime":
             raise ValueError("Role conectada não é runtime.")
-        for tabela in ("fonte_captura", "convenio", "proposta_candidata", "candidato_legado"):
+        tabelas: tuple[str, ...] = ("fonte_captura", "convenio", "proposta_candidata", "candidato_legado")
+        if tarefa == "producao":
+            tabelas = ("fonte_captura", *TABELAS_PRODUCAO)
+        for tabela in tabelas:
+            # A produção grava em tabelas próprias e poda releases antigas (DELETE).
+            privilegios = (
+                "'SELECT','INSERT','UPDATE','DELETE'" if tabela in TABELAS_PRODUCAO else "'SELECT','INSERT','UPDATE'"
+            )
             permitido = conexao.execute(
                 text(
                     "SELECT bool_and(has_table_privilege(current_user, :tabela, privilegio)) "
-                    "FROM unnest(ARRAY['SELECT','INSERT','UPDATE']) AS privilegio"
+                    f"FROM unnest(ARRAY[{privilegios}]) AS privilegio"
                 ),
                 {"tabela": tabela},
             ).scalar_one()
@@ -117,10 +134,12 @@ def _ultima_captura(fonte: str, *, depois_de: int = 0) -> ResumoCaptura | None:
 
 def executar(tarefa: str) -> None:
     validar_ambiente(os.environ)
+    if tarefa == "producao":
+        validar_ambiente_producao(os.environ)
     # Settings exige assinatura configurada, mas batch não assina sessões.
     # Um segredo novo em memória evita compartilhar a chave real do backend.
     os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
-    _preflight()
+    _preflight(tarefa)
     if tarefa == "preflight":
         return
 
@@ -143,7 +162,7 @@ def executar(tarefa: str) -> None:
             job = importlib.import_module(modulo)
             if tarefa == "descoberta-siconv":
                 job.run(baseline_silenciosa=not _tem_baseline(fonte))
-            elif tarefa in {"tomografo", "ressonancia", "pet-ct", "vigencia", "populacao"}:
+            elif tarefa in {"tomografo", "ressonancia", "pet-ct", "vigencia", "populacao", "producao"}:
                 with captura(fonte) as rodada:
                     rodada.detalhes["github_run_id"] = os.environ.get("GITHUB_RUN_ID")
                     rodada.detalhes["github_sha"] = os.environ.get("GITHUB_SHA")
@@ -151,6 +170,16 @@ def executar(tarefa: str) -> None:
                         _preparar_populacao(job.importar)
                     elif tarefa == "vigencia":
                         rodada.avisos_criados = job.run()
+                    elif tarefa == "producao":
+                        carga = job.executar_carga(aplicar=True, sondar=True)
+                        rodada.itens_verificados = carga.consultados
+                        rodada.detalhes.update(
+                            versao=carga.versao,
+                            ja_vigente=carga.ja_vigente,
+                            gravado=carga.gravado,
+                            com_snapshot=carga.com_snapshot,
+                            sem_snapshot=carga.sem_snapshot,
+                        )
                     else:
                         job.run()
                     if tarefa in {"tomografo", "ressonancia", "pet-ct"}:

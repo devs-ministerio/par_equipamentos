@@ -36,6 +36,13 @@ class Settings(BaseSettings):
     # servico sem dominio customizado (render.yaml::name = "sieo-backend").
     allowed_hosts: str = "localhost,127.0.0.1,*.onrender.com"
 
+    # API privada de produção mensal (S3/parquet via API Gateway com IAM).
+    # Só o backend chama; chaves vêm do ambiente (secrets do Render), nunca do
+    # frontend nem do Git. Vazio = integração desligada (dados fictícios).
+    # URL base até `/equipamentos` (sem a família e o CNES); região de AWS_DEFAULT_REGION.
+    sisgeo_dados_api_base_url: str = ""
+    aws_default_region: str = "us-east-2"
+
     # Usado para assinar JWTs de login. Validado no boot (ver
     # `_validar_jwt_secret` abaixo, Plan Mode seguranca 2026-09-16, Bloco 2)
     # -- antes so falhava em runtime, na primeira chamada de login/rota

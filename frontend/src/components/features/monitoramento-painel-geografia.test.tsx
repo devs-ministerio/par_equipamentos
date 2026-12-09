@@ -81,10 +81,19 @@ function prepararMapa() {
       cnes: "0000003",
     }),
   ];
-  function Tela({ itens = instrumentos }: { itens?: typeof instrumentos }) {
+  function Tela({
+    itens = instrumentos,
+    cnes = null,
+  }: {
+    itens?: typeof instrumentos;
+    cnes?: string | null;
+  }) {
     return (
       <MemoryRouter initialEntries={[origem]}>
-        <MonitoramentoPainelGeografia instrumentos={itens} />
+        <MonitoramentoPainelGeografia
+          instrumentos={itens}
+          cnesFiltrado={cnes}
+        />
       </MemoryRouter>
     );
   }
@@ -145,14 +154,67 @@ describe("Mapas do painel com Leaflet real e fontes sintéticas", () => {
     ).toBeInTheDocument();
   });
 
+  it("filtrar um estabelecimento abre o mapa rodoviário da macro dele e limpar volta ao nacional", async () => {
+    // Given
+    const { rerender, Tela, instrumentos } = prepararMapa();
+    expect(
+      await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ }),
+    ).toBeInTheDocument();
+    const rolar = vi.fn();
+    const secao = document.createElement("section");
+    secao.id = "territorio";
+    secao.scrollIntoView = rolar;
+    document.body.append(secao);
+    vi.spyOn(window, "scrollTo");
+    // When
+    rerender(<Tela itens={[instrumentos[2]!]} cnes="0000003" />);
+    // Then
+    expect(
+      await screen.findByRole("region", {
+        name: "Mapa rodoviário da macrorregião Q2",
+      }),
+    ).toBeInTheDocument();
+    // O mapa muda no lugar, sem levar a pessoa até a seção.
+    expect(rolar).not.toHaveBeenCalled();
+    secao.remove();
+    // When
+    rerender(<Tela itens={instrumentos} cnes={null} />);
+    // Then
+    expect(
+      await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: /Mapa rodoviário/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("estabelecimento sem coordenadas não abre mapa rodoviário", async () => {
+    // Given
+    const { rerender, Tela, instrumentos } = prepararMapa();
+    await screen.findByRole("group", { name: /Mapa de 2 macrorregiões/ });
+    const semCoordenadas = {
+      ...instrumentos[2]!,
+      latitude: null,
+      longitude: null,
+    };
+    // When
+    rerender(<Tela itens={[semCoordenadas]} cnes="0000003" />);
+    // Then
+    expect(
+      screen.queryByRole("region", { name: /Mapa rodoviário/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("remove marcador e popup obsoletos quando o filtro exclui a localização aberta", async () => {
     // Given
     const { user, rerender, Tela, instrumentos } = prepararMapa();
     const mapa = within(await abrirMacro(user));
     await user.click(mapa.getByTitle("2 instrumentos nesta localização"));
     expect(mapa.getByRole("link", { name: /QA001/ })).toBeInTheDocument();
-    // When
-    rerender(<Tela itens={[instrumentos[2]!]} />);
+    // When: o recorte passa a ter dois estabelecimentos, ambos fora da macro aberta.
+    const gama = instrumentos[2]!;
+    const delta = { ...gama, id: 4, nr_convenio: "QA004", cnes: "0000004" };
+    rerender(<Tela itens={[gama, delta]} />);
     // Then
     expect(
       screen.queryByRole("link", { name: /QA001/ }),

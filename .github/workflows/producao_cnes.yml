@@ -1,0 +1,56 @@
+name: Carga de produção por CNES (API privada de produção mensal)
+
+# Lê a release vigente da API de produção e grava em producao_serie. Cada rodada sonda a versão da API em poucas
+# consultas: sem release nova, termina sem buscar as ~1.600 séries. Release nova só vira vigente depois de gravada
+# por inteiro; qualquer consulta que falhe aborta sem gravar e a release anterior continua valendo.
+# Agendamento DESLIGADO por padrão: só roda no cron com ATUALIZACOES_PRODUCAO_CNES_ATIVAS=true (variável do GitHub).
+# Manual (workflow_dispatch) roda sempre.
+on:
+  schedule:
+    - cron: "0 11 * * *" # 08:00 Brasília, depois dos pipelines de cobertura (06:00)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  carregar_producao:
+    if: github.event_name == 'workflow_dispatch' || vars.ATUALIZACOES_PRODUCAO_CNES_ATIVAS == 'true'
+    runs-on: ubuntu-24.04
+    environment: Production
+    timeout-minutes: 60
+    concurrency:
+      group: sigeo-production-database
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SISGEO_DADOS_API_BASE_URL: ${{ secrets.SISGEO_DADOS_API_BASE_URL }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      ATUALIZACOES_PRODUCAO: "true"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Exige credenciais da carga
+        working-directory: .
+        run: |
+          for nome in DATABASE_URL SISGEO_DADOS_API_BASE_URL AWS_DEFAULT_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!nome}" ]; then
+              echo "$nome ausente no environment Production." >&2
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: "0.12.17"
+          enable-cache: true
+      - name: Instala dependências travadas
+        run: uv sync --frozen
+      - name: Carrega a release de produção
+        run: uv run python -m scripts.atualizar_dados_producao producao

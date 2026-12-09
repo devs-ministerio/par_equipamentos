@@ -18,8 +18,11 @@ import { MonitoramentoPainelColunaMapa } from "./monitoramento-painel-coluna-map
 export function MonitoramentoPainelGeografia({
   instrumentos,
   equipamentosPorNumero,
+  cnesFiltrado = null,
 }: {
   instrumentos: InstrumentoEquipamento[];
+  /** CNES filtrado (lista de produção ou busca pelo número): deixa o mapa no rodoviário da macro dele, sem mover a página. */
+  cnesFiltrado?: string | null;
   /** Rótulos canônicos por instrumento (marcadores); sem eles, cai na descrição planejada. */
   equipamentosPorNumero?: ReadonlyMap<string, string[]>;
 }) {
@@ -83,6 +86,28 @@ export function MonitoramentoPainelGeografia({
         );
       setMacroSelecionada(null);
       setLocalSelecionado(null);
+    }
+  }
+  // Filtrar por um CNES (lista de produção ou busca pelo número) deixa o mapa no rodoviário da macro dele; limpar volta ao nacional.
+  const cnesAlvo = cnesFiltrado;
+  const [cnesAnterior, setCnesAnterior] = useState<string | null>(null);
+  const [macroDoFiltro, setMacroDoFiltro] = useState(false);
+  if (distribuicao && cnesAlvo !== cnesAnterior) {
+    setCnesAnterior(cnesAlvo);
+    if (cnesAlvo) {
+      const ponto = distribuicao.pontos.find(
+        (p) => p.instrumento.cnes === cnesAlvo && p.macroId,
+      );
+      if (ponto?.macroId) {
+        setAvisoMacro(null);
+        setMacroSelecionada(ponto.macroId);
+        setLocalSelecionado(null);
+        setMacroDoFiltro(true);
+      }
+    } else if (macroDoFiltro) {
+      setMacroSelecionada(null);
+      setLocalSelecionado(null);
+      setMacroDoFiltro(false);
     }
   }
   const municipios = new Set(

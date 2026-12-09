@@ -19,6 +19,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -26,7 +27,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy import Enum as PgEnum
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -1206,6 +1207,44 @@ class UsuarioRegiaoMonitoramento(Base):
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class HabilitacaoOnco(Base):
+    """Habilitações em oncologia (rede CACON/UNACON) por estabelecimento e mês de referência.
+
+    Fonte: planilha `REDE_ONCO (DADOS).xlsx`, publicada em parquet no S3 e sincronizada por
+    `scripts/sincronizar_habilitacoes_onco.py`. Um instantâneo por `dt_referencia` (AAAAMM): meses
+    anteriores nunca são alterados, o que guarda a habilitação vigente em cada época. Só as
+    habilitações `REDEONCO_01` a `13` e o ano (`14`); aceleradores ficam no monitoramento.
+    `ano_habilitacao` é o ano da ÚLTIMA alteração, não "habilitado desde".
+    """
+
+    __tablename__ = "habilitacao_onco"
+    __table_args__ = (
+        Index("ix_habilitacao_onco_cnes", "cnes"),
+        Index("ix_habilitacao_onco_ref_uf", "dt_referencia", "uf"),
+    )
+
+    dt_referencia: Mapped[int] = mapped_column(Integer, primary_key=True)
+    cnes: Mapped[str] = mapped_column(String(7), primary_key=True)
+    estabelecimento: Mapped[str] = mapped_column(String(255))
+    cod_ibge: Mapped[int | None] = mapped_column(Integer)
+    municipio: Mapped[str | None] = mapped_column(String(120))
+    uf: Mapped[str] = mapped_column(String(2))
+    alta_complexidade: Mapped[bool] = mapped_column(Boolean, default=False)
+    cacon: Mapped[bool] = mapped_column(Boolean, default=False)
+    unacon: Mapped[bool] = mapped_column(Boolean, default=False)
+    serv_radio: Mapped[bool] = mapped_column(Boolean, default=False)
+    cmp_hospitalar: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_hematologia: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_radioterapia: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_oncoped: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_exclusivo_hematologia: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_exclusivo_oncoped: Mapped[bool] = mapped_column(Boolean, default=False)
+    sev_cacon_ped: Mapped[bool] = mapped_column(Boolean, default=False)
+    ser_hospgeralcironco: Mapped[bool] = mapped_column(Boolean, default=False)
+    ano_habilitacao: Mapped[int | None] = mapped_column(SmallInteger)
+    carregado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class EventoMarco(Base):
     """Log append-only -- MESMA filosofia do ConfigDecision (nunca UPDATE):
     corrigir um marco e lancar um evento novo, nunca editar um existente.
@@ -2192,3 +2231,34 @@ class NotificacaoDestinatario(Base):
     lida_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     arquivada: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ProducaoRelease(Base):
+    """Release da API privada de produção mensal já carregada no banco. No máximo um é vigente."""
+
+    __tablename__ = "producao_release"
+    __table_args__ = (Index("uq_producao_release_vigente", "vigente", unique=True, postgresql_where=text("vigente")),)
+
+    versao: Mapped[str] = mapped_column(String, primary_key=True)
+    vigente: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    carregado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class ProducaoSerie(Base):
+    """Série mensal de procedimentos de um CNES numa família, por release (`frequencia` somada por competência).
+
+    `mensal` vai de `cobertura_inicio` a `cobertura_fim`, um valor por mês; mês sem registro dentro
+    da cobertura vale zero. Carregada por `scripts/sincronizar_producao.py`.
+    """
+
+    __tablename__ = "producao_serie"
+    __table_args__ = (Index("ix_producao_serie_familia_cnes", "familia", "cnes"),)
+
+    versao: Mapped[str] = mapped_column(
+        ForeignKey("producao_release.versao", ondelete="CASCADE", onupdate="RESTRICT"), primary_key=True
+    )
+    familia: Mapped[str] = mapped_column(String, primary_key=True)
+    cnes: Mapped[str] = mapped_column(String(7), primary_key=True)
+    cobertura_inicio: Mapped[str] = mapped_column(String(6), nullable=False)
+    cobertura_fim: Mapped[str] = mapped_column(String(6), nullable=False)
+    mensal: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)

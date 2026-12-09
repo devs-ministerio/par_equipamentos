@@ -16,9 +16,19 @@ export function PainelGestaoRecortes({
   recortesGraficos: RecortePainel[];
   limpar: () => void;
 }) {
+  const habilitacao: RecortePainel[] = filtros.habilitacao
+    ? [
+        {
+          rotulo: "Habilitação",
+          valor:
+            filtros.habilitacao === "OUTROS" ? "Outros" : filtros.habilitacao,
+          remover: () => filtros.setHabilitacao(null),
+        },
+      ]
+    : [];
   return (
     <ChipsFiltrosAtivos
-      recortes={montarRecortes(filtros, recortesGraficos)}
+      recortes={[...montarRecortes(filtros, recortesGraficos), ...habilitacao]}
       limpar={limpar}
     />
   );
