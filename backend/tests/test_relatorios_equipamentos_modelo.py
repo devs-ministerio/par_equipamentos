@@ -143,14 +143,14 @@ def test_entrega_com_precos_diferentes_soma_o_preco_do_item_vinculado():
     unidades = [{"item_id": 10, "data_entrega": None}, {"item_id": 11, "data_entrega": None}]
     f = _fato_agregado(
         _carga_precos_diferentes(),
-        lambda **kw: kw,
+        lambda **kw: _fato(**kw),
         identificador=1,
         familia="x",
         quantidade=2,
         da_familia=unidades,
         entrega=True,
     )
-    assert f["valor"] == 350.0
+    assert f.valor == 350.0
 
 
 def test_planejado_com_precos_diferentes_segue_sem_valor():
@@ -159,11 +159,11 @@ def test_planejado_com_precos_diferentes_segue_sem_valor():
     unidades = [{"item_id": 10, "data_entrega": None}]
     f = _fato_agregado(
         _carga_precos_diferentes(),
-        lambda **kw: kw,
+        lambda **kw: _fato(**kw),
         identificador=1,
         familia="x",
         quantidade=1,
         da_familia=unidades,
         entrega=False,
     )
-    assert f["valor"] is None
+    assert f.valor is None
