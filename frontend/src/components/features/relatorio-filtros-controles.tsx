@@ -11,6 +11,7 @@ import type { Controle } from "@/components/common/controles-filtro";
 import type { RecortePainel } from "@/components/common/chips-filtros-ativos";
 import type { useRelatorioInstrumentosFiltros } from "@/hooks/use-relatorio-instrumentos-filtros";
 import { Opcoes, type Opcao } from "./painel-gestao-filtros-campos";
+import { OPCOES_REFERENCIA_GESTAO } from "@/lib/referencia-periodo-painel";
 import { periodoRelatorio } from "./relatorio-filtros-periodo";
 
 export type FiltrosRelatorio = ReturnType<
@@ -150,11 +151,17 @@ export function montarRecortesRelatorio(
   if (inicio || fim)
     recortes.push({
       rotulo: "Período",
-      valor:
-        inicio === fim ? (inicio ?? "") : `${inicio ?? "…"} – ${fim ?? "…"}`,
+      valor: `${
+        inicio === fim ? (inicio ?? "") : `${inicio ?? "…"} – ${fim ?? "…"}`
+      }${
+        f.referencia === "ano_instrumento"
+          ? ""
+          : ` (${OPCOES_REFERENCIA_GESTAO.find((op) => op.value === f.referencia)?.label.toLowerCase()})`
+      }`,
       remover: () => {
         f.setAnoInicio(null);
         f.setAnoFim(null);
+        f.setReferencia("ano_instrumento");
       },
     });
   return recortes;

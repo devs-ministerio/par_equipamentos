@@ -161,7 +161,9 @@ export function RelatorioExportacaoCarteira({
             key={sessao}
             tipo={visao}
             filtroBase={
-              visao === "propostas" ? { ...filtro, etapa: visao } : filtro
+              visao === "propostas"
+                ? { ...filtro, etapa: visao, periodoPor: undefined }
+                : filtro
             }
           />
           <div className="flex justify-end border-t pt-3">

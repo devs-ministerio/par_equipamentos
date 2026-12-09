@@ -16,6 +16,7 @@ from app.services.relatorios_equipamentos_resumo import SituacaoEquipamento as S
 from app.services.relatorios_filtro import FiltroRelatorio, Nivel
 from app.services.relatorios_instrumentos_modelo import montar_instrumentos
 from app.services.relatorios_modelo import Celula, RelatorioMonitorado  # noqa: F401
+from app.services.relatorios_periodo_etapa import anos_da_referencia, no_periodo
 from app.services.relatorios_propostas_modelo import montar_propostas
 from app.services.relatorios_recorte import _instrumentos
 
@@ -53,18 +54,27 @@ def _recorte_monitorado(
     )
     ano_inicio, ano_fim = filtro.ano_inicio, filtro.ano_fim
     fases_selecionadas = {fase.value for fase in fases} if not equipamentos else set()
+    por_etapa = filtro.por_etapa() and (ano_inicio is not None or ano_fim is not None)
+    etapas = (
+        {e.nr_convenio: e for e in carregar_etapas(db=db, instrumentos=[i.instrumento for i in candidatos])}
+        if por_etapa
+        else {}
+    )
+
+    def no_recorte_de_anos(i: InstrumentoComFase) -> bool:
+        if por_etapa:
+            anos = anos_da_referencia(etapas.get(i.instrumento.nr_convenio), filtro.periodo_por)
+            return no_periodo(anos, ano_inicio, ano_fim)
+        return ano_inicio is None or (
+            i.instrumento.ano_instrumento is not None
+            and ano_fim is not None
+            and ano_inicio <= i.instrumento.ano_instrumento <= ano_fim
+        )
+
     return [
         i
         for i in candidatos
-        if (not fases_selecionadas or i.fase_atual in fases_selecionadas)
-        and (
-            ano_inicio is None
-            or (
-                i.instrumento.ano_instrumento is not None
-                and ano_fim is not None
-                and ano_inicio <= i.instrumento.ano_instrumento <= ano_fim
-            )
-        )
+        if (not fases_selecionadas or i.fase_atual in fases_selecionadas) and no_recorte_de_anos(i)
     ]
 
 

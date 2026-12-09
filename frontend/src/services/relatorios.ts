@@ -20,18 +20,11 @@ export type FormatoRelatorio = "xlsx" | "docx";
 // Dois relatórios INDEPENDENTES (pedido do usuário 2026-09-26: "separar o
 // relatório de instrumentos e repasse do relatório de análise de mérito").
 export type TipoMonitorado =
-  | "equipamentos_monitorados"
-  | "instrumentos_monitorados";
+  "equipamentos_monitorados" | "instrumentos_monitorados";
 export type TipoRelatorio =
-  | "instrumentos_repasse"
-  | "analise_merito"
-  | "propostas"
-  | TipoMonitorado;
+  "instrumentos_repasse" | "analise_merito" | "propostas" | TipoMonitorado;
 export type SituacaoEquipamento =
-  | "planejado"
-  | "entregue"
-  | "em_operacao"
-  | "cancelado";
+  "planejado" | "entregue" | "em_operacao" | "cancelado";
 export type EtapaRelatorio = "propostas" | "sem" | "monitorado";
 
 export interface FiltroRelatorio {
@@ -64,8 +57,13 @@ export interface FiltroRelatorio {
   /** Origem do valor de `situacao` (filtro único): as demais seções ficam fora do relatório. */
   situacaoOrigem?: "instrumento" | "monitoramento" | "proposta";
   /** Referência do período: ano de origem do instrumento (padrão) ou data do evento (conclusão em Concluídos,
-   * entrega em Equipamento entregue), com datas completas em ISO (aaaa-mm-dd). */
-  periodoPor?: "ano_instrumento" | "data_do_evento";
+   * entrega em Equipamento entregue), com datas completas em ISO (aaaa-mm-dd); nos relatórios de Equipamentos e
+   * Instrumentos também o ano de início de operação ou da inauguração prevista. */
+  periodoPor?:
+    | "ano_instrumento"
+    | "data_do_evento"
+    | "inicio_operacao"
+    | "inauguracao_prevista";
   dataInicio?: string;
   dataFim?: string;
 }

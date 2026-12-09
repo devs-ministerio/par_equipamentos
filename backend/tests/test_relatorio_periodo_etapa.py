@@ -1,0 +1,73 @@
+"""Período por início de operação e inauguração prevista nos relatórios de monitoramento (sem banco)."""
+
+from datetime import date
+
+import pytest
+
+from app.domain_errors import ValidationError
+from app.schemas_monitoramento import EtapasInstrumentoRead, UnidadesEntreguesRead
+from app.services.relatorios_filtro import FiltroRelatorio
+from app.services.relatorios_periodo_etapa import anos_da_referencia, no_periodo
+
+
+def _etapa(**campos) -> EtapasInstrumentoRead:
+    return EtapasInstrumentoRead(nr_convenio="1", **campos)
+
+
+def test_inicio_de_operacao_inaugurada_usa_o_ano_da_inauguracao() -> None:
+    etapa = _etapa(modo_operacao="inaugurada", inauguracao=date(2026, 4, 12))
+    assert anos_da_referencia(etapa, "inicio_operacao") == {2026}
+
+
+def test_inicio_de_operacao_dispensada_usa_os_anos_das_entregas() -> None:
+    etapa = _etapa(
+        modo_operacao="dispensada",
+        unidades_entregues=[
+            UnidadesEntreguesRead(data=date(2023, 8, 29), quantidade=1),
+            UnidadesEntreguesRead(data=date(2024, 1, 2), quantidade=1),
+        ],
+    )
+    assert anos_da_referencia(etapa, "inicio_operacao") == {2023, 2024}
+
+
+def test_sem_operacao_ou_sem_etapa_nao_tem_ano() -> None:
+    assert anos_da_referencia(_etapa(), "inicio_operacao") == set()
+    assert anos_da_referencia(None, "inicio_operacao") == set()
+
+
+def test_inauguracao_prevista_usa_o_ano_da_previsao_e_ignora_a_realizada() -> None:
+    assert anos_da_referencia(_etapa(previsao_inauguracao=date(2027, 2, 28)), "inauguracao_prevista") == {2027}
+    realizada = _etapa(inauguracao=date(2026, 4, 12), previsao_inauguracao=date(2026, 4, 12))
+    assert anos_da_referencia(realizada, "inauguracao_prevista") == set()
+
+
+@pytest.mark.parametrize(
+    ("anos", "inicio", "fim", "esperado"),
+    [
+        ({2024}, 2023, 2026, True),
+        ({2022}, 2023, 2026, False),
+        ({2022, 2025}, 2023, 2026, True),
+        (set(), 2023, 2026, False),
+        (set(), None, None, True),
+    ],
+)
+def test_no_periodo(anos: set[int], inicio: int | None, fim: int | None, esperado: bool) -> None:
+    assert no_periodo(anos, inicio, fim) is esperado
+
+
+def test_referencia_de_etapa_so_vale_em_equipamentos_e_instrumentos() -> None:
+    filtro = FiltroRelatorio(escopo="brasil", periodo_por="inicio_operacao", ano_inicio=2023, ano_fim=2026)
+    filtro.validar_referencia_do_periodo("equipamentos_monitorados")
+    filtro.validar_referencia_do_periodo("instrumentos_monitorados")
+    with pytest.raises(ValidationError):
+        filtro.validar_referencia_do_periodo("propostas")
+    with pytest.raises(ValidationError):
+        filtro.validar_referencia_do_periodo(None)
+
+
+def test_rotulo_do_periodo_informa_a_referencia() -> None:
+    filtro = FiltroRelatorio(escopo="brasil", periodo_por="inicio_operacao", ano_inicio=2023, ano_fim=2026)
+    assert filtro.periodo_referencia() == "2023 a 2026 (início de operação)"
+    assert filtro.titulo() == "Brasil -- 2023 a 2026 (início de operação)"
+    padrao = FiltroRelatorio(escopo="brasil", ano_inicio=2023, ano_fim=2026)
+    assert padrao.periodo_referencia() == "2023 a 2026"
