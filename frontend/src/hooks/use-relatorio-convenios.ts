@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { useConveniosLista } from "@/hooks/useConveniosLista";
 import { useMonitoramentoInstrumentos } from "@/hooks/useInstrumentosMonitorados";
+import { useMonitoramentoResumo } from "@/hooks/useMonitoramentoResumo";
+import { useAnosPorReferencia } from "@/hooks/use-anos-por-referencia";
 import { useDadosOficiaisOpcoes } from "@/hooks/use-dados-oficiais-opcoes";
 import { filtrarDadosOficiais } from "@/lib/filtrar-dados-oficiais";
 import { municipiosDoInstrumento } from "@/lib/municipio-filtro";
@@ -8,6 +10,7 @@ import { opcoesAgrupadas, opcoesUnicas } from "@/lib/relatorio-opcoes";
 import { normalizarTexto } from "@/utils/texto";
 import type { ConvenioUnificado } from "@/types/monitoramento";
 import type { FiltroDadosOficiais } from "@/types/dados-oficiais";
+import type { InstrumentoMonitoramentoFiltravel } from "@/lib/monitoramento-filtros-instrumento";
 import type { useRelatorioInstrumentosFiltros } from "@/hooks/use-relatorio-instrumentos-filtros";
 import type { SituacaoDecodificada } from "@/lib/situacao-relatorio";
 
@@ -25,6 +28,7 @@ export function useRelatorioConvenios(
     uf,
     anoInicio,
     anoFim,
+    referencia,
     programa,
     tipoContratacao,
     equipamento,
@@ -43,18 +47,28 @@ export function useRelatorioConvenios(
   );
   const totalConveniosFonte = conveniosQuery.data?.total ?? 0;
 
-  // Período de 2 datas (Bloco 8, 2026-09-27) -- substitui o antigo `ano`
-  // único de `filtrarDadosOficiais` (que continua servindo só Dados
-  // Oficiais, sem mudança). Aplicado igual município/CNES/Estabelecimento:
-  // fora da cascata de Dados Oficiais, direto no filtro combinado abaixo.
+  // O período olha o ano do instrumento ou, como no Painel de gestão, o início de operação / a inauguração
+  // prevista. Instrumento sem monitoramento não tem essas datas e fica fora quando a referência é de etapa.
+  const resumo = useMonitoramentoResumo().data;
+  const { anosDe } = useAnosPorReferencia(
+    referencia,
+    resumo?.inauguracoes ?? null,
+    resumo?.etapas_por_instrumento ?? null,
+  );
   const dentroDoPeriodo = useCallback(
-    (anoInstrumento: number | null) => {
+    (item: ConvenioUnificado) => {
       if (!anoInicio && !anoFim) return true;
-      if (anoInstrumento === null) return false;
-      if (anoInicio && anoInstrumento < Number(anoInicio)) return false;
-      return !(anoFim && anoInstrumento > Number(anoFim));
+      const alvo = {
+        nr_convenio: item.numero,
+        ano_instrumento: item.anoInstrumento,
+      } as InstrumentoMonitoramentoFiltravel;
+      return anosDe(alvo).some(
+        (ano) =>
+          (!anoInicio || ano >= Number(anoInicio)) &&
+          (!anoFim || ano <= Number(anoFim)),
+      );
     },
-    [anoInicio, anoFim],
+    [anoInicio, anoFim, anosDe],
   );
 
   // Filtro único, cascateando TODOS os campos entre si -- achado ao vivo
@@ -86,7 +100,7 @@ export function useRelatorioConvenios(
       );
       return base.filter(
         (item) =>
-          dentroDoPeriodo(item.anoInstrumento) &&
+          dentroDoPeriodo(item) &&
           (ignorarExtra === "municipio" ||
             !municipio ||
             municipiosDoInstrumento(item).some(
