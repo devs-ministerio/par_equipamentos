@@ -86,6 +86,8 @@ def carregar_release(
     sondar: bool = False,
 ) -> ResumoCarga:
     pares = pares_a_consultar(db)
+    # A busca na API leva minutos; sem encerrar a transação da leitura, o banco derruba a sessão ociosa.
+    db.rollback()
     if sondar:
         # Rodada agendada: só busca tudo quando a API já está numa release que ainda não foi carregada.
         versao_api, consultados = _versao_da_api(busca or busca_padrao, pares)
@@ -98,6 +100,7 @@ def carregar_release(
                 ja_vigente=True,
                 gravado=False,
             )
+    db.rollback()  # a leitura da release vigente reabriu a transação
     resultados = _buscar(busca or busca_padrao, pares, concorrencia)
     erros = [e for _, _, e in resultados if e]
     if erros:
