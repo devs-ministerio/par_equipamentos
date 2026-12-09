@@ -185,9 +185,16 @@ def avaliar_conclusao(*, nr_convenio: str, db: Session, usuario: User) -> Avalia
 def _registrar_inauguracao_informada(
     db: Session, instrumento: InstrumentoEquipamento, dados: ConclusaoCreate, usuario: User
 ) -> None:
-    """Inauguração é opcional: sem data, nada acontece. Com data, ela vira a inauguração realizada do cronograma."""
+    """Com inauguração prevista, a data é obrigatória; sem previsão (nem dispensa) é opcional; dispensada não pede nada.
+
+    Informada, a data vira a inauguração realizada do cronograma, no lugar da previsão."""
     data = dados.data_inauguracao
     if data is None:
+        if _situacao_inauguracao(db, instrumento.id).situacao == "prevista":
+            raise ValidationError(
+                "Informe a data da inauguração: o instrumento tem inauguração prevista e ela precisa ser "
+                "confirmada para concluir."
+            )
         return
     if data > date.today():
         raise ValidationError("A data de inauguração não pode estar no futuro.")
