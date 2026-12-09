@@ -20,7 +20,7 @@ def _serie(instrumento: str, familia: str = "acelerador_linear", entrega: str = 
         habilitacao=None,
         entrega=entrega,
         inicio="2022-01",
-        mensal=[100] * 12 + [0] + [150] * 12,
+        mensal=[100] * 12 + [0] + [150] * 12 + [1],  # último mês (incompleto) é descartado
     )
 
 
@@ -71,3 +71,8 @@ def test_exporta_nos_dois_formatos(producao, formato, nivel):
     r = _montar(FiltroRelatorio(escopo="brasil"), {"A", "B"}, completo=nivel == "completo")
     assert gerar_monitorados(r, formato=formato, recorte="Brasil", nivel=nivel)[:2] == b"PK"
     assert any(a.titulo == "Série mensal" for a in r.abas) == (nivel == "completo")
+
+
+def test_descarta_o_ultimo_mes_como_o_painel(producao):
+    r = _montar(FiltroRelatorio(escopo="brasil", equipamento="Acelerador Linear"), {"A"})
+    assert r.linhas[0][9] == 150.0  # o mês final (1) não entra na média de depois

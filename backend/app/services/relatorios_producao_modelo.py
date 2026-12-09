@@ -130,7 +130,12 @@ def montar_producao_equipamentos(
     *, db: Session, numeros: set[str], filtro: FiltroRelatorio, completo: bool, referencia: date
 ) -> RelatorioMonitorado:
     producao = montar_producao(db)
-    series = [s for s in producao.series if _passa(filtro, numeros, s.familia, s.instrumento, s.entrega)]
+    # O último mês carregado ainda decai (processamento incompleto): como no Painel, vale até o penúltimo.
+    series = [
+        s.model_copy(update={"mensal": s.mensal[:-1]})
+        for s in producao.series
+        if _passa(filtro, numeros, s.familia, s.instrumento, s.entrega)
+    ]
     sem_serie: list[SemSerieProducaoRead] = [
         s for s in producao.sem_serie if _passa(filtro, numeros, s.familia, s.instrumento, s.entrega)
     ]
