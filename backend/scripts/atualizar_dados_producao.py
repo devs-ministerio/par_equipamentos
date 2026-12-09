@@ -22,6 +22,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError as ErroDbapi
 from sqlalchemy.pool import NullPool
 
+from app.domain_errors import DomainError
+
 TAREFAS = {
     "siconv": ("scripts.job_verificacao_siconv", "siconv_legado"),
     "transferegov": ("scripts.job_verificacao_transferegov", "transferegov_verificacao"),
@@ -260,6 +262,9 @@ def _preparar_populacao(importar: Callable[[], None]) -> None:
 
 def diagnostico_seguro(erro: Exception) -> dict[str, object]:
     diagnostico: dict[str, object] = {"tipo": type(erro).__name__}
+    if isinstance(erro, DomainError):
+        # Mensagem escrita pela própria aplicação (sem URL, credencial ou SQL); sem ela o log não diz o que falhou.
+        diagnostico["motivo"] = erro.message
     if isinstance(erro, ErroContrato):
         diagnostico["contrato"] = erro.title
         diagnostico["campos"] = [
