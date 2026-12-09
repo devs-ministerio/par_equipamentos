@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { requisitar } from "@/lib/http-client";
-import {
-  parametrosRelatorio,
-  type FiltroRelatorio,
-  type NivelRelatorio,
-  type TipoRelatorio,
-} from "./relatorios";
+import { parametrosRelatorio } from "./relatorios";
+import type {
+  FiltroRelatorio,
+  NivelRelatorio,
+  TipoRelatorio,
+} from "@/types/relatorios";
 
 const previaSchema = z.object({
   colunas: z.array(z.string()),

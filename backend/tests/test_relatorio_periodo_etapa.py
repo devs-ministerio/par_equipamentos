@@ -79,3 +79,21 @@ def test_previa_de_encerrados_aceita_data_do_evento_e_recusa_referencia_de_etapa
     por_etapa = FiltroRelatorio(escopo="brasil", periodo_por="inicio_operacao", ano_inicio=2023, ano_fim=2026)
     with pytest.raises(ValidationError):
         por_etapa.filtro_encerrados()
+
+
+def test_ano_isolado_fica_aberto_do_outro_lado() -> None:
+    so_inicio = FiltroRelatorio(escopo="brasil", ano_inicio=2023)
+    assert (so_inicio.ano_inicio, so_inicio.ano_fim) == (2023, None)
+    assert so_inicio.texto_do_periodo() == "2023 em diante"
+    so_fim = FiltroRelatorio(escopo="brasil", ano_fim=2023)
+    assert (so_fim.ano_inicio, so_fim.ano_fim) == (None, 2023)
+    assert so_fim.texto_do_periodo() == "até 2023"
+    assert FiltroRelatorio(escopo="brasil", ano_inicio=2023, ano_fim=2023).texto_do_periodo() == "2023"
+    assert FiltroRelatorio(escopo="brasil", ano_inicio=2023, ano_fim=2025).texto_do_periodo() == "2023 a 2025"
+
+
+def test_titulo_e_referencia_aceitam_limite_unico() -> None:
+    filtro = FiltroRelatorio(escopo="brasil", ano_inicio=2023, periodo_por="inicio_operacao")
+    assert filtro.titulo() == "Brasil -- 2023 em diante (início de operação)"
+    assert filtro.periodo_referencia() == "2023 em diante (início de operação)"
+    assert FiltroRelatorio(escopo="brasil", ano_fim=2024).periodo_referencia() == "até 2024"

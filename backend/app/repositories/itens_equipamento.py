@@ -17,6 +17,7 @@ from app.db.models import (
     RenemItem,
     UnidadeEquipamento,
 )
+from app.pipeline.texto import normalizar_texto
 
 _ENTREGA_ATIVA = (EntregaEquipamento.deletado_em.is_(None), EntregaEquipamento.substituido_por_id.is_(None))
 
@@ -240,6 +241,12 @@ def resumo_com_cancelamentos_por_familia(
 
 def resumo_por_instrumento_e_familia(db: Session, instrumento_ids: set[int]) -> list[tuple[int, str, int, int]]:
     return [(i, f, p, e) for i, f, p, e, _ in resumo_com_cancelamentos_por_familia(db, instrumento_ids)]
+
+
+def instrumentos_com_familia(db: Session, instrumento_ids: set[int], familia: str) -> set[int]:
+    """Entre `instrumento_ids`, os que têm item controlado da família (mesma regra do relatório de Equipamentos)."""
+    alvo = normalizar_texto(familia)
+    return {i for i, f, *_ in resumo_com_cancelamentos_por_familia(db, instrumento_ids) if normalizar_texto(f) == alvo}
 
 
 def vincular_itens_soltos_do_convenio(db: Session, *, instrumento_id: int, nr_convenio: str) -> int:

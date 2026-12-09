@@ -16,6 +16,7 @@ from app.pipeline.texto import normalizar_texto
 from app.pipeline.tipo_proposta import tipo_da_proposta
 from app.repositories import convenios as convenios_repo
 from app.repositories import equipamento_marcadores as equipamento_marcadores_repo
+from app.repositories import itens_equipamento as itens_equipamento_repo
 from app.repositories import monitoramento as monitoramento_repo
 from app.repositories import propostas_candidatas_relatorio as propostas_repo
 from app.repositories.limites_relatorio import LimiteConsultaExcedido
@@ -148,9 +149,11 @@ def _instrumentos(db: Session, filtro: FiltroRelatorio) -> list[InstrumentoComFa
             )
         ]
     if filtro.equipamento:
+        todos = {i.instrumento.id for i in instrumentos}
+        # Marcador cadastrado OU item controlado da família: PERSUS I não tem marcador, só o item do plano.
         ids = equipamento_marcadores_repo.ids_com_equipamento(
-            db, "instrumento_equipamento", {i.instrumento.id for i in instrumentos}, filtro.equipamento
-        )
+            db, "instrumento_equipamento", todos, filtro.equipamento
+        ) | itens_equipamento_repo.instrumentos_com_familia(db, todos, filtro.equipamento)
         instrumentos = [i for i in instrumentos if i.instrumento.id in ids]
     return instrumentos
 

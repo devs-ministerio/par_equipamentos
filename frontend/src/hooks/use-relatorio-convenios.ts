@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useConveniosLista } from "@/hooks/useConveniosLista";
 import { useMonitoramentoInstrumentos } from "@/hooks/useInstrumentosMonitorados";
-import { useMonitoramentoResumo } from "@/hooks/useMonitoramentoResumo";
-import { useAnosPorReferencia } from "@/hooks/use-anos-por-referencia";
+import { useRelatorioPeriodo } from "@/hooks/use-relatorio-periodo";
 import { useDadosOficiaisOpcoes } from "@/hooks/use-dados-oficiais-opcoes";
 import { filtrarDadosOficiais } from "@/lib/filtrar-dados-oficiais";
 import { municipiosDoInstrumento } from "@/lib/municipio-filtro";
@@ -10,13 +9,12 @@ import { opcoesAgrupadas, opcoesUnicas } from "@/lib/relatorio-opcoes";
 import { normalizarTexto } from "@/utils/texto";
 import type { ConvenioUnificado } from "@/types/monitoramento";
 import type { FiltroDadosOficiais } from "@/types/dados-oficiais";
-import type { InstrumentoMonitoramentoFiltravel } from "@/lib/monitoramento-filtros-instrumento";
 import type { useRelatorioInstrumentosFiltros } from "@/hooks/use-relatorio-instrumentos-filtros";
 import type { SituacaoDecodificada } from "@/lib/situacao-relatorio";
 
 const situacaoExibida = (item: ConvenioUnificado) => item.situacao;
 const SEM_MONITORADOS = new Set<string>();
-type IgnorarExtra = "municipio" | "cnes" | "estabelecimento";
+type IgnorarExtra = "municipio" | "cnes" | "estabelecimento" | "periodo";
 type Filtros = ReturnType<typeof useRelatorioInstrumentosFiltros>;
 
 /** Convênios do relatório: recorte em cascata por todos os filtros, opções de cada seletor e fase do monitoramento. */
@@ -47,28 +45,10 @@ export function useRelatorioConvenios(
   );
   const totalConveniosFonte = conveniosQuery.data?.total ?? 0;
 
-  // O período olha o ano do instrumento ou, como no Painel de gestão, o início de operação / a inauguração
-  // prevista. Instrumento sem monitoramento não tem essas datas e fica fora quando a referência é de etapa.
-  const resumo = useMonitoramentoResumo().data;
-  const { anosDe } = useAnosPorReferencia(
+  const { anosDoItem, dentroDoPeriodo } = useRelatorioPeriodo(
     referencia,
-    resumo?.inauguracoes ?? null,
-    resumo?.etapas_por_instrumento ?? null,
-  );
-  const dentroDoPeriodo = useCallback(
-    (item: ConvenioUnificado) => {
-      if (!anoInicio && !anoFim) return true;
-      const alvo = {
-        nr_convenio: item.numero,
-        ano_instrumento: item.anoInstrumento,
-      } as InstrumentoMonitoramentoFiltravel;
-      return anosDe(alvo).some(
-        (ano) =>
-          (!anoInicio || ano >= Number(anoInicio)) &&
-          (!anoFim || ano <= Number(anoFim)),
-      );
-    },
-    [anoInicio, anoFim, anosDe],
+    anoInicio,
+    anoFim,
   );
 
   // Filtro único, cascateando TODOS os campos entre si -- achado ao vivo
@@ -100,7 +80,7 @@ export function useRelatorioConvenios(
       );
       return base.filter(
         (item) =>
-          dentroDoPeriodo(item) &&
+          (ignorarExtra === "periodo" || dentroDoPeriodo(item)) &&
           (ignorarExtra === "municipio" ||
             !municipio ||
             municipiosDoInstrumento(item).some(
@@ -135,7 +115,7 @@ export function useRelatorioConvenios(
   const {
     ufs,
     equipamentoOptions,
-    anoOptions,
+    anoOptions: anoOptionsInstrumento,
     situacaoOptions: situacaoInstrumentoOptions,
     programaOptions,
   } = useDadosOficiaisOpcoes({
@@ -143,6 +123,17 @@ export function useRelatorioConvenios(
     filtrar: filtrarConvenios,
     situacaoExibida,
   });
+
+  // Os anos oferecidos seguem a referência: com início de operação ou inauguração prevista, são os dessas datas.
+  const anoOptions = useMemo(() => {
+    if (referencia === "ano_instrumento") return anoOptionsInstrumento;
+    const anos = new Set<number>();
+    for (const item of filtrarTudo(undefined, "periodo"))
+      for (const ano of anosDoItem(item)) anos.add(ano);
+    return [...anos]
+      .sort((a, b) => b - a)
+      .map((ano) => ({ value: String(ano), label: String(ano) }));
+  }, [referencia, anoOptionsInstrumento, filtrarTudo, anosDoItem]);
 
   const municipioOptions = useMemo(
     () =>

@@ -36,7 +36,12 @@ PeriodoPor = Literal["ano_instrumento", "data_do_evento", "inicio_operacao", "in
 ROTULO_REFERENCIA_ETAPA = {"inicio_operacao": "início de operação", "inauguracao_prevista": "inauguração prevista"}
 TIPOS_COM_REFERENCIA_DE_ETAPA = ("equipamentos_monitorados", "instrumentos_monitorados")
 TipoRelatorio = Literal[
-    "instrumentos_repasse", "analise_merito", "equipamentos_monitorados", "instrumentos_monitorados", "propostas"
+    "instrumentos_repasse",
+    "analise_merito",
+    "equipamentos_monitorados",
+    "instrumentos_monitorados",
+    "propostas",
+    "producao_equipamentos",
 ]
 
 _ROTULO_GRUPO_MARCO = {
@@ -154,12 +159,7 @@ class FiltroRelatorio:
                 raise ValidationError("'data_inicio' não pode ser depois de 'data_fim'.")
         elif self.data_inicio or self.data_fim:
             raise ValidationError("Informe 'periodo_por=data_do_evento' para usar data inicial e final.")
-        # Se só 1 dos 2 campos do período vier, o outro assume o mesmo valor
-        # (período de 1 ano só, mesmo comportamento do antigo `ano` único).
-        if self.ano_inicio is not None and self.ano_fim is None:
-            object.__setattr__(self, "ano_fim", self.ano_inicio)
-        elif self.ano_fim is not None and self.ano_inicio is None:
-            object.__setattr__(self, "ano_inicio", self.ano_fim)
+        # Limite único fica aberto do outro lado ("2023 em diante" / "até 2023"), como nos rótulos da tela.
         if self.ano_inicio is not None and self.ano_fim is not None and self.ano_inicio > self.ano_fim:
             raise ValidationError("'ano_inicio' não pode ser depois de 'ano_fim'.")
 
@@ -178,6 +178,14 @@ class FiltroRelatorio:
     def cnes_do_escopo(self) -> str | None:
         return self.cnes if self.escopo == "cnes" else None
 
+    def texto_do_periodo(self) -> str:
+        """Anos do período em texto; um limite só fica aberto do outro lado."""
+        if self.ano_inicio is None:
+            return f"até {self.ano_fim}"
+        if self.ano_fim is None:
+            return f"{self.ano_inicio} em diante"
+        return str(self.ano_inicio) if self.ano_inicio == self.ano_fim else f"{self.ano_inicio} a {self.ano_fim}"
+
     def titulo(self) -> str:
         base = {
             "brasil": "Brasil",
@@ -188,7 +196,7 @@ class FiltroRelatorio:
         }[self.escopo]
         if self.ano_inicio is None and self.ano_fim is None:
             return base
-        anos = str(self.ano_inicio) if self.ano_inicio == self.ano_fim else f"{self.ano_inicio} a {self.ano_fim}"
+        anos = self.texto_do_periodo()
         return (
             f"{base} -- {anos} ({ROTULO_REFERENCIA_ETAPA[self.periodo_por]})"
             if self.por_etapa()
@@ -200,7 +208,7 @@ class FiltroRelatorio:
         `None` quando nenhum dos 2 campos foi informado (omite a linha)."""
         if self.ano_inicio is None and self.ano_fim is None:
             return None
-        anos = str(self.ano_inicio) if self.ano_inicio == self.ano_fim else f"{self.ano_inicio} a {self.ano_fim}"
+        anos = self.texto_do_periodo()
         return f"{anos} ({ROTULO_REFERENCIA_ETAPA[self.periodo_por]})" if self.por_etapa() else anos
 
 
@@ -274,11 +282,11 @@ def _descricao_recorte(filtro: FiltroRelatorio) -> str:
         inicio = filtro.data_inicio.strftime("%d/%m/%Y") if filtro.data_inicio else "o início"
         fim = filtro.data_fim.strftime("%d/%m/%Y") if filtro.data_fim else "hoje"
         return f"{lugar} com data de {filtro.rotulo_evento()} de {inicio} a {fim}"
-    if filtro.ano_inicio is None:
+    if filtro.ano_inicio is None and filtro.ano_fim is None:
         return lugar
-    if filtro.ano_inicio == filtro.ano_fim:
+    if filtro.ano_inicio is not None and filtro.ano_inicio == filtro.ano_fim:
         return f"{lugar} no ano de {filtro.ano_inicio}"
-    return f"{lugar} no período de {filtro.ano_inicio} a {filtro.ano_fim}"
+    return f"{lugar} no período de {filtro.texto_do_periodo()}"
 
 
 def _legendas_resumo(filtro: FiltroRelatorio) -> tuple[str, str, str]:
@@ -304,14 +312,15 @@ def _legendas_resumo(filtro: FiltroRelatorio) -> tuple[str, str, str]:
     )
     contexto_propostas = (
         "ano da proposta; sem filtros de convênios ou monitoramento"
-        if filtro.ano_inicio is not None
+        if filtro.ano_inicio is not None or filtro.ano_fim is not None
         else "sem filtros de convênios ou monitoramento"
     )
     ressalva_monitoramento = ""
+    com_periodo = filtro.ano_inicio is not None or filtro.ano_fim is not None
     if (
-        filtro.ano_inicio is not None
-        and filtro.ano_fim is not None
-        and filtro.ano_inicio <= date.today().year <= filtro.ano_fim
+        com_periodo
+        and (filtro.ano_inicio is None or filtro.ano_inicio <= date.today().year)
+        and (filtro.ano_fim is None or date.today().year <= filtro.ano_fim)
     ):
         ressalva_monitoramento = " A carteira monitorada inclui instrumentos em andamento de anos anteriores."
     return (

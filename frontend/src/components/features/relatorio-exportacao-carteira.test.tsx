@@ -10,10 +10,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { useGerarRelatorio } from "@/hooks/use-gerar-relatorio";
 import { consultarPreviaRelatorio } from "@/services/relatorios-previa";
-import {
-  parametrosRelatorio,
-  type FiltroRelatorio,
-} from "@/services/relatorios";
+import type { FiltroRelatorio } from "@/types/relatorios";
+import { parametrosRelatorio } from "@/services/relatorios";
 import { RelatorioExportacaoCarteira } from "./relatorio-exportacao-carteira";
 
 vi.mock("@/hooks/use-gerar-relatorio");
@@ -68,7 +66,7 @@ it("só abre a exportação após confirmar o tipo compatível e devolve o foco 
   );
   expect(
     tipos.getAllByRole("button").map((botao) => botao.textContent),
-  ).toEqual(["Propostas", "Instrumentos", "Equipamentos"]);
+  ).toEqual(["Propostas", "Instrumentos", "Equipamentos", "Produção"]);
   expect(tipos.getByRole("button", { name: "Equipamentos" })).toBeDisabled();
   expect(tipos.getByRole("button", { name: "Instrumentos" })).toBeDisabled();
   await user.click(tipos.getByRole("button", { name: "Propostas" }));

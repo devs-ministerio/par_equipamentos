@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api-error";
-import {
-  baixarArquivo,
-  gerarRelatorio,
-  type FiltroRelatorio,
-  type FormatoRelatorio,
-  type NivelRelatorio,
-  type TipoRelatorio,
-} from "@/services/relatorios";
+import type {
+  FiltroRelatorio,
+  FormatoRelatorio,
+  NivelRelatorio,
+  TipoRelatorio,
+} from "@/types/relatorios";
+import { baixarArquivo, gerarRelatorio } from "@/services/relatorios";
 
 /** Lógica assíncrona de "gerar relatório" (Seção 7 da constituição: "toda
  * lógica assíncrona fica em hooks") -- compartilhada entre

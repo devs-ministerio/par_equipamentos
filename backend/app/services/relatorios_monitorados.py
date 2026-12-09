@@ -17,10 +17,11 @@ from app.services.relatorios_filtro import FiltroRelatorio, Nivel
 from app.services.relatorios_instrumentos_modelo import montar_instrumentos
 from app.services.relatorios_modelo import Celula, RelatorioMonitorado  # noqa: F401
 from app.services.relatorios_periodo_etapa import anos_da_referencia, no_periodo
+from app.services.relatorios_producao_modelo import montar_producao_equipamentos
 from app.services.relatorios_propostas_modelo import montar_propostas
 from app.services.relatorios_recorte import _instrumentos
 
-TipoMonitorado = Literal["equipamentos_monitorados", "instrumentos_monitorados", "propostas"]
+TipoMonitorado = Literal["equipamentos_monitorados", "instrumentos_monitorados", "propostas", "producao_equipamentos"]
 
 
 def montar_relatorio_monitorado(
@@ -65,11 +66,10 @@ def _recorte_monitorado(
         if por_etapa:
             anos = anos_da_referencia(etapas.get(i.instrumento.nr_convenio), filtro.periodo_por)
             return no_periodo(anos, ano_inicio, ano_fim)
-        return ano_inicio is None or (
-            i.instrumento.ano_instrumento is not None
-            and ano_fim is not None
-            and ano_inicio <= i.instrumento.ano_instrumento <= ano_fim
-        )
+        if ano_inicio is None and ano_fim is None:
+            return True
+        ano = i.instrumento.ano_instrumento
+        return ano is not None and (ano_inicio is None or ano >= ano_inicio) and (ano_fim is None or ano <= ano_fim)
 
     return [
         i
@@ -91,6 +91,21 @@ def _montar(
     referencia = date.today()
     if tipo == "propostas":
         return montar_propostas(db=db, filtro=filtro, completo=completo, referencia=referencia)
+    if tipo == "producao_equipamentos":
+        # O período vale para a data de entrega (filtrada no modelo), não para o ano do instrumento.
+        recorte_producao = _recorte_monitorado(
+            db,
+            replace(filtro, ano_inicio=None, ano_fim=None, periodo_por="ano_instrumento"),
+            equipamentos=True,
+            fases=(),
+        )
+        return montar_producao_equipamentos(
+            db=db,
+            numeros={i.instrumento.nr_convenio for i in recorte_producao},
+            filtro=filtro,
+            completo=completo,
+            referencia=referencia,
+        )
     equipamentos = tipo == "equipamentos_monitorados"
     recorte = _recorte_monitorado(db, filtro, equipamentos=equipamentos, fases=fases)
     instrumentos = [i.instrumento for i in recorte]

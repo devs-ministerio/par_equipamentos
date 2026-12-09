@@ -85,6 +85,7 @@ def _parametros_do_filtro(
 _ROTULO_ARQUIVO = {
     "equipamentos_monitorados": "equipamentos",
     "instrumentos_monitorados": "instrumentos",
+    "producao_equipamentos": "producao",
 }
 
 

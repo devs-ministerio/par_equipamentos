@@ -23,6 +23,7 @@ from app.services.relatorios_filtro import FiltroRelatorio
 from app.services.relatorios_inauguracao import inauguracao_da_linha
 from app.services.relatorios_modelo import (
     Celula,
+    ContextoInstrumento,
     RelatorioMonitorado,
     cabecalho,
     descrever_filtros,
@@ -134,10 +135,10 @@ def _unidades_por_familia(db: Session, ids: set[int], selecionadas: set[str]) ->
 class _Carga:
     """Dados já carregados que a montagem dos fatos consulta linha a linha."""
 
-    contextos: dict
-    descricoes: dict
-    por_familia: dict
-    por_item: dict
+    contextos: dict[str, ContextoInstrumento]
+    descricoes: dict[tuple[int, str], str]
+    por_familia: dict[tuple[int, str], tuple[float, int]]
+    por_item: dict[int, float]
     unidades: dict[tuple[str, str], list[dict]]
     selecionadas: set[str]
     completo: bool

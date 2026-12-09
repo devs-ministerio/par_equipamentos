@@ -2,7 +2,7 @@ import { UF_INFO } from "@/data/geo-reference";
 import { municipiosDoInstrumento } from "@/lib/municipio-filtro";
 import { capitalizarNome, normalizarTexto } from "@/utils/texto";
 import type { ConvenioUnificado } from "@/types/monitoramento";
-import type { FiltroRelatorio } from "@/services/relatorios";
+import type { FiltroRelatorio } from "@/types/relatorios";
 import type { useRelatorioInstrumentosFiltros } from "@/hooks/use-relatorio-instrumentos-filtros";
 import type { SituacaoDecodificada } from "@/lib/situacao-relatorio";
 

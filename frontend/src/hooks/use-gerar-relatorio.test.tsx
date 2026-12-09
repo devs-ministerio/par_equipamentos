@@ -2,7 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api-error";
-import type { FiltroRelatorio, FormatoRelatorio } from "@/services/relatorios";
+import type { FiltroRelatorio, FormatoRelatorio } from "@/types/relatorios";
 import { useGerarRelatorio } from "./use-gerar-relatorio";
 
 const mimeXlsx =

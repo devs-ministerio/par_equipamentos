@@ -2,7 +2,7 @@ import {
   FASES_ACOMPANHAMENTO,
   type FaseAcompanhamento,
 } from "@/lib/fases-acompanhamento";
-import type { SituacaoEquipamento } from "@/services/relatorios";
+import type { SituacaoEquipamento } from "@/types/relatorios";
 
 const SITUACOES = [
   ["planejado", "Planejado"],

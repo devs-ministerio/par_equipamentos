@@ -80,7 +80,7 @@ def test_filtros_nao_perdem_monitorado_depois_do_primeiro_lote(carteira_monitora
         filtro = FiltroRelatorio(escopo="uf", uf="AC", tipo_contratacao="TED")
     elif recorte == "ano_historico":
         ultimo.ano_instrumento = 2020
-        filtro = FiltroRelatorio(escopo="uf", uf="AC", ano_inicio=2020)
+        filtro = FiltroRelatorio(escopo="uf", uf="AC", ano_inicio=2020, ano_fim=2020)
     elif recorte == "ano_corrente":
         concluir_monitorados(db, instrumentos[:-1])
         filtro = FiltroRelatorio(escopo="uf", uf="AC", ano_inicio=2026)

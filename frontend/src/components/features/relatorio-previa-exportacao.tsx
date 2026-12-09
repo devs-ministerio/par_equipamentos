@@ -15,7 +15,7 @@ import type {
   NivelRelatorio,
   SituacaoEquipamento,
   TipoRelatorio,
-} from "@/services/relatorios";
+} from "@/types/relatorios";
 import { RelatorioBotoesGerar } from "./relatorio-botoes-gerar";
 import { RelatorioMonitoradosFiltros } from "./relatorio-monitorados-filtros";
 
