@@ -71,3 +71,11 @@ def test_rotulo_do_periodo_informa_a_referencia() -> None:
     assert filtro.titulo() == "Brasil -- 2023 a 2026 (início de operação)"
     padrao = FiltroRelatorio(escopo="brasil", ano_inicio=2023, ano_fim=2026)
     assert padrao.periodo_referencia() == "2023 a 2026"
+
+
+def test_previa_de_encerrados_aceita_data_do_evento_e_recusa_referencia_de_etapa() -> None:
+    por_data = FiltroRelatorio(escopo="brasil", periodo_por="data_do_evento", data_inicio=date(2026, 1, 1))
+    assert por_data.filtro_encerrados().data_inicio == date(2026, 1, 1)
+    por_etapa = FiltroRelatorio(escopo="brasil", periodo_por="inicio_operacao", ano_inicio=2023, ano_fim=2026)
+    with pytest.raises(ValidationError):
+        por_etapa.filtro_encerrados()

@@ -86,13 +86,17 @@ class FiltroRelatorio:
     data_inicio: date | None = None
     data_fim: date | None = None
 
-    def validar_referencia_do_periodo(self, tipo_relatorio: str | None = None) -> None:
-        """Na geração do arquivo, o período por data do evento só tem sentido nas extrações por evento."""
+    def recusar_referencia_de_etapa(self, tipo_relatorio: str | None = None) -> None:
+        """Início de operação e inauguração prevista só valem nos relatórios de Equipamentos e Instrumentos."""
         if self.por_etapa() and (self.encerramento != "todos" or tipo_relatorio not in TIPOS_COM_REFERENCIA_DE_ETAPA):
             raise ValidationError(
                 "O período por início de operação ou inauguração prevista vale só nos relatórios de "
                 "Equipamentos e Instrumentos; use o ano do instrumento nos demais."
             )
+
+    def validar_referencia_do_periodo(self, tipo_relatorio: str | None = None) -> None:
+        """Na geração do arquivo, o período por data do evento só tem sentido nas extrações por evento."""
+        self.recusar_referencia_de_etapa(tipo_relatorio)
         if self.por_data_do_evento() and self.encerramento == "todos":
             raise ValidationError(
                 "O período por data do evento vale só em Concluídos e Equipamento entregue; "
@@ -115,7 +119,7 @@ class FiltroRelatorio:
         }.get(self.situacao_origem or "", "Situação do convênio")
 
     def filtro_encerrados(self) -> FiltroEncerramento:
-        self.validar_referencia_do_periodo()
+        self.recusar_referencia_de_etapa()
         return FiltroEncerramento(
             uf=self.ufs(),
             municipio=self.municipio_do_escopo(),
