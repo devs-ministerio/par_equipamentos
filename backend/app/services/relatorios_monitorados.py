@@ -99,9 +99,11 @@ def _montar(
             equipamentos=True,
             fases=(),
         )
+        # Produção só vale para equipamento em operação (a mesma regra do Painel de Gestão).
+        etapas_producao = carregar_etapas(db=db, instrumentos=[i.instrumento for i in recorte_producao])
         return montar_producao_equipamentos(
             db=db,
-            numeros={i.instrumento.nr_convenio for i in recorte_producao},
+            numeros={e.nr_convenio for e in etapas_producao if e.modo_operacao is not None},
             filtro=filtro,
             completo=completo,
             referencia=referencia,

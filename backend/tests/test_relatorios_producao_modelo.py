@@ -20,7 +20,7 @@ def _serie(instrumento: str, familia: str = "acelerador_linear", entrega: str = 
         habilitacao=None,
         entrega=entrega,
         inicio="2022-01",
-        mensal=[100] * 12 + [0] + [150] * 12,
+        mensal=[100] * 12 + [0] + [150] * 12 + [1],  # último mês (incompleto) é descartado
     )
 
 
@@ -71,3 +71,38 @@ def test_exporta_nos_dois_formatos(producao, formato, nivel):
     r = _montar(FiltroRelatorio(escopo="brasil"), {"A", "B"}, completo=nivel == "completo")
     assert gerar_monitorados(r, formato=formato, recorte="Brasil", nivel=nivel)[:2] == b"PK"
     assert any(a.titulo == "Série mensal" for a in r.abas) == (nivel == "completo")
+
+
+def test_descarta_o_ultimo_mes_como_o_painel(producao):
+    r = _montar(FiltroRelatorio(escopo="brasil", equipamento="Acelerador Linear"), {"A"})
+    assert r.linhas[0][9] == 150.0  # o mês final (1) não entra na média de depois
+
+
+def test_so_instrumentos_em_operacao_entram(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.schemas_monitoramento import EtapasInstrumentoRead
+    from app.services import relatorios_monitorados as mon
+
+    recorte = [SimpleNamespace(instrumento=SimpleNamespace(nr_convenio=n)) for n in ("A", "B")]
+    monkeypatch.setattr(mon, "_recorte_monitorado", lambda *a, **k: recorte)
+    monkeypatch.setattr(
+        mon,
+        "carregar_etapas",
+        lambda **k: [
+            EtapasInstrumentoRead(nr_convenio="A", modo_operacao="inaugurada"),
+            EtapasInstrumentoRead(nr_convenio="B"),
+        ],
+    )
+    capturado = {}
+    monkeypatch.setattr(mon, "montar_producao_equipamentos", lambda **k: capturado.update(k))
+    mon._montar(
+        db=MagicMock(spec=Session),
+        tipo="producao_equipamentos",
+        nivel="simplificado",
+        filtro=FiltroRelatorio(escopo="brasil"),
+        situacoes=(),
+        fases=(),
+        incluir_valores_unitarios=False,
+    )
+    assert capturado["numeros"] == {"A"}

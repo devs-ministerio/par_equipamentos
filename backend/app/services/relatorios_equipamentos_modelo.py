@@ -168,10 +168,16 @@ def _fato_agregado(
 ) -> FatoEquipamento:
     datas = [u["data_entrega"] for u in da_familia if u["data_entrega"]]
     agregado = carga.por_familia.get((identificador, familia))
+    valor = agregado[0] * quantidade / agregado[1] if agregado else None
+    if valor is None and entrega and len(da_familia) >= quantidade:
+        # Preços diferentes no plano: a entrega soma o preço do item vinculado a cada unidade.
+        precos = [carga.por_item.get(u["item_id"]) for u in da_familia[:quantidade]]
+        if all(preco is not None for preco in precos):
+            valor = sum(p for p in precos if p is not None)
     return fato(
         descricao_item=carga.descricoes.get((identificador, familia)),
         quantidade=quantidade,
-        valor=agregado[0] * quantidade / agregado[1] if agregado else None,
+        valor=valor,
         data_entrega=min(datas) if datas and not carga.completo and entrega else None,
     )
 
