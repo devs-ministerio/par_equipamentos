@@ -252,11 +252,8 @@ flowchart TB
     RES --> INA{"Inauguração do instrumento?"}:::regra
     INA -->|"dispensada, já realizada ou sem resposta"| SEMCAMPO["Campo de data não aparece"]:::regra
     INA -->|"previsão pendente"| OBRIG["Data de inauguração obrigatória<br/>até hoje e até a data da conclusão"]:::acao
-    INA -->|"sem resposta"| CAMPO["Data de inauguração opcional<br/>até hoje e até a data da conclusão"]:::acao
     OBRIG -->|"em branco"| RECUSA["Conclusão recusada: informe a data"]:::regra
-    OBRIG -->|"informada"| REAL
-    CAMPO -->|"em branco"| CONF
-    CAMPO -->|"informada"| REAL["Registra a inauguração realizada no cronograma<br/>no lugar da previsão, na mesma transação"]:::regra
+    OBRIG -->|"informada"| REAL["Registra a inauguração realizada no cronograma<br/>no lugar da previsão, na mesma transação"]:::regra
     SEMCAMPO --> CONF
     REAL --> CONF
     CONF["Equipe confirma<br/>POST .../conclusao"]:::acao --> REVAL["No POST, na mesma transação: trava o instrumento,<br/>revalida impedimentos e resultado,<br/>grava a inauguração realizada (se informada) e a conclusão"]:::regra
