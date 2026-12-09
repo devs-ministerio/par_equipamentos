@@ -1,6 +1,8 @@
 from datetime import date
+from unittest.mock import MagicMock
 
 import pytest
+from sqlalchemy.orm import Session
 
 from app.reports.monitorados import gerar_monitorados
 from app.schemas_producao import ProducaoRead, SemSerieProducaoRead, SerieProducaoRead
@@ -44,11 +46,11 @@ def producao(monkeypatch):
 
 def _montar(filtro: FiltroRelatorio, numeros: set[str], completo: bool = False):
     return modelo.montar_producao_equipamentos(
-        db=None,
+        db=MagicMock(spec=Session),
         numeros=numeros,
         filtro=filtro,
         completo=completo,
-        referencia=date(2026, 12, 9),  # type: ignore[arg-type]
+        referencia=date(2026, 12, 9),
     )
 
 
