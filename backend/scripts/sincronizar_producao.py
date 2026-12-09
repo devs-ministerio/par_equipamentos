@@ -23,7 +23,7 @@ from app.domain_errors import ValidationError
 from app.services.producao_carga import ResumoCarga, carregar_release
 
 
-def executar_carga(*, aplicar: bool, concorrencia: int = 4, sondar: bool = False) -> ResumoCarga:
+def executar_carga(*, aplicar: bool, concorrencia: int = 2, sondar: bool = False) -> ResumoCarga:
     """Carga da release vigente da API; usada pelo comando manual e pelo executor agendado."""
     with SessionLocal() as db:
         return carregar_release(db=db, aplicar=aplicar, concorrencia=concorrencia, sondar=sondar)
@@ -33,7 +33,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--aplicar", action="store_true")
     ap.add_argument("--confirmo-host", default=None)
-    ap.add_argument("--concorrencia", type=int, default=4)
+    ap.add_argument("--concorrencia", type=int, default=2)
     args = ap.parse_args()
     host = make_url(str(engine.url)).host
     print(f"Banco: {host}")

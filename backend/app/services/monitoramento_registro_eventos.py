@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import cast
 
@@ -23,7 +23,7 @@ from app.repositories import monitoramento as monitoramento_repo
 from app.repositories.notificacoes import obter_ids_responsaveis_do_instrumento
 from app.services.conclusao_acompanhamento import assert_nao_concluido
 from app.services.fase_acompanhamento import calcular_fase_acompanhamento
-from app.services.inauguracao_realizada import registrar_inauguracao_realizada
+from app.services.inauguracao_realizada import MARCO_PREVISAO, registrar_inauguracao_realizada
 from app.services.marcos_por_fase import JANELAS, marco_disponivel_na_fase, motivo_indisponivel
 from app.services.monitoramento_cadastro import DadosEquipamentoEntregue, _resumo_equipamento_entregue
 from app.services.monitoramento_comum import _agora_utc, _notificar_edicao_manual
@@ -69,6 +69,13 @@ def _validar_marco_na_fase(db: Session, instrumento: InstrumentoEquipamento, mar
 
 
 MARCOS_DE_INAUGURACAO = ("cronograma_previsao_inauguracao", "cronograma_inauguracao_dispensada")
+
+
+def _sem_previsao_se_realizada(marco: MarcoCatalogo, dados: NovoEventoMonitorado) -> NovoEventoMonitorado:
+    """Inauguração realizada não carrega previsão: com as duas datas o Painel lê o evento como previsão."""
+    if marco.codigo == MARCO_PREVISAO and dados.data_ocorrencia is not None and dados.data_prevista is not None:
+        return replace(dados, data_prevista=None)
+    return dados
 
 
 def _inauguracao_vigente(db: Session, instrumento_id: int) -> EventoMarco | None:
@@ -165,6 +172,7 @@ def registrar_evento_monitorado(
     marco = monitoramento_repo.obter_marco_por_id(db, dados.marco_id)
     if marco is None:
         raise ValidationError(f"Marco {dados.marco_id} não existe no catálogo.")
+    dados = _sem_previsao_se_realizada(marco, dados)
     fase_geral_id = _validar_fase_geral_id(db, marco, dados.fase_geral_id)
 
     _validar_dados_novo_evento(marco, dados)
@@ -310,6 +318,7 @@ def editar_evento_monitorado(
         raise NotFoundError(f"Marco {antigo.marco_id} não existe mais no catálogo.")
     # instrumento_id de um evento já persistido é FK obrigatória -- sempre existe.
     instrumento = cast(InstrumentoEquipamento, monitoramento_repo.obter_instrumento_por_id(db, antigo.instrumento_id))
+    dados = _sem_previsao_se_realizada(marco, dados)
     fase_geral_id = _validar_fase_geral_id(db, marco, dados.fase_geral_id)
     if marco.grupo == MarcoGrupo.fase_geral and dados.data_prevista is not None:
         raise ValidationError("Marco de fase geral não aceita data prevista; informe somente a data de ocorrência.")

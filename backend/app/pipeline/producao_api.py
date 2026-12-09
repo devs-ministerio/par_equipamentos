@@ -25,7 +25,8 @@ _COMPETENCIA = re.compile(r"^\d{6}$")
 
 
 RETENTAVEIS = {429, 500, 502, 503, 504}
-ESPERAS = (1.0, 2.0, 4.0, 8.0)
+# A API limita a taxa (429) na carga completa; esperas maiores deixam o limite recuperar entre as tentativas.
+ESPERAS = (2.0, 4.0, 8.0, 16.0, 30.0)
 
 
 class ProducaoApiErro(Exception):
