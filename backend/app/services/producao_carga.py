@@ -82,7 +82,7 @@ def carregar_release(
     db: Session,
     aplicar: bool,
     busca: BuscaSerie | None = None,
-    concorrencia: int = 4,
+    concorrencia: int = 2,
     sondar: bool = False,
 ) -> ResumoCarga:
     pares = pares_a_consultar(db)
