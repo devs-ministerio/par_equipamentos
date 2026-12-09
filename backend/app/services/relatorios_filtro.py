@@ -34,7 +34,7 @@ EtapaRelatorio = Literal["propostas", "sem", "monitorado"]
 # ou o da inauguração prevista.
 PeriodoPor = Literal["ano_instrumento", "data_do_evento", "inicio_operacao", "inauguracao_prevista"]
 ROTULO_REFERENCIA_ETAPA = {"inicio_operacao": "início de operação", "inauguracao_prevista": "inauguração prevista"}
-TIPOS_COM_REFERENCIA_DE_ETAPA = ("equipamentos_monitorados", "instrumentos_monitorados")
+TIPOS_COM_REFERENCIA_DE_ETAPA = ("equipamentos_monitorados", "instrumentos_monitorados", "producao_equipamentos")
 TipoRelatorio = Literal[
     "instrumentos_repasse",
     "analise_merito",
@@ -92,11 +92,13 @@ class FiltroRelatorio:
     data_fim: date | None = None
 
     def recusar_referencia_de_etapa(self, tipo_relatorio: str | None = None) -> None:
-        """Início de operação e inauguração prevista só valem nos relatórios de Equipamentos e Instrumentos."""
+        """Início de operação e inauguração prevista só valem nos relatórios de Equipamentos, Instrumentos e Produção."""
+        if tipo_relatorio == "producao_equipamentos" and self.periodo_por == "inauguracao_prevista":
+            raise ValidationError("Na Produção, o período vale por início de operação ou ano do instrumento.")
         if self.por_etapa() and (self.encerramento != "todos" or tipo_relatorio not in TIPOS_COM_REFERENCIA_DE_ETAPA):
             raise ValidationError(
                 "O período por início de operação ou inauguração prevista vale só nos relatórios de "
-                "Equipamentos e Instrumentos; use o ano do instrumento nos demais."
+                "Equipamentos, Instrumentos e Produção; use o ano do instrumento nos demais."
             )
 
     def validar_referencia_do_periodo(self, tipo_relatorio: str | None = None) -> None:

@@ -92,10 +92,11 @@ def _montar(
     if tipo == "propostas":
         return montar_propostas(db=db, filtro=filtro, completo=completo, referencia=referencia)
     if tipo == "producao_equipamentos":
-        # O período vale para a data de entrega (filtrada no modelo), não para o ano do instrumento.
+        # Por início de operação, o período recorta os instrumentos; senão vale a data de entrega (no modelo).
+        por_operacao = filtro.por_etapa()
         recorte_producao = _recorte_monitorado(
             db,
-            replace(filtro, ano_inicio=None, ano_fim=None, periodo_por="ano_instrumento"),
+            filtro if por_operacao else replace(filtro, ano_inicio=None, ano_fim=None, periodo_por="ano_instrumento"),
             equipamentos=True,
             fases=(),
         )
@@ -104,7 +105,7 @@ def _montar(
         return montar_producao_equipamentos(
             db=db,
             numeros={e.nr_convenio for e in etapas_producao if e.modo_operacao is not None},
-            filtro=filtro,
+            filtro=replace(filtro, ano_inicio=None, ano_fim=None) if por_operacao else filtro,
             completo=completo,
             referencia=referencia,
         )
