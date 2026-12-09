@@ -134,8 +134,11 @@ export const documentoSchema = z
   });
 export type DocumentoFormValues = z.infer<typeof documentoSchema>;
 
-/** A justificativa passa a ser obrigatória quando a conclusão não é integral. */
-export function criarConclusaoSchema(exigeJustificativa: boolean) {
+/** A justificativa é obrigatória quando a conclusão não é integral, e a data da inauguração quando ela está prevista. */
+export function criarConclusaoSchema(
+  exigeJustificativa: boolean,
+  exigeInauguracao = false,
+) {
   return z
     .object({
       dataConclusao: z.string().min(1, "Informe a data da conclusão."),
@@ -147,6 +150,14 @@ export function criarConclusaoSchema(exigeJustificativa: boolean) {
         .optional(),
     })
     .superRefine((v, ctx) => {
+      if (exigeInauguracao && !v.dataInauguracao) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["dataInauguracao"],
+          message:
+            "Informe a data da inauguração: ela está prevista e precisa ser confirmada para concluir.",
+        });
+      }
       if (v.dataInauguracao && v.dataConclusao) {
         if (v.dataInauguracao > new Date().toISOString().slice(0, 10)) {
           ctx.addIssue({

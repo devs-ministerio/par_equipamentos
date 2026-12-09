@@ -231,7 +231,7 @@ A avaliação da tela é lida de novo ao abrir o diálogo e invalidada por qualq
 Regra: com o acompanhamento **concluído**, o instrumento inteiro fica travado para edição. A única ação liberada é **reabrir** (com motivo). Isso vale para cadastro, entregas, unidades, cancelamentos, previsões, repasse, eventos, ações e documentos.
 
 
-**Inauguração na conclusão (opcional).** Ela não é obrigatória. A pergunta "precisa de inauguração?" é feita ao registrar a entrega (sim grava a previsão, não grava "dispensada"). Ao concluir, o campo de data só aparece quando a inauguração ainda não aconteceu nem foi dispensada; em branco, nada é criado. Informada, a data vira a inauguração realizada do cronograma (substitui a previsão, na mesma transação) e o cabeçalho passa a mostrar "Inaugurado". Não pode estar no futuro nem depois da conclusão; com inauguração dispensada ou já realizada em outra data, a API recusa. Reabrir não apaga a inauguração. Depois de concluído o instrumento fica travado, então a data só se corrige reabrindo.
+**Inauguração na conclusão.** Com inauguração **prevista**, a data é **obrigatória** para concluir (tela e API recusam sem ela); sem resposta, é opcional; dispensada ou já realizada, o campo nem aparece. A pergunta "precisa de inauguração?" é feita ao registrar a entrega (sim grava a previsão, não grava "dispensada"). Ao concluir, o campo de data só aparece quando a inauguração ainda não aconteceu nem foi dispensada; com previsão pendente não pode ficar em branco, e sem resposta, em branco não cria nada. Informada, a data vira a inauguração realizada do cronograma (substitui a previsão, na mesma transação) e o cabeçalho passa a mostrar "Inaugurado". Não pode estar no futuro nem depois da conclusão; com inauguração dispensada ou já realizada em outra data, a API recusa. Reabrir não apaga a inauguração. Depois de concluído o instrumento fica travado, então a data só se corrige reabrindo.
 
 Formas de confirmar a inauguração: (1) editar o evento de inauguração existente na seção Eventos, preenchendo a data de ocorrência; (2) informar a data ao concluir. A pergunta da entrega só registra previsão ou dispensa.
 
@@ -249,9 +249,12 @@ flowchart TB
     IMP -->|"nenhum item controlado por unidade"| X
     IMP -->|"unidade sem entrega nem cancelamento"| X
     IMP -->|"nenhum"| RES["Resultado calculado pelo sistema<br/>só itens por unidade contam<br/>integral: tudo entregue, nada cancelado<br/>parcial: há entrega e unidade cancelada (justificativa obrigatória)<br/>sem entregas: tudo cancelado (justificativa obrigatória)"]:::regra
-    RES --> INA{"Inauguração do instrumento?<br/>(opcional)"}:::regra
+    RES --> INA{"Inauguração do instrumento?"}:::regra
     INA -->|"dispensada ou já realizada"| SEMCAMPO["Campo de data não aparece"]:::regra
-    INA -->|"previsão pendente ou sem resposta"| CAMPO["Data de inauguração opcional<br/>até hoje e até a data da conclusão"]:::acao
+    INA -->|"previsão pendente"| OBRIG["Data de inauguração obrigatória<br/>até hoje e até a data da conclusão"]:::acao
+    INA -->|"sem resposta"| CAMPO["Data de inauguração opcional<br/>até hoje e até a data da conclusão"]:::acao
+    OBRIG -->|"em branco"| RECUSA["Conclusão recusada: informe a data"]:::regra
+    OBRIG -->|"informada"| REAL
     CAMPO -->|"em branco"| CONF
     CAMPO -->|"informada"| REAL["Registra a inauguração realizada no cronograma<br/>no lugar da previsão, na mesma transação"]:::regra
     SEMCAMPO --> CONF

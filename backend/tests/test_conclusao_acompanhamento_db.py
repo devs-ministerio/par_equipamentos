@@ -492,6 +492,53 @@ def test_inauguracao_em_branco_ao_concluir_nao_cria_evento(db):  # noqa: F811
     assert _inauguracao_ativa(db, c) is None
 
 
+def test_inauguracao_prevista_exige_a_data_ao_concluir_e_nada_e_gravado_sem_ela(db):  # noqa: F811
+    c = _preparar(db)
+    previsao = EventoMarco(
+        instrumento_id=c.inst.id,
+        marco_id=_marco(db, "cronograma_previsao_inauguracao").id,
+        data_prevista=date.today() + timedelta(days=30),
+        autor_id=c.titular.id,
+    )
+    db.add(previsao)
+    db.flush()
+    _entregar_tudo(db, c)
+    with pytest.raises(ValidationError, match="Informe a data da inauguração"):
+        svc.concluir_acompanhamento(
+            nr_convenio=c.inst.nr_convenio, dados=_confirmar("integral"), db=db, usuario=c.titular
+        )
+    # A previsão continua a vigente e o instrumento não foi concluído.
+    assert _inauguracao_ativa(db, c).id == previsao.id
+    assert svc.avaliar_conclusao(nr_convenio=c.inst.nr_convenio, db=db, usuario=c.titular).conclusao is None
+    # Com a data, conclui e a inauguração realizada substitui a previsão.
+    data = date.today() - timedelta(days=1)
+    svc.concluir_acompanhamento(
+        nr_convenio=c.inst.nr_convenio,
+        dados=_confirmar("integral", data_inauguracao=data),
+        db=db,
+        usuario=c.titular,
+    )
+    assert _inauguracao_ativa(db, c).data_ocorrencia == data
+
+
+def test_inauguracao_dispensada_ou_realizada_nao_exige_data_ao_concluir(db):  # noqa: F811
+    c = _preparar(db)
+    _entregar_tudo(db, c)
+    db.add(
+        EventoMarco(
+            instrumento_id=c.inst.id,
+            marco_id=_marco(db, "cronograma_inauguracao_dispensada").id,
+            observacao="Dispensada na entrega",
+            autor_id=c.titular.id,
+        )
+    )
+    db.flush()
+    conclusao = svc.concluir_acompanhamento(
+        nr_convenio=c.inst.nr_convenio, dados=_confirmar("integral"), db=db, usuario=c.titular
+    )
+    assert conclusao.resultado == "integral"
+
+
 def test_inauguracao_futura_ou_depois_da_conclusao_e_recusada_sem_gravar(db):  # noqa: F811
     c = _preparar(db)
     _entregar_tudo(db, c)

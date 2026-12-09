@@ -52,8 +52,12 @@ function JanelaConcluir({
 }) {
   const id = useId();
   const schema = useMemo(
-    () => criarConclusaoSchema(avaliacao.exige_justificativa),
-    [avaliacao.exige_justificativa],
+    () =>
+      criarConclusaoSchema(
+        avaliacao.exige_justificativa,
+        avaliacao.inauguracao.situacao === "prevista",
+      ),
+    [avaliacao.exige_justificativa, avaliacao.inauguracao.situacao],
   );
   const {
     register,
@@ -68,8 +72,9 @@ function JanelaConcluir({
     },
   });
   const bloqueado = avaliacao.impedimentos.length > 0;
-  // Inauguração é opcional e só se informa quando ainda não aconteceu nem foi dispensada.
+  // O campo só aparece quando a inauguração ainda não aconteceu nem foi dispensada; é obrigatório se estiver prevista.
   const pedeInauguracao = pedeInauguracaoDe(avaliacao);
+  const inauguracaoObrigatoria = avaliacao.inauguracao.situacao === "prevista";
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && onFechar()}>
       <DialogContent
@@ -142,7 +147,8 @@ function JanelaConcluir({
             {pedeInauguracao && (
               <div>
                 <label htmlFor={`${id}-inaug`} className="text-[11px]">
-                  Data de inauguração (opcional)
+                  Data de inauguração
+                  {inauguracaoObrigatoria ? "" : " (opcional)"}
                 </label>
                 <input
                   id={`${id}-inaug`}

@@ -113,22 +113,26 @@ describe("conclusão do acompanhamento", () => {
     });
   });
 
-  it("com previsão pendente, a inauguração é opcional e é enviada quando informada", async () => {
-    const chamadas = responder({
-      ...base,
-      resultado: "integral",
-      exige_justificativa: false,
-      inauguracao: {
-        situacao: "prevista",
-        data_realizada: null,
-        data_prevista: "2026-12-10",
-      },
-    });
+  const comPrevisao = {
+    ...base,
+    resultado: "integral" as const,
+    exige_justificativa: false,
+    inauguracao: {
+      situacao: "prevista" as const,
+      data_realizada: null,
+      data_prevista: "2026-12-10",
+    },
+  };
+
+  it("com previsão pendente, a data de inauguração é obrigatória e é enviada quando informada", async () => {
+    const chamadas = responder(comPrevisao);
     montar();
     await userEvent.click(
       await screen.findByRole("button", { name: "Concluir acompanhamento" }),
     );
     expect(screen.getByText(/Previsão: 10\/12\/2026/)).toBeInTheDocument();
+    expect(screen.getByText("Data de inauguração")).toBeInTheDocument();
+    expect(screen.queryByText(/Data de inauguração \(opcional\)/)).toBeNull();
     fireEvent.change(screen.getByLabelText(/Data de inauguração/), {
       target: { value: "2026-11-10" },
     });
@@ -143,6 +147,41 @@ describe("conclusão do acompanhamento", () => {
         data_inauguracao: "2026-11-10",
       });
     });
+  });
+
+  it("com previsão pendente, concluir sem a data é recusado na tela e nada é enviado", async () => {
+    const chamadas = responder(comPrevisao);
+    montar();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Concluir acompanhamento" }),
+    );
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Concluir acompanhamento",
+      }),
+    );
+    expect(
+      await screen.findByText(/Informe a data da inauguração/),
+    ).toBeInTheDocument();
+    expect(chamadas.some((c) => c.method === "POST")).toBe(false);
+  });
+
+  it("sem resposta de inauguração, o campo continua opcional", async () => {
+    responder({
+      ...base,
+      inauguracao: {
+        situacao: "sem_resposta",
+        data_realizada: null,
+        data_prevista: null,
+      },
+    });
+    montar();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Concluir acompanhamento" }),
+    );
+    expect(
+      screen.getByText(/Data de inauguração \(opcional\)/),
+    ).toBeInTheDocument();
   });
 
   it("inauguração depois da conclusão é recusada na tela", async () => {
