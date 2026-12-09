@@ -32,7 +32,8 @@ import type { AvaliacaoConclusao } from "@/services/conclusao-acompanhamento";
 import { ErroCampo, estiloInput } from "./monitoramento-ui";
 
 function pedeInauguracaoDe(avaliacao: AvaliacaoConclusao): boolean {
-  return ["prevista", "sem_resposta"].includes(avaliacao.inauguracao.situacao);
+  // A entrega obriga a responder "precisa de inauguração?": só a prevista ainda pede a data (obrigatória).
+  return avaliacao.inauguracao.situacao === "prevista";
 }
 
 function hoje(): string {
@@ -51,13 +52,10 @@ function JanelaConcluir({
   onFechar: () => void;
 }) {
   const id = useId();
+  const exigeInauguracao = pedeInauguracaoDe(avaliacao);
   const schema = useMemo(
-    () =>
-      criarConclusaoSchema(
-        avaliacao.exige_justificativa,
-        avaliacao.inauguracao.situacao === "prevista",
-      ),
-    [avaliacao.exige_justificativa, avaliacao.inauguracao.situacao],
+    () => criarConclusaoSchema(avaliacao.exige_justificativa, exigeInauguracao),
+    [avaliacao.exige_justificativa, exigeInauguracao],
   );
   const {
     register,
@@ -72,9 +70,8 @@ function JanelaConcluir({
     },
   });
   const bloqueado = avaliacao.impedimentos.length > 0;
-  // O campo só aparece quando a inauguração ainda não aconteceu nem foi dispensada; é obrigatório se estiver prevista.
+  // Só a inauguração prevista pede a data ao concluir, e ela é obrigatória; dispensada e realizada não mostram o campo.
   const pedeInauguracao = pedeInauguracaoDe(avaliacao);
-  const inauguracaoObrigatoria = avaliacao.inauguracao.situacao === "prevista";
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && onFechar()}>
       <DialogContent
@@ -148,7 +145,6 @@ function JanelaConcluir({
               <div>
                 <label htmlFor={`${id}-inaug`} className="text-[11px]">
                   Data de inauguração
-                  {inauguracaoObrigatoria ? "" : " (opcional)"}
                 </label>
                 <input
                   id={`${id}-inaug`}

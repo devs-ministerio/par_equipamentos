@@ -166,7 +166,7 @@ describe("conclusão do acompanhamento", () => {
     expect(chamadas.some((c) => c.method === "POST")).toBe(false);
   });
 
-  it("sem resposta de inauguração, o campo continua opcional", async () => {
+  it("sem resposta de inauguração, o campo não aparece (a entrega já exige a resposta)", async () => {
     responder({
       ...base,
       inauguracao: {
@@ -179,17 +179,11 @@ describe("conclusão do acompanhamento", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Concluir acompanhamento" }),
     );
-    expect(
-      screen.getByText(/Data de inauguração \(opcional\)/),
-    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Data de inauguração/)).toBeNull();
   });
 
   it("inauguração depois da conclusão é recusada na tela", async () => {
-    const chamadas = responder({
-      ...base,
-      resultado: "integral",
-      exige_justificativa: false,
-    });
+    const chamadas = responder(comPrevisao);
     montar();
     await userEvent.click(
       await screen.findByRole("button", { name: "Concluir acompanhamento" }),
