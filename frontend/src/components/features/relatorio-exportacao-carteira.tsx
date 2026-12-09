@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { RecortePainel } from "@/components/common/chips-filtros-ativos";
-import type { FiltroRelatorio } from "@/services/relatorios";
+import type { FiltroRelatorio } from "@/types/relatorios";
 import { RelatorioPreviaExportacao } from "./relatorio-previa-exportacao";
 import {
   ID_EXPORTAR_RELATORIO,

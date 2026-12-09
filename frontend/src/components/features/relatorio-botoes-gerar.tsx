@@ -3,7 +3,7 @@ import { ErrorAlert } from "@/components/common/error-alert";
 import { FileSpreadsheet, FileText, LoaderCircle } from "lucide-react";
 import { mensagemSeguraDoErro } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
-import type { FormatoRelatorio, NivelRelatorio } from "@/services/relatorios";
+import type { FormatoRelatorio, NivelRelatorio } from "@/types/relatorios";
 
 /** Nível (Simplificado/Completo) + botões Excel/Word -- último passo comum
  * aos dois relatórios (Análise de Mérito e Instrumentos e Repasse),

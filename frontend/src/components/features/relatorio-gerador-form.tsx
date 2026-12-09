@@ -9,10 +9,7 @@ import { UF_INFO } from "@/data/geo-reference";
 import { useTerritorio } from "@/hooks/use-territorio";
 import { useGerarRelatorio } from "@/hooks/use-gerar-relatorio";
 import { cn } from "@/lib/utils";
-import {
-  type EscopoRelatorio,
-  type NivelRelatorio,
-} from "@/services/relatorios";
+import type { EscopoRelatorio, NivelRelatorio } from "@/types/relatorios";
 
 const UFS_ORDENADAS = Object.entries(UF_INFO)
   .map(([uf, info]) => ({ uf, nome: info.nome }))

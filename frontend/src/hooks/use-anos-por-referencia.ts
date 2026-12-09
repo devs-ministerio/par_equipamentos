@@ -8,6 +8,12 @@ import {
   type ReferenciaPeriodo,
 } from "@/lib/referencia-periodo-painel";
 
+/** O que `anosDe` lê do instrumento: quem tem só esses dois campos (o convênio da carteira) também serve. */
+export type AlvoDeAnos = Pick<
+  InstrumentoMonitoramentoFiltravel,
+  "nr_convenio" | "ano_instrumento"
+>;
+
 /** Anos de cada instrumento conforme a referência do período (ano do instrumento, operação ou inauguração). */
 export function useAnosPorReferencia(
   referencia: ReferenciaPeriodo,
@@ -34,7 +40,7 @@ export function useAnosPorReferencia(
   }, [referencia, inauguracoes, etapasDeOperacao]);
   const porEvento = referencia !== "ano_instrumento";
   const anosDe = useCallback(
-    (instrumento: InstrumentoMonitoramentoFiltravel) =>
+    (instrumento: AlvoDeAnos) =>
       porEvento
         ? (anosPorInstrumento.get(instrumento.nr_convenio) ?? [])
         : instrumento.ano_instrumento == null

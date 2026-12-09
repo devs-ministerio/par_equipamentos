@@ -10,10 +10,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { useGerarRelatorio } from "@/hooks/use-gerar-relatorio";
 import { consultarPreviaRelatorio } from "@/services/relatorios-previa";
-import {
-  parametrosRelatorio,
-  type FiltroRelatorio,
-} from "@/services/relatorios";
+import type { FiltroRelatorio } from "@/types/relatorios";
+import { parametrosRelatorio } from "@/services/relatorios";
 import { RelatorioExportacaoCarteira } from "./relatorio-exportacao-carteira";
 
 vi.mock("@/hooks/use-gerar-relatorio");

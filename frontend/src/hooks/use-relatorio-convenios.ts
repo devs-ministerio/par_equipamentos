@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useConveniosLista } from "@/hooks/useConveniosLista";
 import { useMonitoramentoInstrumentos } from "@/hooks/useInstrumentosMonitorados";
-import { useMonitoramentoResumo } from "@/hooks/useMonitoramentoResumo";
-import { useAnosPorReferencia } from "@/hooks/use-anos-por-referencia";
+import { useRelatorioPeriodo } from "@/hooks/use-relatorio-periodo";
 import { useDadosOficiaisOpcoes } from "@/hooks/use-dados-oficiais-opcoes";
 import { filtrarDadosOficiais } from "@/lib/filtrar-dados-oficiais";
 import { municipiosDoInstrumento } from "@/lib/municipio-filtro";
@@ -10,7 +9,6 @@ import { opcoesAgrupadas, opcoesUnicas } from "@/lib/relatorio-opcoes";
 import { normalizarTexto } from "@/utils/texto";
 import type { ConvenioUnificado } from "@/types/monitoramento";
 import type { FiltroDadosOficiais } from "@/types/dados-oficiais";
-import type { InstrumentoMonitoramentoFiltravel } from "@/lib/monitoramento-filtros-instrumento";
 import type { useRelatorioInstrumentosFiltros } from "@/hooks/use-relatorio-instrumentos-filtros";
 import type { SituacaoDecodificada } from "@/lib/situacao-relatorio";
 
@@ -47,32 +45,10 @@ export function useRelatorioConvenios(
   );
   const totalConveniosFonte = conveniosQuery.data?.total ?? 0;
 
-  // O período olha o ano do instrumento ou, como no Painel de gestão, o início de operação / a inauguração
-  // prevista. Instrumento sem monitoramento não tem essas datas e fica fora quando a referência é de etapa.
-  const resumo = useMonitoramentoResumo().data;
-  const { anosDe } = useAnosPorReferencia(
+  const { anosDoItem, dentroDoPeriodo } = useRelatorioPeriodo(
     referencia,
-    resumo?.inauguracoes ?? null,
-    resumo?.etapas_por_instrumento ?? null,
-  );
-  const anosDoItem = useCallback(
-    (item: ConvenioUnificado) =>
-      anosDe({
-        nr_convenio: item.numero,
-        ano_instrumento: item.anoInstrumento,
-      } as InstrumentoMonitoramentoFiltravel),
-    [anosDe],
-  );
-  const dentroDoPeriodo = useCallback(
-    (item: ConvenioUnificado) => {
-      if (!anoInicio && !anoFim) return true;
-      return anosDoItem(item).some(
-        (ano) =>
-          (!anoInicio || ano >= Number(anoInicio)) &&
-          (!anoFim || ano <= Number(anoFim)),
-      );
-    },
-    [anoInicio, anoFim, anosDoItem],
+    anoInicio,
+    anoFim,
   );
 
   // Filtro único, cascateando TODOS os campos entre si -- achado ao vivo

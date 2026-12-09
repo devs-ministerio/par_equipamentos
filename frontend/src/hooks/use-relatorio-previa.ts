@@ -4,7 +4,7 @@ import type {
   FiltroRelatorio,
   NivelRelatorio,
   TipoRelatorio,
-} from "@/services/relatorios";
+} from "@/types/relatorios";
 
 export function useRelatorioPrevia(
   tipo: Exclude<TipoRelatorio, "analise_merito">,
