@@ -121,3 +121,49 @@ def test_resumo_brasil_exibe_regioes_e_nao_converte_valor_ausente_em_zero():
     assert quebras[2].titulo == "Por região"
     valores = next(q for q in quebras if q.titulo == "Valor do equipamento")
     assert valores.linhas == [("Planejado", None), ("Entregue", None), ("Cancelado", 0.0)]
+
+
+def _carga_precos_diferentes():
+    from app.services.relatorios_equipamentos_modelo import _Carga
+
+    return _Carga(
+        contextos={},
+        descricoes={},
+        por_familia={},  # preços diferentes no plano: a agregação por família não se aplica
+        por_item={10: 100.0, 11: 250.0},
+        unidades={},
+        selecionadas=set(),
+        completo=False,
+    )
+
+
+def test_entrega_com_precos_diferentes_soma_o_preco_do_item_vinculado():
+    from app.services.relatorios_equipamentos_modelo import _fato_agregado
+
+    unidades = [{"item_id": 10, "data_entrega": None}, {"item_id": 11, "data_entrega": None}]
+    f = _fato_agregado(
+        _carga_precos_diferentes(),
+        lambda **kw: kw,
+        identificador=1,
+        familia="x",
+        quantidade=2,
+        da_familia=unidades,
+        entrega=True,
+    )
+    assert f["valor"] == 350.0
+
+
+def test_planejado_com_precos_diferentes_segue_sem_valor():
+    from app.services.relatorios_equipamentos_modelo import _fato_agregado
+
+    unidades = [{"item_id": 10, "data_entrega": None}]
+    f = _fato_agregado(
+        _carga_precos_diferentes(),
+        lambda **kw: kw,
+        identificador=1,
+        familia="x",
+        quantidade=1,
+        da_familia=unidades,
+        entrega=False,
+    )
+    assert f["valor"] is None
