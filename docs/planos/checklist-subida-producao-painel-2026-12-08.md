@@ -1,6 +1,6 @@
 # Checklist de subida: seção Produção do Painel de gestão (08/12/2026)
 
-Branch `feat/painel-producao`: 87 commits à frente da `master`, 0 atrás. Nada foi enviado ao remoto. Cada passo que grava em produção ou fora do worktree precisa de autorização explícita ("pode gravar", "pode subir").
+PR [#85](https://github.com/devs-ministerio/par_equipamentos/pull/85) (`feat/painel-producao`) aberto contra a `master`, sem conflito. Cada passo que grava em produção ou muda o remoto precisa de autorização explícita ("pode gravar", "pode subir"). Estado em 09/12/2026 no fim do documento.
 
 ## O que sobe
 
@@ -28,10 +28,10 @@ Branch `feat/painel-producao`: 87 commits à frente da `master`, 0 atrás. Nada 
 
 ## Dados (cada gravação com "pode gravar", idealmente com backup recente)
 
-7. [ ] **Habilitações em oncologia**, antes da produção (são elas que definem os estabelecimentos de comparação): `python -m scripts.sincronizar_habilitacoes_onco --referencia AAAAMM` sem `--aplicar` (simulação), depois com `--aplicar --confirmo-host HOST`. Exige o parquet de apoio (`gerar_apoio_habilitacoes_onco.py`).
-8. [ ] **Inauguração dispensada dos mamógrafos concluídos:** `python -m scripts.dispensar_inauguracao_mamografos_concluidos` (simulação) e só então `--aplicar --confirmo-host HOST`. Sem isso, o número de equipamentos em operação fica abaixo do esperado (no clone de homologação a diferença foi de 89 para 114).
+7. [ ] **Habilitações em oncologia**, antes da produção (são elas que definem os estabelecimentos de comparação): `python -m scripts.sincronizar_habilitacoes_onco --referencia AAAAMM` sem `--aplicar` (simulação), depois com `--aplicar --confirmo-host HOST`. O arquivo de apoio já existe (`backend/data/apoio/habilitacoes_onco.parquet`, 388 estabelecimentos, fora do git); **falta definir o mês de referência**, que não vem no arquivo.
+8. [x] ~~Inauguração dispensada dos mamógrafos concluídos~~ — obsoleto: conferido na produção em 09/12, há 0 instrumentos de mamógrafo concluídos sem resposta de inauguração (o ajuste já foi feito). O script `dispensar_inauguracao_mamografos_concluidos.py` não precisa rodar.
 9. [ ] **Secrets no environment Production** do GitHub (são seus): `SISGEO_DADOS_API_BASE_URL`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
-10. [ ] **Primeira carga de produção, manual e supervisionada:** workflow `producao_cnes.yml` por `workflow_dispatch` (~4 min, 4 consultas em paralelo). Conferir a captura `producao_cnes` com status `ok`, a versão da release e `select count(*) from producao_serie`.
+10. [ ] **Primeira carga de produção, manual e supervisionada:** workflow `producao_cnes.yml` por `workflow_dispatch` (~4 min, 4 consultas em paralelo). **Antes**, igualar a última competência das quatro famílias na API (hoje o mamógrafo termina em 08/2026 e as demais em 09/2026). Conferir a captura `producao_cnes` com status `ok`, a versão da release e `select count(*) from producao_serie`.
 11. [ ] Só depois, se desejado, criar a variável `ATUALIZACOES_PRODUCAO_CNES_ATIVAS=true` (liga o cron das 08:00 de Brasília).
 
 ## Conferência final (olhando a tela)
@@ -53,3 +53,11 @@ Branch `feat/painel-producao`: 87 commits à frente da `master`, 0 atrás. Nada 
 
 - Os gráficos de curva e calendário só mostram os valores mês a mês com o mouse; para teclado há apenas o resumo no `aria-label`.
 - Testes de recaptura e Radar (`*_db`) falham com "Banco fora do escopo do clone protegido" no ambiente local; não têm relação com esta entrega.
+
+## Estado em 09/12/2026
+
+- **PR #85:** mesclável; o único check que falhava era formatação do backend (`ruff format`), corrigida e enviada (`afccf16`). Conferir o CI de novo antes do merge.
+- **Banco de produção:** migration atual `e1f2a3b4c5d6`; as três tabelas novas (`habilitacao_onco`, `producao_release`, `producao_serie`) ainda não existem, como esperado. Último backup agendado com sucesso em 09/12 às 00:49 UTC; ainda assim, backup manual antes do release.
+- **Ajustes de dados já feitos na produção (não fazem parte do PR):** inauguração dispensada em 14 aceleradores antigos (3 + 11) e previsões de 3 instrumentos reprogramadas, tudo com registro de auditoria. Aceleradores em operação: 134 (116 inaugurados e 18 dispensados). Diferenças esperadas contra a lista externa de 61: 954390 (entregue, inauguração ainda prevista) e 947527 (1 de 2 aceleradores entregue; a inauguração é por instrumento).
+- **Segundo PR, independente (ainda local):** `fix/conclusao-exige-inauguracao`, sem migration. Com inauguração prevista, a data passa a ser obrigatória ao concluir o acompanhamento. Pode entrar no mesmo release (um só Manual Deploy no Render).
+- **Pendências de decisão:** mês de referência das habilitações; competência final da API de produção; inauguração por unidade/entrega (947527) como plano à parte.
