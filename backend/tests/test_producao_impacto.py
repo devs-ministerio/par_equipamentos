@@ -15,7 +15,9 @@ def _serie(fim="202004", registros=(), sem=()):
 
 
 def test_mensal_soma_fontes_e_preenche_zero_dentro_da_cobertura():
-    s = _serie(registros=[("202001", "a", "SIA", 3), ("202001", "b", "SIH", 2), ("202003", "a", "SIA", 7)], sem=["202002"])
+    s = _serie(
+        registros=[("202001", "a", "SIA", 3), ("202001", "b", "SIH", 2), ("202003", "a", "SIA", 7)], sem=["202002"]
+    )
     assert svc.mensal_da_serie(s) == [5, 0, 7, 0]  # 202004 está na cobertura: zero
 
 

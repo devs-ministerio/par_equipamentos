@@ -49,7 +49,9 @@ class ProtecaoTexto:
         }
         self.padrao = (
             re.compile(
-                r"(?<!\w)(?:" + "|".join(re.escape(nome) for nome in sorted(self.pessoas, key=len, reverse=True)) + r")(?!\w)",
+                r"(?<!\w)(?:"
+                + "|".join(re.escape(nome) for nome in sorted(self.pessoas, key=len, reverse=True))
+                + r")(?!\w)",
                 re.I,
             )
             if self.pessoas

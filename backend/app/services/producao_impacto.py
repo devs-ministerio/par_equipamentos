@@ -102,7 +102,11 @@ def montar_producao(db: Session) -> ProducaoRead:
     return ProducaoRead(
         disponivel=True,
         versao=versao,
-        ultimo_mes_por_familia={f: _ym(max(s.cobertura_fim for (ff, _), s in guardadas.items() if ff == f)) for f in familias if any(ff == f for ff, _ in guardadas)},
+        ultimo_mes_por_familia={
+            f: _ym(max(s.cobertura_fim for (ff, _), s in guardadas.items() if ff == f))
+            for f in familias
+            if any(ff == f for ff, _ in guardadas)
+        },
         series=series,
         controles=controles,
         sem_serie=sem_serie,

@@ -98,7 +98,11 @@ def _ativos(db, inst, codigo):
 def test_so_mamografo_concluido_entregue_e_sem_resposta(db):
     alvo = _instrumento(db)
     com_previsao = _instrumento(db)
-    db.add(EventoMarco(instrumento_id=com_previsao.id, marco_id=_marco(db, MARCO_PREVISAO).id, data_prevista=date(2027, 1, 1)))
+    db.add(
+        EventoMarco(
+            instrumento_id=com_previsao.id, marco_id=_marco(db, MARCO_PREVISAO).id, data_prevista=date(2027, 1, 1)
+        )
+    )
     em_aberto = _instrumento(db, concluido=False)
     sem_entrega = _instrumento(db, entregue=False)
     outra_familia = _instrumento(db, familia="tomografo")

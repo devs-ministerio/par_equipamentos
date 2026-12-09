@@ -102,7 +102,11 @@ def stream_clone(origem: str, destino: str, snapshot: str) -> None:
     env_origem["PGOPTIONS"] = "-c default_transaction_read_only=on"
     env_destino = ambiente_pg(destino)
     # stderr pode conter dado bruto em erro de COPY: vai para arquivos temporários e nunca é impresso.
-    with tempfile.TemporaryFile() as err_dump, tempfile.TemporaryFile() as err_restore, tempfile.TemporaryFile() as err_psql:
+    with (
+        tempfile.TemporaryFile() as err_dump,
+        tempfile.TemporaryFile() as err_restore,
+        tempfile.TemporaryFile() as err_psql,
+    ):
         dump = subprocess.Popen(
             ["pg_dump", "--format=custom", "--no-owner", "--no-privileges", "--snapshot=" + snapshot],
             env=env_origem,
@@ -119,7 +123,15 @@ def stream_clone(origem: str, destino: str, snapshot: str) -> None:
         if dump.stdout:
             dump.stdout.close()
         psql = subprocess.Popen(
-            ["psql", "-X", "-q", "--single-transaction", "-v", "ON_ERROR_STOP=1", "--dbname=" + (make_url(destino).database or "")],
+            [
+                "psql",
+                "-X",
+                "-q",
+                "--single-transaction",
+                "-v",
+                "ON_ERROR_STOP=1",
+                "--dbname=" + (make_url(destino).database or ""),
+            ],
             env=env_destino,
             stdin=subprocess.PIPE,
             stdout=subprocess.DEVNULL,
