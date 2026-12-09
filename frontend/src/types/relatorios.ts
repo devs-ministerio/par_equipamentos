@@ -8,7 +8,8 @@ export type FormatoRelatorio = "xlsx" | "docx";
 // relatório de instrumentos e repasse do relatório de análise de mérito").
 export type TipoMonitorado =
   | "equipamentos_monitorados"
-  | "instrumentos_monitorados";
+  | "instrumentos_monitorados"
+  | "producao_equipamentos";
 export type TipoRelatorio =
   | "instrumentos_repasse"
   | "analise_merito"

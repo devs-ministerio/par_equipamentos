@@ -36,7 +36,12 @@ PeriodoPor = Literal["ano_instrumento", "data_do_evento", "inicio_operacao", "in
 ROTULO_REFERENCIA_ETAPA = {"inicio_operacao": "início de operação", "inauguracao_prevista": "inauguração prevista"}
 TIPOS_COM_REFERENCIA_DE_ETAPA = ("equipamentos_monitorados", "instrumentos_monitorados")
 TipoRelatorio = Literal[
-    "instrumentos_repasse", "analise_merito", "equipamentos_monitorados", "instrumentos_monitorados", "propostas"
+    "instrumentos_repasse",
+    "analise_merito",
+    "equipamentos_monitorados",
+    "instrumentos_monitorados",
+    "propostas",
+    "producao_equipamentos",
 ]
 
 _ROTULO_GRUPO_MARCO = {

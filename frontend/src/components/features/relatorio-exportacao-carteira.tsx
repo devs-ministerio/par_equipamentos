@@ -24,6 +24,7 @@ const TIPOS = {
   propostas: "Propostas",
   instrumentos_monitorados: "Instrumentos",
   equipamentos_monitorados: "Equipamentos",
+  producao_equipamentos: "Produção",
 } as const;
 
 type Visao = keyof typeof TIPOS;
@@ -163,7 +164,9 @@ export function RelatorioExportacaoCarteira({
             filtroBase={
               visao === "propostas"
                 ? { ...filtro, etapa: visao, periodoPor: undefined }
-                : filtro
+                : visao === "producao_equipamentos"
+                  ? { ...filtro, periodoPor: undefined }
+                  : filtro
             }
           />
           <div className="flex justify-end border-t pt-3">

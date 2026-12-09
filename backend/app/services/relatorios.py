@@ -216,7 +216,12 @@ def montar_relatorio(
     filtro.validar_referencia_do_periodo(tipo_relatorio)
     with reservar_geracao_docx() if formato == "docx" else nullcontext():
         try:
-            if tipo_relatorio in ("equipamentos_monitorados", "instrumentos_monitorados", "propostas"):
+            if tipo_relatorio in (
+                "equipamentos_monitorados",
+                "instrumentos_monitorados",
+                "propostas",
+                "producao_equipamentos",
+            ):
                 return _gerar_monitorado(
                     db, formato, nivel, tipo_relatorio, filtro, situacoes_equipamento, fases_instrumento
                 )
