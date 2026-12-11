@@ -164,9 +164,7 @@ export function RelatorioExportacaoCarteira({
             filtroBase={
               visao === "propostas"
                 ? { ...filtro, etapa: visao, periodoPor: undefined }
-                : visao === "producao_equipamentos"
-                  ? { ...filtro, periodoPor: undefined }
-                  : filtro
+                : filtro
             }
           />
           <div className="flex justify-end border-t pt-3">
