@@ -228,7 +228,8 @@ def resumo_com_cancelamentos_por_familia(
             .join(UnidadeEquipamento, UnidadeEquipamento.item_id == ItemPlano.id)
             .join(EntregaEquipamento, EntregaEquipamento.id == UnidadeEquipamento.entrega_id)
             .outerjoin(EquipamentoCatalogo, EquipamentoCatalogo.id == ItemPlano.catalogo_id)
-            .where(ItemPlano.instrumento_id.in_(instrumento_ids), *_ENTREGA_ATIVA)
+            # Mesmo critério do planejado: unidade pendurada em item sem controle (ex.: rendimento) não é equipamento.
+            .where(ItemPlano.instrumento_id.in_(instrumento_ids), ItemPlano.controla_unidade.is_(True), *_ENTREGA_ATIVA)
             .group_by(ItemPlano.instrumento_id, familia)
         ).all()
     }

@@ -10,12 +10,14 @@ from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError as PydanticValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import hash_password
 from app.db.base import engine
 from app.db.models import (
     Convenio,
+    EntregaEquipamento,
     EquipamentoCatalogo,
     EventoMarco,
     InstrumentoEquipamento,
@@ -23,6 +25,7 @@ from app.db.models import (
     ItemPlano,
     MarcoCatalogo,
     RenemItem,
+    UnidadeEquipamento,
     User,
     UserRole,
 )
@@ -319,6 +322,27 @@ def test_resumo_planejado_x_entregue_por_familia(db):
     db.flush()
     svc.registrar_entrega(nr_convenio=c.inst.nr_convenio, dados=_dados(_item(c.dois, 1)), db=db, usuario=c.titular)
     assert (c.inst.id, mamografo.nome, 2, 1) in repo.resumo_por_instrumento_e_familia(db, {c.inst.id})
+
+
+def test_resumo_nao_conta_unidade_de_item_sem_controle_por_unidade(db):
+    """775501: unidade pendurada na linha de rendimento (sem controle) não pode somar ao entregue do painel."""
+    from app.repositories import itens_equipamento as repo
+
+    c = Cenario(db)
+    familia = EquipamentoCatalogo(codigo=f"fam{uuid4().hex[:6]}", nome=f"Familia {uuid4().hex[:6]}")
+    db.add(familia)
+    db.flush()
+    c.um.catalogo_id = familia.id
+    rendimento = c._item(db, db.get(Convenio, c.um.convenio_id), "Rendimento", 1, False)
+    rendimento.catalogo_id = familia.id
+    rendimento.tipo_lancamento = "rendimento_aplicacao"
+    db.flush()
+    svc.registrar_entrega(nr_convenio=c.inst.nr_convenio, dados=_dados(_item(c.um, 1)), db=db, usuario=c.titular)
+    entrega = db.scalars(select(EntregaEquipamento).where(EntregaEquipamento.instrumento_id == c.inst.id)).one()
+    db.add(UnidadeEquipamento(item_id=rendimento.id, entrega_id=entrega.id, ordem=1))
+    db.flush()
+    linhas = [(f, p, e) for i, f, p, e in repo.resumo_por_instrumento_e_familia(db, {c.inst.id}) if f == familia.nome]
+    assert linhas == [(familia.nome, 1, 1)]
 
 
 def test_relatorio_de_instrumentos_traz_entregues_por_familia_do_convenio(db):
