@@ -30,6 +30,8 @@ def carteira_monitorada(monkeypatch):
             return cls(2026, 10, 19)
 
     monkeypatch.setattr(monitoramento_instrumentos, "date", Relogio)
+    # O teto de produção é maior; a fixture cria 501 para exercitar o mecanismo do teto.
+    monkeypatch.setattr(monitoramento_instrumentos, "LIMITE_MONITORAMENTO_RELATORIO", 500)
     with SessionLocal() as db:
         instrumentos = criar_monitorados_limite(db)
         try:
