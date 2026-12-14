@@ -17,6 +17,7 @@ from app.services.producao_variacao import (
 from app.services.relatorios_filtro import FiltroRelatorio
 from app.services.relatorios_modelo import Celula, RelatorioMonitorado, Tabela, cabecalho, descrever_filtros
 
+ANO_TOTAL = 2026
 FONTE = "SISGEO · CNES · Produção ambulatorial (procedimentos associados)"
 ROTULO_FAMILIA = {
     "acelerador_linear": "Acelerador Linear",
@@ -43,6 +44,7 @@ COLUNAS = (
     "Média Mensal Antes",
     "Média Mensal Depois",
     "Variação Bruta (%)",
+    f"Produção Total {ANO_TOTAL}",
     "Situação",
     "Observação",
 )
@@ -50,7 +52,12 @@ LEGENDA = (
     ("Média Mensal Antes", f"Média dos {MESES_ANTES} meses anteriores à entrega (ou à parada, na retomada)."),
     ("Média Mensal Depois", f"Média dos {HORIZONTE_PADRAO} meses seguintes à entrega, sem contar o mês da entrega."),
     ("Variação Bruta (%)", "Depois ÷ antes − 1, sem comparação com estabelecimentos semelhantes."),
+    (
+        f"Produção Total {ANO_TOTAL}",
+        f"Soma dos procedimentos associados do CNES em {ANO_TOTAL}, nos meses já carregados (o último ainda pode estar incompleto).",
+    ),
     ("Frequência", "Procedimento associado ao equipamento, não o uso do aparelho."),
+    ("Sem série", "Entrega do recorte cujo CNES não tem produção carregada; por isso não há variação a calcular."),
 )
 COLUNAS_SEM_SERIE = (
     "Instrumento",
@@ -70,6 +77,12 @@ def _mes(inicio: str, i: int) -> str:
     return f"{total // 12}-{total % 12 + 1:02d}"
 
 
+def _total_no_ano(inicio: str, mensal: list[int]) -> int | None:
+    """Soma dos meses de ANO_TOTAL; sem nenhum mês carregado nesse ano, não há total."""
+    valores = [v for i, v in enumerate(mensal) if _mes(inicio, i).startswith(f"{ANO_TOTAL}-")]
+    return sum(valores) if valores else None
+
+
 def _passa(filtro: FiltroRelatorio, numeros: set[str], familia: str, instrumento: str, entrega: str) -> bool:
     if instrumento not in numeros or not entrega_no_periodo(entrega):
         return False
@@ -84,7 +97,7 @@ def _passa(filtro: FiltroRelatorio, numeros: set[str], familia: str, instrumento
     return True
 
 
-def _linha(s: SerieProducaoRead) -> tuple[Celula, ...]:
+def _linha(s: SerieProducaoRead, total_ano: int | None) -> tuple[Celula, ...]:
     v = calcular_variacao(s.inicio, s.entrega, s.mensal)
     observacao = "Retomada após parada" if v.retomada else None
     return (
@@ -99,6 +112,7 @@ def _linha(s: SerieProducaoRead) -> tuple[Celula, ...]:
         None if v.media_antes is None else round(v.media_antes, 1),
         None if v.media_depois is None else round(v.media_depois, 1),
         None if v.variacao_pct is None else round(v.variacao_pct, 1),
+        total_ano,
         ROTULO_SITUACAO[v.situacao],
         observacao,
     )
@@ -127,10 +141,16 @@ def _resumo(series: list[SerieProducaoRead]) -> tuple[Tabela, tuple[tuple[str, C
 
 
 def montar_producao_equipamentos(
-    *, db: Session, numeros: set[str], filtro: FiltroRelatorio, completo: bool, referencia: date
+    *, db: Session, numeros: set[str], filtro: FiltroRelatorio, referencia: date
 ) -> RelatorioMonitorado:
     producao = montar_producao(db)
     # O último mês carregado ainda decai (processamento incompleto): como no Painel, vale até o penúltimo.
+    # O total do ano usa todos os meses carregados; só a variação descarta o último.
+    totais = {
+        s.id: _total_no_ano(s.inicio, s.mensal)
+        for s in producao.series
+        if _passa(filtro, numeros, s.familia, s.instrumento, s.entrega)
+    }
     series = [
         s.model_copy(update={"mensal": s.mensal[:-1]})
         for s in producao.series
@@ -159,24 +179,24 @@ def montar_producao_equipamentos(
             ],
         )
     ]
-    if completo:
-        abas.insert(
-            0,
-            Tabela(
-                "Série mensal",
-                COLUNAS_MENSAL,
-                [
-                    (s.instrumento, ROTULO_FAMILIA.get(s.familia, s.familia), _mes(s.inicio, i), v)
-                    for s in series
-                    for i, v in enumerate(s.mensal)
-                ],
-            ),
-        )
+    # Produção só tem o nível completo: a série mensal sempre acompanha o relatório.
+    abas.insert(
+        0,
+        Tabela(
+            "Série mensal",
+            COLUNAS_MENSAL,
+            [
+                (s.instrumento, ROTULO_FAMILIA.get(s.familia, s.familia), _mes(s.inicio, i), v)
+                for s in series
+                for i, v in enumerate(s.mensal)
+            ],
+        ),
+    )
     aviso = () if producao.disponivel else ("Produção ainda não carregada: nenhuma release vigente.",)
     return RelatorioMonitorado(
         "Produção",
         COLUNAS,
-        [_linha(s) for s in series],
+        [_linha(s, totais[s.id]) for s in series],
         len(series),
         "entregas",
         aviso,

@@ -44,12 +44,11 @@ def producao(monkeypatch):
     monkeypatch.setattr(modelo, "montar_producao", lambda db: dados)
 
 
-def _montar(filtro: FiltroRelatorio, numeros: set[str], completo: bool = False):
+def _montar(filtro: FiltroRelatorio, numeros: set[str]):
     return modelo.montar_producao_equipamentos(
         db=MagicMock(spec=Session),
         numeros=numeros,
         filtro=filtro,
-        completo=completo,
         referencia=date(2026, 12, 9),
     )
 
@@ -57,7 +56,7 @@ def _montar(filtro: FiltroRelatorio, numeros: set[str], completo: bool = False):
 def test_recorte_por_instrumento_periodo_de_entrega_e_equipamento(producao):
     r = _montar(FiltroRelatorio(escopo="brasil", equipamento="Acelerador Linear"), {"A", "B", "D"})
     assert [linha[0] for linha in r.linhas] == ["A"]  # B é PET-CT, C fora do recorte, D entregue antes de 2022
-    assert r.linhas[0][10] == 50.0 and r.linhas[0][11] == "Calculada"
+    assert r.linhas[0][10] == 50.0 and r.linhas[0][12] == "Calculada"
     assert len(r.abas[-1].linhas) == 1  # sem série
 
 
@@ -65,12 +64,35 @@ def test_ano_isolado_filtra_a_entrega(producao):
     assert _montar(FiltroRelatorio(escopo="brasil", ano_inicio=2024), {"A"}).linhas == []
 
 
-@pytest.mark.parametrize("formato", ["xlsx", "docx"])
-@pytest.mark.parametrize("nivel", ["simplificado", "completo"])
-def test_exporta_nos_dois_formatos(producao, formato, nivel):
-    r = _montar(FiltroRelatorio(escopo="brasil"), {"A", "B"}, completo=nivel == "completo")
-    assert gerar_monitorados(r, formato=formato, recorte="Brasil", nivel=nivel)[:2] == b"PK"
-    assert any(a.titulo == "Série mensal" for a in r.abas) == (nivel == "completo")
+def test_exporta_em_excel_com_serie_mensal(producao):
+    r = _montar(FiltroRelatorio(escopo="brasil"), {"A", "B"})
+    assert gerar_monitorados(r, formato="xlsx", recorte="Brasil", nivel="completo")[:2] == b"PK"
+    assert any(a.titulo == "Série mensal" for a in r.abas)
+
+
+def test_producao_total_do_ano_soma_so_os_meses_de_2026(producao, monkeypatch):
+    serie = _serie("E").model_copy(update={"inicio": "2025-11", "mensal": [5, 5] + [10] * 12})  # 2025-11 a 2026-12
+    sem_2026 = _serie("F")  # termina em 2024: sem mês de 2026
+    monkeypatch.setattr(
+        modelo, "montar_producao", lambda db: ProducaoRead(disponivel=True, series=[serie, sem_2026], sem_serie=[])
+    )
+    r = _montar(FiltroRelatorio(escopo="brasil"), {"E", "F"})
+    ix = r.colunas.index("Produção Total 2026")
+    assert [(linha[0], linha[ix]) for linha in r.linhas] == [("E", 120), ("F", None)]  # o último mês conta no total
+
+
+def test_word_de_producao_e_recusado():
+    from app.domain_errors import ValidationError
+    from app.services.relatorios import montar_relatorio
+
+    with pytest.raises(ValidationError, match="só existe em Excel"):
+        montar_relatorio(
+            db=MagicMock(spec=Session),
+            formato="docx",
+            nivel="completo",
+            tipo_relatorio="producao_equipamentos",
+            filtro=FiltroRelatorio(escopo="brasil"),
+        )
 
 
 def test_descarta_o_ultimo_mes_como_o_painel(producao):

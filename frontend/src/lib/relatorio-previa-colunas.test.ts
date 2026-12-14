@@ -46,4 +46,25 @@ describe("reduzirColunasDaPrevia", () => {
       }).colunas,
     ).toEqual(poucas);
   });
+
+  it("Produção mostra o total de 2026 entre as colunas-chave", () => {
+    const todas = [
+      "Instrumento",
+      "CNES",
+      "Estabelecimento de Saúde",
+      "UF",
+      "Equipamento",
+      "Mês da Entrega",
+      "Variação Bruta (%)",
+      "Produção Total 2026",
+      "Situação",
+      "Observação",
+    ];
+    const r = reduzirColunasDaPrevia("producao_equipamentos", {
+      colunas: todas,
+      linhas: [todas.map((_, i) => `v${i}`)],
+    });
+    expect(r.colunas).toContain("Produção Total 2026");
+    expect(r.colunas).not.toContain("CNES");
+  });
 });

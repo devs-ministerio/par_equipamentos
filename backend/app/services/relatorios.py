@@ -214,6 +214,10 @@ def montar_relatorio(
             "cobertura/déficit é calculada por macrorregião/município. Escolha outro escopo."
         )
     filtro.validar_referencia_do_periodo(tipo_relatorio)
+    if tipo_relatorio == "producao_equipamentos":
+        if formato == "docx":
+            raise ValidationError("O relatório de Produção só existe em Excel.")
+        nivel = "completo"
     with reservar_geracao_docx() if formato == "docx" else nullcontext():
         try:
             if tipo_relatorio in (

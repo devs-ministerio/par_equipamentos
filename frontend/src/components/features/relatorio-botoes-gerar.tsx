@@ -18,6 +18,7 @@ export function RelatorioBotoesGerar({
   contexto,
   emDialogo = false,
   desabilitarSimplificado = false,
+  ocultarWord = false,
 }: {
   nivel: NivelRelatorio;
   onNivelChange: (nivel: NivelRelatorio) => void;
@@ -30,6 +31,7 @@ export function RelatorioBotoesGerar({
   contexto?: string;
   emDialogo?: boolean;
   desabilitarSimplificado?: boolean;
+  ocultarWord?: boolean;
 }) {
   return (
     <section
@@ -94,19 +96,21 @@ export function RelatorioBotoesGerar({
             )}
             {gerando === "xlsx" ? "Preparando Excel…" : "Baixar Excel"}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!podeGerar || gerando !== null}
-            onClick={() => onGerar("docx")}
-          >
-            {gerando === "docx" ? (
-              <LoaderCircle aria-hidden="true" className="animate-spin" />
-            ) : (
-              <FileText aria-hidden="true" />
-            )}
-            {gerando === "docx" ? "Preparando Word…" : "Baixar Word"}
-          </Button>
+          {!ocultarWord && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!podeGerar || gerando !== null}
+              onClick={() => onGerar("docx")}
+            >
+              {gerando === "docx" ? (
+                <LoaderCircle aria-hidden="true" className="animate-spin" />
+              ) : (
+                <FileText aria-hidden="true" />
+              )}
+              {gerando === "docx" ? "Preparando Word…" : "Baixar Word"}
+            </Button>
+          )}
         </div>
       </div>
 

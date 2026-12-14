@@ -69,7 +69,9 @@ export function RelatorioPreviaExportacao({
   const fasePrincipal =
     filtroBase.situacaoOrigem === "monitoramento" && filtroBase.situacao;
   const [nivelSelecionado, setNivel] = useState<NivelRelatorio>("simplificado");
-  const soCompleto = instrumentos || tipo === "propostas";
+  const producao = tipo === "producao_equipamentos";
+  // Produção só existe em Excel e no nível completo.
+  const soCompleto = instrumentos || tipo === "propostas" || producao;
   const nivel = soCompleto ? "completo" : nivelSelecionado;
   const [situacoes, setSituacoes] = useState<SituacaoEquipamento[] | null>(
     null,
@@ -178,6 +180,7 @@ export function RelatorioPreviaExportacao({
       <RelatorioBotoesGerar
         emDialogo
         desabilitarSimplificado={soCompleto}
+        ocultarWord={producao}
         nivel={nivel}
         onNivelChange={(novo) => {
           setNivel(novo);
