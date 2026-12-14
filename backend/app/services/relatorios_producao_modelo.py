@@ -44,7 +44,7 @@ COLUNAS = (
     "Média Mensal Antes",
     "Média Mensal Depois",
     "Variação Bruta (%)",
-    f"Produção Total {ANO_TOTAL}",
+    f"Produção {ANO_TOTAL}",
     "Situação",
     "Observação",
 )
@@ -53,7 +53,7 @@ LEGENDA = (
     ("Média Mensal Depois", f"Média dos {HORIZONTE_PADRAO} meses seguintes à entrega, sem contar o mês da entrega."),
     ("Variação Bruta (%)", "Depois ÷ antes − 1, sem comparação com estabelecimentos semelhantes."),
     (
-        f"Produção Total {ANO_TOTAL}",
+        f"Produção {ANO_TOTAL}",
         f"Soma dos procedimentos associados do CNES em {ANO_TOTAL}, nos meses já carregados (o último ainda pode estar incompleto).",
     ),
     ("Frequência", "Procedimento associado ao equipamento, não o uso do aparelho."),

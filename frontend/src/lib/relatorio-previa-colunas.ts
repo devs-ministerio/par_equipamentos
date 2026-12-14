@@ -30,7 +30,7 @@ const COLUNAS_CHAVE: Partial<Record<TipoRelatorio, readonly string[]>> = {
     "Equipamento",
     "Mês da Entrega",
     "Variação Bruta (%)",
-    "Produção Total 2026",
+    "Produção 2026",
     "Situação",
   ],
   propostas: [

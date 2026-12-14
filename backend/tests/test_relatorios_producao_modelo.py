@@ -77,7 +77,7 @@ def test_producao_total_do_ano_soma_so_os_meses_de_2026(producao, monkeypatch):
         modelo, "montar_producao", lambda db: ProducaoRead(disponivel=True, series=[serie, sem_2026], sem_serie=[])
     )
     r = _montar(FiltroRelatorio(escopo="brasil"), {"E", "F"})
-    ix = r.colunas.index("Produção Total 2026")
+    ix = r.colunas.index("Produção 2026")
     assert [(linha[0], linha[ix]) for linha in r.linhas] == [("E", 120), ("F", None)]  # o último mês conta no total
 
 

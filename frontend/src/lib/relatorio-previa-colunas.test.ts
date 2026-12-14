@@ -56,7 +56,7 @@ describe("reduzirColunasDaPrevia", () => {
       "Equipamento",
       "Mês da Entrega",
       "Variação Bruta (%)",
-      "Produção Total 2026",
+      "Produção 2026",
       "Situação",
       "Observação",
     ];
@@ -64,7 +64,7 @@ describe("reduzirColunasDaPrevia", () => {
       colunas: todas,
       linhas: [todas.map((_, i) => `v${i}`)],
     });
-    expect(r.colunas).toContain("Produção Total 2026");
+    expect(r.colunas).toContain("Produção 2026");
     expect(r.colunas).not.toContain("CNES");
   });
 });
