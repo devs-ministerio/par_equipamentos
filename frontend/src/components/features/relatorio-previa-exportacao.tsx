@@ -72,14 +72,23 @@ export function RelatorioPreviaExportacao({
   );
   const [fases, setFases] = useState<FaseAcompanhamento[] | null>(null);
   const [pagina, setPagina] = useState(1);
+  // Ano por início de operação só traz equipamento em operação (a API ignora a escolha de situação).
+  const somenteEmOperacao =
+    equipamentos &&
+    filtroBase.periodoPor === "inicio_operacao" &&
+    (filtroBase.anoInicio !== undefined || filtroBase.anoFim !== undefined);
   const filtro: FiltroRelatorio = {
     ...filtroBase,
-    situacoesEquipamento: equipamentos ? (situacoes ?? undefined) : undefined,
+    situacoesEquipamento: equipamentos
+      ? somenteEmOperacao
+        ? ["em_operacao"]
+        : (situacoes ?? undefined)
+      : undefined,
     fasesInstrumento:
       instrumentos && !fasePrincipal ? (fases ?? undefined) : undefined,
   };
   const semSelecao =
-    (equipamentos && situacoes?.length === 0) ||
+    (equipamentos && !somenteEmOperacao && situacoes?.length === 0) ||
     (instrumentos && !fasePrincipal && fases?.length === 0);
   const previa = useRelatorioPrevia(tipo, nivel, filtro, pagina, !semSelecao);
   const exportacao = useGerarRelatorio(tipo);
@@ -90,6 +99,7 @@ export function RelatorioPreviaExportacao({
       {(equipamentos || (instrumentos && !fasePrincipal)) && (
         <RelatorioMonitoradosFiltros
           equipamentos={equipamentos}
+          somenteEmOperacao={somenteEmOperacao}
           selecionadas={situacoes}
           fases={fases}
           onSituacoesChange={(valor) => {
