@@ -179,8 +179,8 @@ def test_word_equipamentos_completo_agrupa_registros_por_instrumento():
     assert [p.text for p in titulos] == ["Convênio - 100", "Convênio - 200"]
     assert all(p.style and p.style.font.bold for p in titulos)
     formulario = doc.tables[1]
-    assert [c.text for c in formulario.rows[0].cells] == ["Campo", "Informação"]
-    cadastro = {r.cells[0].text: r.cells[1].text for r in formulario.rows[1:] if len(r._tr.tc_lst) == 2}
+    assert "Campo" not in [c.text for c in formulario.rows[0].cells]
+    cadastro = {r.cells[0].text: r.cells[1].text for r in formulario.rows if len(r._tr.tc_lst) == 2}
     assert cadastro["CNES"] == "0030001"
     assert cadastro["Nº do Processo"] == "12345" and cadastro["Fim da Vigência"] == "31/12/2026"
     espaco = formulario._tbl.getnext()
@@ -254,8 +254,8 @@ def test_word_instrumentos_completo_preserva_os_campos_em_fichas():
     assert len(doc.tables) == 5
     for ficha, equipamentos, linha in zip(doc.tables[1::2], doc.tables[2::2], linhas, strict=True):
         assert ficha.autofit is False and len(ficha.columns) == 2
-        assert [c.text for c in ficha.rows[0].cells] == ["Campo", "Informação"]
-        secoes = [row for row in ficha.rows[1:] if len(row._tr.tc_lst) == 1]
+        assert "Campo" not in [c.text for c in ficha.rows[0].cells]
+        secoes = [row for row in ficha.rows if len(row._tr.tc_lst) == 1]
         assert [r.cells[0].text for r in secoes] == [
             "Estabelecimento",
             "Instrumento",

@@ -21,4 +21,5 @@ def montar_ficha(titulo: str, registro: dict[str, str], secoes: Sequence[tuple[s
         pesos_colunas=(4.3, 5.7),
         linhas_de_secao=frozenset(titulos),
         mesclas={i + 1: (0, 1) for i in titulos},
+        sem_cabecalho=True,
     )

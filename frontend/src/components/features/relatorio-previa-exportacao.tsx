@@ -6,6 +6,7 @@ import { mensagemSeguraDoErro } from "@/lib/api-error";
 import type { FaseAcompanhamento } from "@/lib/fases-acompanhamento";
 import { useGerarRelatorio } from "@/hooks/use-gerar-relatorio";
 import { useRelatorioPrevia } from "@/hooks/use-relatorio-previa";
+import { reduzirColunasDaPrevia } from "@/lib/relatorio-previa-colunas";
 import {
   LIMITE_PREVIA_RELATORIO,
   type PreviaRelatorio,
@@ -19,7 +20,10 @@ import type {
 import { RelatorioBotoesGerar } from "./relatorio-botoes-gerar";
 import { RelatorioMonitoradosFiltros } from "./relatorio-monitorados-filtros";
 
-function tabela({ colunas, linhas }: PreviaRelatorio) {
+function tabela({
+  colunas,
+  linhas,
+}: Pick<PreviaRelatorio, "colunas" | "linhas">) {
   return (
     <div
       className="max-w-full overflow-x-auto"
@@ -27,7 +31,7 @@ function tabela({ colunas, linhas }: PreviaRelatorio) {
       aria-label="Registros do relatório"
       tabIndex={0}
     >
-      <table className="w-full min-w-max text-left text-sm">
+      <table className="w-full text-left text-sm">
         <thead className="bg-muted/60">
           <tr>
             {colunas.map((coluna) => (
@@ -93,6 +97,7 @@ export function RelatorioPreviaExportacao({
   const previa = useRelatorioPrevia(tipo, nivel, filtro, pagina, !semSelecao);
   const exportacao = useGerarRelatorio(tipo);
   const dados = previa.data;
+  const reduzida = dados && reduzirColunasDaPrevia(tipo, dados);
 
   return (
     <>
@@ -147,6 +152,9 @@ export function RelatorioPreviaExportacao({
             Prévia{" "}
             <span className="text-sm font-medium text-muted-foreground">
               {dados.total.toLocaleString("pt-BR")} {dados.unidade}
+              {reduzida && reduzida.colunas.length < reduzida.totalColunas
+                ? ` · ${reduzida.colunas.length} de ${reduzida.totalColunas} colunas`
+                : ""}
             </span>
           </h2>
           {dados.total_linhas === 0 ? (
@@ -155,7 +163,7 @@ export function RelatorioPreviaExportacao({
             </p>
           ) : (
             <>
-              {tabela(dados)}
+              {reduzida && tabela(reduzida)}
               <Pagination
                 page={pagina}
                 pageSize={LIMITE_PREVIA_RELATORIO}
