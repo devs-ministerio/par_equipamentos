@@ -7,6 +7,7 @@ import pytest
 from app.domain_errors import ValidationError
 from app.schemas_monitoramento import EtapasInstrumentoRead, UnidadesEntreguesRead
 from app.services.relatorios_filtro import FiltroRelatorio
+from app.services.relatorios_monitorados import situacoes_do_recorte
 from app.services.relatorios_periodo_etapa import anos_da_referencia, no_periodo
 
 
@@ -97,3 +98,17 @@ def test_titulo_e_referencia_aceitam_limite_unico() -> None:
     assert filtro.titulo() == "Brasil -- 2023 em diante (início de operação)"
     assert filtro.periodo_referencia() == "2023 em diante (início de operação)"
     assert FiltroRelatorio(escopo="brasil", ano_fim=2024).periodo_referencia() == "até 2024"
+
+
+def test_ano_por_inicio_de_operacao_so_traz_equipamento_em_operacao() -> None:
+    # Instrumento com 1 acelerador em operação e outro planejado: o planejado não entra no recorte por operação.
+    por_operacao = FiltroRelatorio(escopo="brasil", ano_inicio=2023, ano_fim=2026, periodo_por="inicio_operacao")
+    assert situacoes_do_recorte(por_operacao, ()) == ("em_operacao",)
+    assert situacoes_do_recorte(por_operacao, ("planejado", "entregue")) == ("em_operacao",)
+
+
+def test_sem_ano_ou_por_outra_referencia_mantem_as_situacoes_escolhidas() -> None:
+    sem_ano = FiltroRelatorio(escopo="brasil", periodo_por="inicio_operacao")
+    por_instrumento = FiltroRelatorio(escopo="brasil", ano_inicio=2023, periodo_por="ano_instrumento")
+    assert situacoes_do_recorte(sem_ano, ("planejado",)) == ("planejado",)
+    assert situacoes_do_recorte(por_instrumento, ()) == ()
