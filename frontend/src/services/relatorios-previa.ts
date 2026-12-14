@@ -16,7 +16,7 @@ const previaSchema = z.object({
 });
 
 export type PreviaRelatorio = z.infer<typeof previaSchema>;
-export const LIMITE_PREVIA_RELATORIO = 5;
+export const LIMITE_PREVIA_RELATORIO = 8;
 
 export function consultarPreviaRelatorio(
   tipo: Exclude<TipoRelatorio, "analise_merito">,
