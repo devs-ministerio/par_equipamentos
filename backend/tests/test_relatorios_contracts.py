@@ -51,9 +51,7 @@ def test_gerar_relatorio_xlsx_brasil_default_e_instrumentos_repasse(headers_aute
 
     assert response.status_code == 200
     assert response.headers["content-type"] == ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    assert (
-        'filename="instrumentos_repasse_brasil_simplificado.xlsx"' in response.headers["content-disposition"]
-    )
+    assert 'filename="instrumentos_repasse_brasil_simplificado.xlsx"' in response.headers["content-disposition"]
     assert len(response.content) > 0
 
 
