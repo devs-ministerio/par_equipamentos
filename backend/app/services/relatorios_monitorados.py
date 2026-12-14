@@ -115,7 +115,6 @@ def _montar(
             db=db,
             numeros={e.nr_convenio for e in etapas_producao if e.modo_operacao is not None},
             filtro=replace(filtro, ano_inicio=None, ano_fim=None) if por_operacao else filtro,
-            completo=completo,
             referencia=referencia,
         )
     equipamentos = tipo == "equipamentos_monitorados"

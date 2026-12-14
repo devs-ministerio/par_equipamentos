@@ -23,6 +23,16 @@ const COLUNAS_CHAVE: Partial<Record<TipoRelatorio, readonly string[]>> = {
     "Valor Global",
     "Data de Inauguração",
   ],
+  producao_equipamentos: [
+    "Instrumento",
+    "Estabelecimento de Saúde",
+    "UF",
+    "Equipamento",
+    "Mês da Entrega",
+    "Variação Bruta (%)",
+    "Produção 2026",
+    "Situação",
+  ],
   propostas: [
     "Proponente",
     "Município",
