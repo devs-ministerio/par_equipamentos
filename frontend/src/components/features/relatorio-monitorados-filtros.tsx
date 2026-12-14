@@ -20,11 +20,13 @@ function ListaFiltro<T extends string>({
   opcoes,
   selecionadas,
   onChange,
+  desabilitado = false,
 }: {
   rotulo: string;
   opcoes: ReadonlyArray<readonly [T, string]>;
   selecionadas: T[] | null;
   onChange: (valores: T[] | null) => void;
+  desabilitado?: boolean;
 }) {
   const todasSelecionadas = selecionadas === null;
   const total = opcoes.length;
@@ -33,7 +35,10 @@ function ListaFiltro<T extends string>({
   );
 
   return (
-    <fieldset className="min-w-0">
+    <fieldset
+      className="min-w-0 disabled:opacity-60 [&_label]:disabled:cursor-not-allowed"
+      disabled={desabilitado}
+    >
       <legend className="mb-2 text-sm font-semibold">{rotulo}</legend>
       <div className="rounded-xl border border-border">
         <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-t-xl border-b bg-muted/50 px-3 py-2 text-sm font-medium">
@@ -92,8 +97,10 @@ export function RelatorioMonitoradosFiltros({
   fases,
   onSituacoesChange,
   onFasesChange,
+  somenteEmOperacao = false,
 }: {
   equipamentos: boolean;
+  somenteEmOperacao?: boolean;
   selecionadas: SituacaoEquipamento[] | null;
   fases: FaseAcompanhamento[] | null;
   onSituacoesChange: (valor: SituacaoEquipamento[] | null) => void;
@@ -103,8 +110,9 @@ export function RelatorioMonitoradosFiltros({
     <ListaFiltro
       rotulo="Situação do equipamento"
       opcoes={SITUACOES}
-      selecionadas={selecionadas}
+      selecionadas={somenteEmOperacao ? ["em_operacao"] : selecionadas}
       onChange={onSituacoesChange}
+      desabilitado={somenteEmOperacao}
     />
   ) : (
     <ListaFiltro

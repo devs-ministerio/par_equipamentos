@@ -40,6 +40,15 @@ def montar_relatorio_monitorado(
         raise ValidationError("O recorte excede o limite seguro. Refine os filtros e tente novamente.") from exc
 
 
+def situacoes_do_recorte(
+    filtro: FiltroRelatorio, situacoes: tuple[SituacaoEquipamento, ...]
+) -> tuple[SituacaoEquipamento, ...]:
+    """Ano por início de operação só vale para equipamento em operação: planejado de instrumento já entregue fica fora."""
+    if filtro.periodo_por == "inicio_operacao" and (filtro.ano_inicio is not None or filtro.ano_fim is not None):
+        return ("em_operacao",)
+    return situacoes
+
+
 def _recorte_monitorado(
     db: Session, filtro: FiltroRelatorio, *, equipamentos: bool, fases: tuple[FaseAcompanhamento, ...]
 ) -> list[InstrumentoComFase]:
@@ -130,7 +139,7 @@ def _montar(
         recorte=recorte,
         etapas=etapas,
         filtro=filtro,
-        situacoes=situacoes,
+        situacoes=situacoes_do_recorte(filtro, situacoes),
         completo=completo,
         referencia=referencia,
     )
