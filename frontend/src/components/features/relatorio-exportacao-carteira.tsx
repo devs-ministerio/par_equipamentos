@@ -133,7 +133,7 @@ export function RelatorioExportacaoCarteira({
       {visao && (
         <DialogContent
           showCloseButton={false}
-          className="max-h-[85dvh] overflow-y-auto p-5 sm:max-w-3xl"
+          className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden p-5 sm:max-w-5xl"
         >
           <DialogHeader className="flex-row flex-wrap items-center justify-between gap-x-4">
             <div className="flex min-w-0 flex-col gap-2">
@@ -158,15 +158,17 @@ export function RelatorioExportacaoCarteira({
               </ul>
             )}
           </DialogHeader>
-          <RelatorioPreviaExportacao
-            key={sessao}
-            tipo={visao}
-            filtroBase={
-              visao === "propostas"
-                ? { ...filtro, etapa: visao, periodoPor: undefined }
-                : filtro
-            }
-          />
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <RelatorioPreviaExportacao
+              key={sessao}
+              tipo={visao}
+              filtroBase={
+                visao === "propostas"
+                  ? { ...filtro, etapa: visao, periodoPor: undefined }
+                  : filtro
+              }
+            />
+          </div>
           <div className="flex justify-end border-t pt-3">
             <DialogClose asChild>
               <Button type="button" variant="outline">
