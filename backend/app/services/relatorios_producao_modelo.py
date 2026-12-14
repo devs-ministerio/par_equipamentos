@@ -57,7 +57,7 @@ LEGENDA = (
         f"Soma dos procedimentos associados do CNES em {ANO_TOTAL}, nos meses já carregados (o último ainda pode estar incompleto).",
     ),
     ("Frequência", "Procedimento associado ao equipamento, não o uso do aparelho."),
-    ("Sem série", "Entrega do recorte cujo CNES não tem produção carregada; por isso não há variação a calcular."),
+    ("Sem produção", "Entrega do recorte cujo CNES não tem produção carregada; por isso não há variação a calcular."),
 )
 COLUNAS_SEM_SERIE = (
     "Instrumento",
@@ -163,7 +163,7 @@ def montar_producao_equipamentos(
     tabela_resumo, indicadores = _resumo(series)
     abas = [
         Tabela(
-            "Sem série",
+            "Sem produção",
             COLUNAS_SEM_SERIE,
             [
                 (
@@ -201,7 +201,7 @@ def montar_producao_equipamentos(
         "entregas",
         aviso,
         cabecalho(filtro, referencia=referencia, fonte=FONTE, filtros=descrever_filtros(filtro)),
-        (*indicadores, ("Sem série na produção", len(sem_serie))),
+        (*indicadores, ("Entregas sem produção", len(sem_serie))),
         (tabela_resumo,),
         tuple(abas),
         LEGENDA,

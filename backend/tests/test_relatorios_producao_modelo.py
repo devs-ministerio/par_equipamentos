@@ -57,7 +57,7 @@ def test_recorte_por_instrumento_periodo_de_entrega_e_equipamento(producao):
     r = _montar(FiltroRelatorio(escopo="brasil", equipamento="Acelerador Linear"), {"A", "B", "D"})
     assert [linha[0] for linha in r.linhas] == ["A"]  # B é PET-CT, C fora do recorte, D entregue antes de 2022
     assert r.linhas[0][10] == 50.0 and r.linhas[0][12] == "Calculada"
-    assert len(r.abas[-1].linhas) == 1  # sem série
+    assert r.abas[-1].titulo == "Sem produção" and len(r.abas[-1].linhas) == 1
 
 
 def test_ano_isolado_filtra_a_entrega(producao):
