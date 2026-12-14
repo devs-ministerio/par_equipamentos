@@ -208,7 +208,7 @@ def test_previa_de_propostas_confere_com_word_e_excel(entregas):  # noqa: F811
     assert titulo.text == f"Proposta - {id_proposta}" and titulo.style and titulo.style.font.bold
     assert len(documento.tables) == 2
     ficha = documento.tables[1]
-    assert ficha.autofit is False and [c.text for c in ficha.rows[0].cells] == ["Campo", "Informação"]
+    assert ficha.autofit is False and "Campo" not in [c.text for c in ficha.rows[0].cells]
     assert all(r.cells[0].paragraphs[0].runs[0].bold for r in ficha.rows if len(r._tr.tc_lst) == 1)
     assert any([c.text for c in r.cells] == ["Proponente", f"Entregues {marca} proposta"] for r in ficha.rows)
 

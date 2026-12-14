@@ -33,6 +33,7 @@ class SecaoTabela:
     mesclas: dict[int, tuple[int, int]] = field(default_factory=dict)
     alinhamentos: tuple[WD_ALIGN_PARAGRAPH, ...] = ()
     linhas_de_total: frozenset[int] = frozenset()
+    sem_cabecalho: bool = False
 
 
 def _mesclar_linha(linha: _Row, intervalo: tuple[int, int] | None) -> None:
@@ -79,7 +80,8 @@ def _escrever_tabela(xml: etree.xmlfile, tabela: Table, secao: SecaoTabela) -> N
     with xml.element(tabela._tbl.tag, tabela._tbl.attrib):
         xml.write(tabela._tbl.tblPr)
         xml.write(tabela._tbl.tblGrid)
-        xml.write(cabecalho._tr)
+        if not secao.sem_cabecalho:
+            xml.write(cabecalho._tr)
         modelo = tabela.add_row()
         for celula in modelo.cells:
             # Mesma apresentação de `docx_builder.adicionar_tabela`.
