@@ -88,8 +88,8 @@ test.describe("Fluxo autenticado", () => {
           page.waitForEvent("download", { timeout: 60_000 }),
           popup.getByRole("button", { name: new RegExp(rotulo) }).click(),
         ]);
-        expect(download.suggestedFilename().startsWith("relatorio-")).toBe(
-          true,
+        expect(download.suggestedFilename()).toMatch(
+          /^[a-z0-9-]+(_[a-z0-9-]+)+_(simplificado|completo)\.(xlsx|docx)$/,
         );
         expect(download.suggestedFilename().endsWith(extensao)).toBe(true);
         expect(await download.failure()).toBeNull();

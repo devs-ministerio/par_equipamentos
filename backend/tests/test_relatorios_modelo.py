@@ -20,7 +20,24 @@ def test_slug_do_recorte():
 
 def test_nome_do_arquivo_leva_recorte_e_nivel():
     f = FiltroRelatorio(escopo="uf", uf="MG")
-    assert nome_arquivo("equipamentos", f, "simplificado", "xlsx") == "relatorio-equipamentos-MG-simplificado.xlsx"
+    assert nome_arquivo("equipamentos", f, "simplificado", "xlsx") == "equipamentos_mg_simplificado.xlsx"
+
+
+def test_nome_do_arquivo_leva_os_filtros_usados():
+    f = FiltroRelatorio(
+        escopo="brasil", equipamento="Acelerador Linear", tipo_contratacao="PERSUS I", ano_inicio=2023, ano_fim=2026
+    )
+    assert nome_arquivo("equipamentos", f, "completo", "docx") == (
+        "equipamentos_acelerador-linear_persus-i_2023_2026_brasil_completo.docx"
+    )
+    so_inicio = FiltroRelatorio(escopo="brasil", ano_inicio=2023)
+    assert nome_arquivo("instrumentos", so_inicio, "completo", "xlsx") == "instrumentos_desde-2023_brasil_completo.xlsx"
+    so_fim = FiltroRelatorio(escopo="regiao", regiao="Sudeste", ano_fim=2026)
+    assert (
+        nome_arquivo("equipamentos", so_fim, "completo", "xlsx") == "equipamentos_ate-2026_regiao-sudeste_completo.xlsx"
+    )
+    um_ano = FiltroRelatorio(escopo="brasil", ano_inicio=2024, ano_fim=2024)
+    assert nome_arquivo("equipamentos", um_ano, "completo", "xlsx") == "equipamentos_2024_brasil_completo.xlsx"
 
 
 def test_filtros_padrao_de_equipamentos():

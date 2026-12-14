@@ -119,8 +119,28 @@ def slug_recorte(filtro: FiltroRelatorio) -> str:
     return f"cnes-{filtro.cnes}"
 
 
+def _slug_anos(filtro: FiltroRelatorio) -> str | None:
+    inicio, fim = filtro.ano_inicio, filtro.ano_fim
+    if inicio is None and fim is None:
+        return None
+    if inicio is None:
+        return f"ate-{fim}"
+    if fim is None:
+        return f"desde-{inicio}"
+    return str(inicio) if inicio == fim else f"{inicio}_{fim}"
+
+
 def nome_arquivo(tipo: str, filtro: FiltroRelatorio, nivel: Nivel, formato: str) -> str:
-    return f"relatorio-{tipo}-{slug_recorte(filtro)}-{nivel}.{formato}"
+    """Tipo, filtros usados (equipamento, contratação, anos) e recorte, ex.: equipamentos_acelerador-linear_2023_2026_brasil_completo.xlsx."""
+    partes = [
+        tipo,
+        _ascii(filtro.equipamento) if filtro.equipamento else None,
+        _ascii(filtro.tipo_contratacao) if filtro.tipo_contratacao else None,
+        _slug_anos(filtro),
+        slug_recorte(filtro).lower(),
+        nivel,
+    ]
+    return "_".join(p for p in partes if p) + f".{formato}"
 
 
 def descrever_contratacoes(filtro: FiltroRelatorio, contratacoes: Iterable[str | None]) -> str:
