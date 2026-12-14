@@ -333,10 +333,10 @@ describe("previsão de entrega do item", () => {
       <EquipamentosInstrumentoLista
         {...props}
         podeEditar
-        itens={[item({ previsao_entrega: "2026-12-10" })]}
+        itens={[item({ previsao_entrega: "2099-12-10" })]}
       />,
     );
-    expect(screen.getByText("10/12/2026")).toBeInTheDocument();
+    expect(screen.getByText("10/12/2099")).toBeInTheDocument();
     expect(screen.getByText("Previsão")).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "Previsão de entrega de Mamógrafo" }),
