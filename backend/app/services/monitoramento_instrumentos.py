@@ -31,7 +31,8 @@ from app.services.monitoramento_eventos import substituir_responsaveis_instrumen
 from app.services.projecao_itens_plano import projetar as projetar_itens_plano
 from app.services.repasses import fases_calculadas_em_lote
 
-LIMITE_MONITORAMENTO_RELATORIO = 500
+# Instrumentos carregados antes dos filtros de equipamento e ano; o universo monitorado já passa de 500 (514 em 14/12/2026).
+LIMITE_MONITORAMENTO_RELATORIO = 2000
 
 
 @dataclass(frozen=True)
