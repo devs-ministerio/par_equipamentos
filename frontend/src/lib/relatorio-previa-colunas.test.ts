@@ -38,8 +38,12 @@ describe("reduzirColunasDaPrevia", () => {
     expect(
       reduzirColunasDaPrevia("analise_merito", { colunas, linhas }).colunas,
     ).toHaveLength(10);
+    const poucas = ["UF", "Equipamento", "Marca", "CNES"];
     expect(
-      reduzirColunasDaPrevia("propostas", { colunas, linhas }).colunas,
-    ).toHaveLength(10);
+      reduzirColunasDaPrevia("propostas", {
+        colunas: poucas,
+        linhas: [poucas.map((_, i) => `v${i}`)],
+      }).colunas,
+    ).toEqual(poucas);
   });
 });
