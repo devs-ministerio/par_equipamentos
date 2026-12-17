@@ -108,8 +108,9 @@ def listar_marcos(
 @router.get("/instrumentos", response_model=list[InstrumentoEquipamentoRead])
 def listar_instrumentos(
     # Teto de seguranca, nao paginacao de UI (Bloco 4 do Plan Mode
-    # consolidacao 2026-09-17) -- universo monitorado e pequeno hoje (86).
-    limit: int = Query(default=500, le=500, gt=0),
+    # consolidacao 2026-09-17). Subiu de 500 para 2000 em 17/12/2026: o universo passou de 500 (524) e o
+    # Painel perdia instrumentos no fim da lista, o que reduzia os totais por equipamento.
+    limit: int = Query(default=2000, le=2000, gt=0),
     db: Session = Depends(get_db),
     usuario: User = Depends(require_current_user),
 ):
