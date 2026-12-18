@@ -168,10 +168,11 @@ docs/
 
 ## Deploy
 
-- **Backend**: Render (`render.yaml`), free tier; os deploys de 09/12 a
-  17/12/2026 foram todos disparados por API (manual), mas o serviço aparece com
-  `autoDeploy` ligado: confirmar no painel antes de contar com um dos dois.
-  Postgres externo no Neon
+- **Backend**: Render (`render.yaml`), free tier. O deploy é **manual**
+  (Manual Deploy no painel ou API): em 18/12/2026 o serviço tem `autoDeploy`
+  ligado, mas aponta para o endereço antigo do repositório
+  (`gustavoleitte/par_equipamentos`), e os deploys de 09/12 a 17/12 vieram
+  todos por API. Merge na `master` não sobe sozinho. Postgres externo no Neon
   (referenciado só por `DATABASE_URL`, credencial `sigeo_runtime` — só DML).
   `alembic upgrade head` **não roda no boot** — `sigeo_runtime` nem teria
   privilégio de DDL pra isso. Migration é um passo manual/isolado, com a
