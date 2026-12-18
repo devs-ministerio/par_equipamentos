@@ -156,7 +156,7 @@ docs/
   planos/                                # plan-modes (histórico de decisões)
   diagnosticos/                          # diagnósticos, incidentes, revisões
   runbooks/                              # procedimentos operacionais e roteiros de release
-  mermaid/                               # mapas de fluxo e do banco (Radar, monitoramento, dados oficiais, relatórios, mérito, acesso, 50 tabelas)
+  mermaid/                               # mapas de fluxo e do banco (Radar, monitoramento, dados oficiais, relatórios, mérito, acesso, 54 tabelas)
   dicionario-dados/                      # dicionário de dados por domínio
   assets/                                # imagens e GeoJSON de apoio
   prototipo/decan-prototipo_1.html       # protótipo HTML standalone, anterior à app real
