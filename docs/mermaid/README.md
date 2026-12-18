@@ -8,7 +8,7 @@ Pasta de mapas de fluxo lidos do código. Cada mapa cobre um módulo, tem revis�
 | --- | --- | --- |
 | [monitoramento-interno.md](monitoramento-interno.md) | Mesa de trabalho, detalhe do instrumento, itens, entregas, conclusão, licença, avisos | 6, 24/11/2026 |
 | [radar-instrumentos.md](radar-instrumentos.md) | Radar de instrumentos: descoberta SICONV, Portal, triagem, recaptura, aprovação, avisos e popup, fontes externas, sequências de API, Portal opcional, workflow | 4, 23/11/2026 |
-| [banco-de-dados.md](banco-de-dados.md) | Banco de dados: 50 tabelas por domínio, ligações com e sem chave estrangeira, estado de uso em produção | 2, 23/11/2026 |
+| [banco-de-dados.md](banco-de-dados.md) | Banco de dados: 54 tabelas por domínio, ligações com e sem chave estrangeira, estado de uso em produção | 3, 18/12/2026 |
 | [dados-oficiais.md](dados-oficiais.md) | Página Dados oficiais: abas Instrumentos/Programas e Linhas de financiamento, escopo | 1, 27/11/2026 |
 | [relatorios.md](relatorios.md) | Relatórios do monitoramento: tipos, compatibilidade com a etapa, prévia e download | 1, 27/11/2026 |
 | [analise-de-merito.md](analise-de-merito.md) | Painel geral, Dashboard, Mapa e Relatórios de mérito, origem dos dados e regras SUS | 1, 27/11/2026 |
@@ -72,6 +72,7 @@ Arquivo inteiro: [banco-de-dados.md](banco-de-dados.md)
 - [4. Itens e entregas](banco-de-dados.md#4-itens-e-entregas)
 - [5. Radar de instrumentos](banco-de-dados.md#5-radar-de-instrumentos)
 - [6. Acesso e avisos](banco-de-dados.md#6-acesso-e-avisos)
+- [7. Produção e habilitações](banco-de-dados.md#7-produção-e-habilitações)
 
 ## Convenções
 

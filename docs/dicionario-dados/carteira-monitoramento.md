@@ -310,9 +310,9 @@ Colunas:
 
 Confirmação de repasse do instrumento, integral ou parcial.
 
-Chave primária: `id`. Colunas: 11. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `id`. Colunas: 11. Uso: 293 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head; produção ainda não a tem. Append-only. Repasse `manual` exige `autor_id`.
+Append-only. Repasse `manual` exige `autor_id`.
 
 Chaves estrangeiras:
 
@@ -351,9 +351,9 @@ Colunas:
 
 Documentos do instrumento (nota fiscal, OS, TRP, TRD, SCRA e licença da CNEN).
 
-Chave primária: `id`. Colunas: 15. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `id`. Colunas: 15. Uso: 171 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head. Append-only.
+Append-only.
 
 Chaves estrangeiras:
 
@@ -394,9 +394,9 @@ Colunas:
 
 Conclusão do acompanhamento confirmada pela equipe.
 
-Chave primária: `id`. Colunas: 11. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `id`. Colunas: 11. Uso: 317 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head. Append-only; uma conclusão ativa por instrumento. Resultado diferente de integral exige justificativa.
+Append-only; uma conclusão ativa por instrumento. Resultado diferente de integral exige justificativa.
 
 Chaves estrangeiras:
 
@@ -475,9 +475,9 @@ Colunas:
 
 Vínculo entre estabelecimento (CNES) e matrícula da ANSN.
 
-Chave primária: `id`. Colunas: 9. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `id`. Colunas: 9. Uso: 0 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head. Append-only com soft delete e motivo. Liga a `instalacao_ansn` pela matrícula, sem FK.
+Vazia em produção em 18/12/2026. Append-only com soft delete e motivo. Liga a `instalacao_ansn` pela matrícula, sem FK.
 
 Chaves estrangeiras:
 
@@ -512,9 +512,9 @@ Colunas:
 
 Instalação radiativa da base aberta da ANSN/CNEN; fonte da validade da licença de operação.
 
-Chave primária: `matricula`. Colunas: 11. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `matricula`. Colunas: 11. Uso: 0 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head.
+Vazia em produção em 18/12/2026.
 
 Restrições:
 

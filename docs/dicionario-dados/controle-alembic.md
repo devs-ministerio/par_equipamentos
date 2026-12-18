@@ -8,10 +8,10 @@ Controle de versão das migrations do Alembic (fora dos domínios).
 
 Chave primária: `version_num`. Colunas: 1.
 
-Em produção: `e9f0a1b2c3d4`. No head: `d9e0f1a2b3c4`.
+Em produção e no head do código: `c8c85bc01f6f` (conferido em 18/12/2026).
 
 Colunas:
 
 | Coluna | Tipo | Nulo | Descrição | Regra |
 | --- | --- | --- | --- | --- |
-| `version_num` | varchar(32) | não | Revisão atual do Alembic (head: `d9e0f1a2b3c4`). | PK |
+| `version_num` | varchar(32) | não | Revisão atual do Alembic (head: `c8c85bc01f6f`). | PK |

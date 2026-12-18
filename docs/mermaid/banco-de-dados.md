@@ -1,6 +1,6 @@
-# Mapa do banco de dados (revisão 2, de 23/11/2026)
+# Mapa do banco de dados (revisão 3, de 18/12/2026)
 
-Objetivo: dar uma visão única das 50 tabelas do schema e de como elas se ligam, para a equipe validar o modelo e apontar o que está sem uso. Gerado a partir do schema real no head `d9e0f1a2b3c4` (cópia de ensaio `sigeo_ensaio_release_20261122`): 50 tabelas, 596 colunas e 98 chaves estrangeiras. Produção está no head `d9e0f1a2b3c4` desde 23/11/2026 (conferido em `alembic_version`); as 7 tabelas marcadas com asterisco chegaram junto, e a revisão 2 não mudou o schema. Os diagramas usam Mermaid e renderizam no Obsidian, no GitHub e no VS Code.
+Objetivo: dar uma visão única das 54 tabelas do schema (53 dos modelos e `alembic_version`) e de como elas se ligam, para a equipe validar o modelo e apontar o que está sem uso. A revisão 3 conferiu o mapa contra os modelos no head `c8c85bc01f6f`: 54 tabelas, 628 colunas e 100 chaves estrangeiras (as 50 tabelas da revisão 2 tinham 596 colunas e 98 chaves, e nenhuma coluna delas mudou). Produção está no mesmo head, conferido em `alembic_version` em 18/12/2026. A revisão 2 foi gerada do schema real (cópia de ensaio `sigeo_ensaio_release_20261122`); as 4 tabelas novas, marcadas com †, vêm dos modelos e das migrations. Os diagramas usam Mermaid e renderizam no Obsidian, no GitHub e no VS Code.
 
 Cada entidade mostra só a chave primária, as chaves estrangeiras e até 6 colunas de negócio. O detalhe de todas as colunas fica para o dicionário de dados. `autor_id` e `deletado_por_id` apontam para `user` em todas as tabelas append-only e foram omitidos das relações para não poluir o desenho. Outras relações com `user` também ficaram de fora quando só registram quem executou ou revisou (por exemplo `execution.executed_by`, `reference_file.uploaded_by`, `proposta_candidata.revisado_por`). Nas relações desenhadas, `|o` no lado do pai significa chave estrangeira que aceita nulo.
 
@@ -12,9 +12,12 @@ Cada entidade mostra só a chave primária, as chaves estrangeiras e até 6 colu
 | Carteira e monitoramento | `convenio`, `instrumento_equipamento`, `instrumento_responsavel`, `marco_catalogo`, `evento_marco`, `acao_monitoramento`, `repasse_instrumento`\*, `documento_instrumento`\*, `conclusao_instrumento`\*, `pagamento_obra_persus`, `vinculo_licenca_estabelecimento`\*, `instalacao_ansn`\*, `fonte_dado`, `cnes_estabelecimento` | Cargas, jobs do SICONV e equipe |
 | Itens e entregas | `item_plano`, `entrega_equipamento`, `unidade_equipamento`, `cancelamento_unidade_planejada`\*, `previsao_entrega_item`\*, `entrega_legada_revisao`, `decisao_classificacao_item`, `equipamento_catalogo`, `renem_item`, `codigo_item_legado`, `equipamento_marcador` | Equipe e scripts de classificação |
 | Radar | `fonte_captura`, `candidato_legado`, `candidato_legado_captura`, `candidato_legado_componente`, `candidato_legado_evidencia`, `candidato_legado_recaptura`, `candidato_legado_decisao`, `proposta_candidata`, `evidencia_transferegov` | Job de descoberta, recaptura e gestão |
-| Acesso e avisos | `user`, `refresh_token`, `audit_log`, `notificacao`, `notificacao_destinatario` | Aplicação |
+| Acesso e avisos | `user`, `refresh_token`, `audit_log`, `notificacao`, `notificacao_destinatario`, `usuario_regiao_monitoramento`† | Aplicação |
+| Produção e habilitações | `habilitacao_onco`†, `producao_release`†, `producao_serie`† | Carga mensal de habilitações (script manual) e job `producao_cnes.yml` |
 
 \* Tabela criada no release de 22/11/2026 (migrations até `d9e0f1a2b3c4`); já está em produção.
+
+† Tabela criada depois: `usuario_regiao_monitoramento` em 23/11/2026 (`e1f2a3b4c5d6`), `habilitacao_onco` em 04/12/2026 (`f2a3b4c5d6e7`), `producao_release` e `producao_serie` em 07/12/2026 (`c8c85bc01f6f`). Já estão em produção.
 
 Fora dos domínios: `alembic_version`, controlada pelo Alembic.
 
@@ -719,13 +722,52 @@ erDiagram
         timestamptz lida_em
         boolean arquivada
     }
+    usuario_regiao_monitoramento {
+        bigint usuario_id PK
+        string uf PK
+        timestamptz created_at
+    }
     notificacao ||--o{ notificacao_destinatario : "notificacao_id"
     user |o--o{ audit_log : "user_id"
     user ||--o{ notificacao_destinatario : "usuario_id"
     user ||--o{ refresh_token : "user_id"
+    user ||--o{ usuario_regiao_monitoramento : "usuario_id"
 ```
 
-## 7. Ligações sem chave estrangeira
+`usuario_regiao_monitoramento` guarda as UFs que cada técnico acompanha. O Meu painel filtra os convênios do escopo por essas UFs, e a gestão vê todas e pode filtrar por colaborador (`repositories/painel_tecnico.py`).
+
+## 7. Produção e habilitações
+
+`producao_release` guarda cada release da API privada de produção mensal, e só uma fica vigente (índice único parcial em `vigente`). `producao_serie` guarda a série mensal por release, família e CNES, e some junto com a release (`ON DELETE CASCADE`). `habilitacao_onco` é um instantâneo mensal da rede CACON/UNACON por CNES, sem chave estrangeira: cada mês fica separado e a carga regrava só o mês pedido. O `cnes` das duas tabelas liga ao CNES de outras tabelas só pelo valor.
+
+```mermaid
+erDiagram
+    producao_release {
+        string versao PK
+        boolean vigente
+        timestamptz carregado_em
+    }
+    producao_serie {
+        string versao PK, FK
+        string familia PK
+        string cnes PK
+        string cobertura_inicio
+        string cobertura_fim
+        integer_array mensal
+    }
+    habilitacao_onco {
+        integer dt_referencia PK
+        string cnes PK
+        string estabelecimento
+        string uf
+        boolean cacon
+        boolean unacon
+        smallint ano_habilitacao
+    }
+    producao_release ||--o{ producao_serie : "versao"
+```
+
+## 8. Ligações sem chave estrangeira
 
 | De | Para | Como liga |
 | --- | --- | --- |
@@ -735,17 +777,21 @@ erDiagram
 | `notificacao` | instrumento, convênio, proposta ou candidato | `entidade_id` conforme `tipo` |
 | `instalacao_ansn` | `vinculo_licenca_estabelecimento` | `matricula` |
 | `candidato_legado` | `convenio` | `numero` (a aprovação grava `convenio_id` na decisão) |
+| `habilitacao_onco`, `producao_serie` | `instrumento_equipamento` e `cnes_estabelecimento` | `cnes` (texto de 7 dígitos), sem chave estrangeira |
 
-## 8. Estado de uso das tabelas (produção, 22/11/2026, contagem exata)
+## 9. Estado de uso das tabelas (produção, 18/12/2026, contagem exata)
 
-As estatísticas do Neon (`n_live_tup`) estão defasadas e não foram usadas.
+As estatísticas do Neon (`n_live_tup`) estão defasadas e não foram usadas. As contagens vêm de `count(*)` em cada tabela, em consulta só de leitura. A classificação "sem leitura pelo app" e "legada" é a de 22/11/2026 e não foi refeita nesta revisão.
 
 | Situação | Tabelas |
 | --- | --- |
-| Núcleo ativo | `convenio` (560), `instrumento_equipamento` (427), `evento_marco`, `acao_monitoramento`, `item_plano`, `entrega_equipamento`, `unidade_equipamento`, `notificacao`, `notificacao_destinatario`, `user` (23), `refresh_token`, `audit_log`, `cnes_estabelecimento` (635.113), as tabelas do Radar |
-| Só carga ou pipeline, sem leitura pelo app | `accelerator_row` (0), `inca_estimate` (0), `municipality_population_row` (11.140), `reference_file` (2), `fonte_dado` (6), `pagamento_obra_persus` (204) |
+| Núcleo ativo | `convenio` (583), `instrumento_equipamento` (529), `instrumento_responsavel` (659), `evento_marco` (2.826), `acao_monitoramento` (478), `item_plano` (2.690), `entrega_equipamento` (670), `unidade_equipamento` (789), `notificacao` (5.395), `notificacao_destinatario` (44.469), `user` (23), `refresh_token` (1.143), `audit_log` (5.961), `cnes_estabelecimento` (635.113) |
+| Radar, com dados | `fonte_captura` (509), `candidato_legado` (22), `candidato_legado_captura` (42), `candidato_legado_componente` (40), `candidato_legado_evidencia` (4), `candidato_legado_recaptura` (29), `candidato_legado_decisao` (22), `proposta_candidata` (28), `evidencia_transferegov` (200) |
+| Criadas no release de 22/11 ou depois, já com dados | `repasse_instrumento` (293), `documento_instrumento` (171), `conclusao_instrumento` (317), `cancelamento_unidade_planejada` (13), `usuario_regiao_monitoramento` (27), `habilitacao_onco` (388), `producao_release` (1), `producao_serie` (473) |
+| Referência, catálogos e cobertura, com dados | `marco_catalogo` (33), `equipamento_catalogo` (197), `equipamento_marcador` (1.455), `renem_item` (840), `codigo_item_legado` (6), `decisao_classificacao_item` (93), `competency` (6), `execution` (6), `macro_coverage` (726), `municipality_coverage` (33.420), `equipment_offer_row` (24.686), `config_decision` (3) |
+| Só carga ou pipeline, sem leitura pelo app (conferido em 22/11) | `accelerator_row` (0), `inca_estimate` (0), `municipality_population_row` (11.140), `reference_file` (2), `fonte_dado` (6), `pagamento_obra_persus` (204) |
 | Legada, sem uso pelo app | `entrega_legada_revisao` (3) |
-| Vazia por desenho ainda | `candidato_legado_recaptura` (0; a recaptura nunca rodou em produção) |
+| Vazias hoje | `vinculo_licenca_estabelecimento` (0), `instalacao_ansn` (0), `previsao_entrega_item` (0) |
 
 > [!warning] A confirmar
-> O relatório de limpeza (próximo passo) decide caso a caso. Nada foi removido nem alterado por este mapa.
+> `vinculo_licenca_estabelecimento`, `instalacao_ansn` e `previsao_entrega_item` estão vazias em produção, e o mapa não diz se é por desenho ou porque a carga ainda não rodou. A recaptura do Radar, que estava vazia em 22/11, já tem 29 linhas. O relatório de limpeza decide caso a caso. Nada foi removido nem alterado por este mapa.
