@@ -128,8 +128,13 @@ def verificar(raiz: Path) -> list[str]:
             erros.append(f"cron dos workflows sem citação em README ou mapa: {h} UTC")
 
     # Links
-    for arq in [raiz / "README.md", raiz / "frontend/README.md", raiz / "backend/README.md", *mapas,
-                raiz / "docs/dicionario-dados/README.md"]:
+    for arq in [
+        raiz / "README.md",
+        raiz / "frontend/README.md",
+        raiz / "backend/README.md",
+        *mapas,
+        raiz / "docs/dicionario-dados/README.md",
+    ]:
         erros += [e.replace(str(raiz) + "/", "") for e in links_quebrados(arq)]
     return erros
 
