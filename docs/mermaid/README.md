@@ -54,7 +54,7 @@ Arquivo inteiro: [monitoramento-interno.md](monitoramento-interno.md)
 - [8. Quem pode fazer o quê](monitoramento-interno.md#8-quem-pode-fazer-o-quê)
 - [9. Radar de instrumentos (revisão 2)](monitoramento-interno.md#9-radar-de-instrumentos-revisão-2)
 - [10. Avisos e jobs](monitoramento-interno.md#10-avisos-e-jobs)
-- [14. Painel de gestão e Meu painel](monitoramento-interno.md#14-painel-de-gestão-e-meu-painel-24112026)
+- [14. Painel de gestão e Meu painel](monitoramento-interno.md#14-painel-de-gestão-e-meu-painel-revisão-7-18122026)
 
 ### Dados oficiais, relatórios, mérito e acesso
 
