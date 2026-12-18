@@ -1,32 +1,50 @@
-# React + TypeScript + Vite
+# Frontend do SISGEO
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicação React do SISGEO. Fala só com a API do backend (`/api` em produção, via rewrite do Vercel; `VITE_API_BASE_URL` em desenvolvimento). Visão geral do produto e das rotas no [README da raiz](../README.md).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React 19, TypeScript, Vite, Tailwind CSS v4 (CSS-first, sem `tailwind.config.js`) e shadcn/ui. Dados assíncronos com TanStack Query, contratos HTTP validados com Zod, formulários com React Hook Form, rotas com `react-router-dom`, mapas com Leaflet e D3. Versões exatas em `package.json`.
 
-## React Compiler
+## Rodando
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env   # VITE_API_BASE_URL=http://localhost:8000
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Sobe em `http://localhost:5173`. Para entrar é preciso um usuário do backend local (ver o README da raiz).
+
+## Comandos
+
+```bash
+npm run dev            # servidor de desenvolvimento
+npm run build          # tsc -b e vite build
+npm run typecheck      # tsc -b
+npm run lint           # oxlint
+npm run format:check   # prettier (npm run format grava)
+npm run test           # vitest (jsdom)
+npm run test:coverage  # vitest com a trava de cobertura
+npm run test:e2e       # Playwright (E2E_EMAIL e E2E_SENHA)
+```
+
+O rate limit de login do backend pode atrapalhar execuções seguidas do E2E.
+
+## Estrutura de `src/`
+
+```
+pages/                 # só compõem a rota
+components/features/   # componentes de domínio (flat, kebab-case, sem barrel)
+components/{ui,layout,common}/   # shadcn, layout e primitivas compartilhadas
+hooks/                 # TanStack Query por domínio
+services/              # clientes HTTP por domínio, com schema Zod
+lib/                   # http-client, csrf, layout, validações, derivações
+types/  utils/  data/  styles/
+```
+
+Toda chamada passa por `lib/http-client.ts` (cookies, CSRF, mutex de refresh, uma repetição, `ApiError`). Resposta validada com Zod antes de virar tipo de domínio. Mostrar `mensagemSeguraDoErro()`, nunca `error.message`. A paleta vive em `src/index.css`. Convenções completas de nomes e componentes no [`CLAUDE.md`](../CLAUDE.md).
+
+## Deploy
+
+Vercel publica sozinho a cada merge na `master` (`vercel.json`: rewrite de SPA e de `/api` para o backend).
