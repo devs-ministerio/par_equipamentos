@@ -1,5 +1,8 @@
 # Modelo ER — SIGEO
 
+> [!warning] Histórico, de 25/09/2026
+> O schema atual (54 tabelas, 628 colunas, cabeça do Alembic `c8c85bc01f6f` em 18/12/2026) está em [`docs/mermaid/banco-de-dados.md`](../mermaid/banco-de-dados.md) e no [dicionário de dados](../dicionario-dados/README.md). Este modelo não lista as tabelas posteriores a setembro.
+
 O [`modelo_er.mermaid`](modelo_er.mermaid) cobre todas as tabelas e FKs
 físicas declaradas em `backend/app/db/models.py`, fonte da verdade do schema.
 Para manter o diagrama legível, cada entidade mostra chaves e campos de maior
