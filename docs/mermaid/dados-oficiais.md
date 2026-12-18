@@ -1,5 +1,7 @@
 # Mapa de Dados oficiais (revisão 1, de 27/11/2026)
 
+> Reconferido em 18/12/2026 contra a `master`: a página e o repositório de convênios não mudaram desde 27/11/2026, exceto uma refatoração de arquivo (`031c221a`) sem efeito no fluxo. Revisão mantida em 1.
+
 ## Objetivo e escopo
 
 Página `/monitoramento-equipamentos` (destino de `/`): instrumentos firmados e linhas de financiamento. Lido de `monitoramento-equipamentos-page.tsx` e `components/features/dados-oficiais-*.tsx`.

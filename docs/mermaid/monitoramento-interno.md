@@ -1,8 +1,10 @@
-# Mapa do Monitoramento interno (revisão 6, de 24/11/2026)
+# Mapa do Monitoramento interno (revisão 7, de 18/12/2026)
 
 Objetivo: servir de base para a equipe validar o fluxo e apontar funcionalidade ou código sem uso. Tudo aqui foi lido do código da branch `feat/persus-ii-fora-do-monitoramento` (estado de 21/11/2026, depois da revisão 3). Os diagramas usam Mermaid e renderizam no Obsidian, no GitHub e no VS Code.
 
-Escopo: Mesa de trabalho (`/monitoramento-equipamentos/instrumentos`), detalhe do instrumento (`/monitoramento-equipamentos/instrumentos/:nr`), Radar de instrumentos e fila de revisão de itens. O Painel de gestão e o Meu painel entram na seção 14 (a flag `PAINEL_GESTAO_HABILITADO` está `true` na branch de trabalho).
+Escopo: Mesa de trabalho (`/monitoramento-equipamentos/instrumentos`), detalhe do instrumento (`/monitoramento-equipamentos/instrumentos/:nr`), Radar de instrumentos, fila de revisão de itens, Painel de gestão (`/monitoramento-equipamentos/painel`) e Meu painel (`/monitoramento-equipamentos/meu-painel`). O Painel de gestão está habilitado desde 27/11/2026 (`PAINEL_GESTAO_HABILITADO`, desligável por build com `VITE_PAINEL_GESTAO_HABILITADO=false`).
+
+Mudanças da revisão 7 (18/12/2026): seções 1, 8, 10 e 14 reconferidas contra a `master` (a regra de quem edita, em `app/authz.py`, não mudou; o job `producao_cnes.yml` entrou na tabela de jobs e as variáveis `ATUALIZACOES_*_ATIVAS` foram consultadas). Rotas do Painel de gestão e do Meu painel corrigidas; o Painel ganhou a seção Produção e o filtro de habilitação (CACON ou UNACON); a regra de situação do equipamento passou a ser calculada no backend (`modo_operacao`) e é a mesma dos relatórios; a lista de instrumentos que alimenta o Painel passou de 500 para 2.000 (com 500 o Painel perdia instrumentos e reduzia os totais). As demais seções seguem como na revisão 6.
 
 Mudanças da revisão 6: seção 14 (Painel de gestão e Meu painel: filtros mínimos, regras de situação do equipamento, cancelamento de unidade planejada, valor global).
 
@@ -32,8 +34,8 @@ flowchart LR
     OUTROS(["colaborador / leitor"]):::perfil -. "não veem o Radar" .-> RADAR
     RADAR -->|"aprovar com técnico: entra na carteira e a lista atualiza"| DADOS
     AVISO["Aviso de inclusão (sino ou pop-up)"]:::tela -->|"passo posterior: abrir o instrumento"| DET
-    PAINEL["Painel de gestão<br/>/painel (seção 14)"]:::tela
-    MEU["Meu painel<br/>/meu-painel (seção 14)"]:::tela
+    PAINEL["Painel de gestão<br/>/monitoramento-equipamentos/painel (seção 14)"]:::tela
+    MEU["Meu painel<br/>/monitoramento-equipamentos/meu-painel (seção 14)"]:::tela
     SINO["Sino de notificações"]:::tela -->|"abre o instrumento"| DET
     DET -->|"Voltar"| MESA
 ```
@@ -452,11 +454,12 @@ Leitor nunca recebe aviso. Colaborador que não é titular nem suplente não rec
 | `job_recaptura_legado` (passo `recaptura` do `radar_convenios.yml`) | Grava valor, município, UF e itens do plano de cada candidato aberto, com publicação no SICONV e sem recaptura da descoberta atual; o Portal é opcional | Diário, depois da descoberta SICONV; também manual (`tarefa=recaptura`) | Mesma variável | Recaptura do candidato |
 | `job_revalidacao_legado_local` | Revalidação de escopo histórico sobre snapshot local | Manual | Só em clone local validado | Candidatos do Radar |
 | `pipelines.yml` | Atualiza cobertura (tomógrafo, ressonância, PET-CT) e população | 06:00 Brasília | Só com `ATUALIZACOES_PIPELINES_ATIVAS=true`; fora do monitoramento interno | Dados de cobertura |
+| `producao_cnes.yml` | Lê a release vigente da API privada de produção mensal e grava as séries em `producao_serie`; cada rodada sonda a versão e termina sem buscar séries quando não há release nova | 11:00 UTC (08:00 Brasília) | Só com `ATUALIZACOES_PRODUCAO_CNES_ATIVAS=true`; manual roda sempre | `producao_release`, `producao_serie` |
 | `backup_banco.yml` | `pg_dump` cifrado com `age` para o R2, retenção de 7 dias | 02:17 e 14:17 UTC | Ligado | R2 |
 
 Regras comuns: simulação por padrão nos scripts que gravam; `--aplicar` exige `--confirmo-host`; o aviso é criado por `criar_notificacao`, que grava o destinatário na criação (não em tempo de leitura); aviso de instrumento ou convênio fora de escopo não aparece para ninguém, com uma exceção: o resumo da rodada do SICONV (`siconv-resumo:`) não some quando o instrumento usado como âncora sai do escopo.
 
-Importante para o release: os workflows definem o cron no código, mas cada rotina só roda quando a variável do GitHub (`ATUALIZACOES_*_ATIVAS`) está `true`. O valor dessas variáveis no GitHub não foi consultado nesta revisão, então o mapa não afirma se algum agendamento está efetivamente ligado. O backup (`backup_banco.yml`) tem agendamento próprio, sem essa variável. A decisão de ligar cada rotina fica para depois de uma rodada supervisionada.
+Importante para o release: os workflows definem o cron no código, mas cada rotina só roda quando a variável do GitHub (`ATUALIZACOES_*_ATIVAS`) está `true`. Em 18/12/2026 (`gh variable list`), as três variáveis estão `true`: `ATUALIZACOES_PIPELINES_ATIVAS` (desde 27/10), `ATUALIZACOES_RADAR_ATIVAS` (desde 23/11) e `ATUALIZACOES_PRODUCAO_CNES_ATIVAS` (desde 09/12). Os três agendamentos estão, portanto, ligados. O backup (`backup_banco.yml`) tem agendamento próprio, sem essa variável.
 
 ### 10.4 Rotas que os diagramas não detalham
 
@@ -465,7 +468,7 @@ Importante para o release: os workflows definem o cron no código, mas cada roti
 | `GET /monitoramento/classificacao/fila` | gestor, admin | Itens pendentes de revisão (sem convênio fora de escopo) |
 | `POST /monitoramento/classificacao/itens/{item_id}` | gestor, admin | Confirmar, corrigir ou marcar "não é equipamento" (seção 4.3) |
 | `GET /monitoramento/acoes` | qualquer logado | Ações da carteira inteira, teto 500; o detalhe usa `.../instrumentos/{nr}/acoes` |
-| `GET /relatorios/encerrados` e `/relatorios/entregues` | qualquer logado | Prévias dos relatórios Concluídos e Entregues |
+| `GET /relatorios/encerrados` e `/relatorios/entregues` | qualquer logado | Prévias dos relatórios Concluídos e Entregues; sem chamada no frontend da `master` em 18/12/2026 |
 
 ## 11. Registro de funcionalidades (para a equipe marcar)
 
@@ -544,22 +547,61 @@ O POST de eventos ainda aceita registrar `fase_concluido` (com data e confirmaç
 - Uso real em produção não foi medido. Para isso, olhar `AuditLog` por tipo de ação (quem lançou o quê, quando) é o melhor indicador de funcionalidade que a equipe não usa.
 - A agenda dos jobs reflete os arquivos de workflow. O valor das variáveis `ATUALIZACOES_*_ATIVAS` no GitHub não foi consultado.
 
-## 14. Painel de gestão e Meu painel (24/11/2026)
+## 14. Painel de gestão e Meu painel (revisão 7, 18/12/2026)
 
 Os indicadores e gráficos das duas telas são só leitura e usam as mesmas regras de situação do equipamento. A única escrita é o botão **Incluir no monitoramento** da Carteira do Meu painel (mesma mutação do botão de "Dados oficiais").
 
-- **Painel de gestão** (carteira inteira): filtros mínimos na URL (`useSearchParams`, compartilháveis) e quatro filtros locais dos gráficos (família, inauguração, atualização, prazo) em estado da página; os demais cliques dos gráficos escrevem na URL. Ano inválido na URL é ignorado. O catálogo de marcos não é consultado.
-- **Meu painel** (carteira do técnico logado): filtros em estado local da página, recorte pela região do técnico; `gestor` e `admin` escolhem o colaborador.
+### 14.0 Telas, seções e fontes de dados
 
 ```mermaid
 flowchart LR
     classDef tela fill:#E8EEF9,stroke:#2A4D9B,color:#1a2f5e
-    F["Filtros mínimos no navegador:<br/>Busca, Período, Contratação,<br/>UF/Município, Equipamento, Responsável"]:::tela --> BASE["Instrumentos do recorte"]
+    classDef api fill:#E8F3EF,stroke:#2D6A5C,color:#173F36
+    classDef regra fill:#FFF4DD,stroke:#C98A00,color:#5a3d00
+    subgraph PG["Painel de gestão (carteira inteira)"]
+        direction TB
+        S1["Visão geral"]:::tela
+        S2["Evolução"]:::tela
+        S3["Andamento"]:::tela
+        S4["Composição<br/>Completude do cadastro só para admin"]:::tela
+        S5["Produção"]:::tela
+        S6["Território<br/>mapa por macrorregião e rodoviário"]:::tela
+    end
+    subgraph MP["Meu painel (carteira do técnico)"]
+        direction TB
+        M1["Visão geral"]:::tela
+        M2["Carteira<br/>Incluir no monitoramento"]:::tela
+        M3["Prazos e pendências"]:::tela
+    end
+    RES["GET /monitoramento/resumo<br/>etapas e equipamentos por instrumento"]:::api
+    INS["GET /monitoramento/instrumentos<br/>teto de 2.000"]:::api
+    CON["Lista de convênios<br/>o ano do firmado prevalece"]:::api
+    PRD["GET /monitoramento/producao<br/>séries de producao_serie"]:::api
+    PT["GET /monitoramento/painel-tecnico<br/>/tecnicos e /carteira"]:::api
+    RES --> PG
+    INS --> PG
+    CON --> PG
+    PRD --> S5
+    PT --> MP
+    RES -.->|"depois da carteira"| MP
+    INS -.->|"depois da carteira"| MP
+    CON -.->|"depois da carteira"| MP
+    REG["usuario_regiao_monitoramento<br/>UFs do técnico"]:::regra --> PT
+```
+
+- **Painel de gestão**: filtros mínimos na URL (`useSearchParams`, compartilháveis) e filtros locais dos gráficos (família no gráfico, inauguração, sem atualizações e prazo entre etapas) em estado da página; os demais cliques dos gráficos escrevem na URL. Ano inválido na URL é ignorado. O catálogo de marcos não é consultado. A **Referência** do período segue as opções do relatório (ano do instrumento, início de operação, inauguração prevista). O filtro **Habilitação** (CACON ou UNACON) vem de `habilitacao_onco` e vale também para a seção Produção. A seção Produção só considera equipamento em operação.
+- **Meu painel** (carteira do técnico logado): filtros em estado local da página, recorte pela região do técnico (UFs em `usuario_regiao_monitoramento`). Colaborador e leitor veem só o próprio painel; `gestor` e `admin` veem todos, escolhem o colaborador e a tela passa a se chamar "Painéis da equipe" (`services/painel_tecnico.py`).
+- A lista de instrumentos tinha teto de 500 e o universo no escopo é de cerca de 520. Até 17/12/2026 o Painel perdia os últimos da lista e os totais por equipamento ficavam menores. O teto subiu para 2.000 (#104).
+
+```mermaid
+flowchart LR
+    classDef tela fill:#E8EEF9,stroke:#2A4D9B,color:#1a2f5e
+    F["Filtros mínimos no navegador:<br/>Busca, Período e Referência, Contratação,<br/>UF e Município, Equipamento, Responsável, Habilitação"]:::tela --> BASE["Instrumentos do recorte"]
     G["Clique nos gráficos<br/>(situação, UF, contratação, responsável,<br/>ano, família, inauguração, atualização, prazo)"]:::tela --> LOC["Filtros locais da página"]
     BASE --> REC["Recorte final"]
     LOC --> REC
     REC --> KPI["Instrumentos, Valor global,<br/>Equipamentos em operação"]
-    REC --> GR["Gráficos: Visão geral, Evolução,<br/>Andamento, Composição, Território"]
+    REC --> GR["Gráficos: Visão geral, Evolução,<br/>Andamento, Composição, Produção, Território"]
     FU["URL guarda os filtros mínimos<br/>(useSearchParams)"] -.-> F
 ```
 
@@ -570,13 +612,13 @@ flowchart TB
     classDef regra fill:#FFF4DD,stroke:#C98A00,color:#5a3d00
     E["Equipamento planejado<br/>(item monitorado)"] --> C{"Unidade cancelada?"}:::regra
     C -->|"sim"| X["Sai do planejado<br/>(cancelamento_unidade_planejada, append-only)"]
-    C -->|"não"| D{"Instrumento dispensa inauguração<br/>ou inauguração realizada com 100% concluído<br/>ou acelerador concluído sem registro?"}:::regra
+    C -->|"não"| D{"modo_operacao do instrumento<br/>dispensada, inaugurada ou pela_entrega?"}:::regra
     D -->|"sim, e a unidade foi entregue"| OP["Em operação"]
     D -->|"não, mas a unidade foi entregue"| EN["Entregue, a inaugurar"]
     D -->|"sem entrega"| PL["Planejado"]
 ```
 
-A regra vive só no Painel de gestão e no Meu painel (`lib/painel-gestao-operacao.ts`, `lib/painel-gestao-andamento.ts`); relatórios e demais telas não a usam. A conclusão do instrumento é decisão do técnico: o painel não conclui nada sozinho, de modo que equipamento entregue em instrumento ainda aberto fica "a inaugurar".
+O `modo_operacao` é calculado no backend (`services/fatos_instrumento.py::modo_operacao`) e é o mesmo no Painel de gestão, no Meu painel e nos relatórios de monitoramento. **Dispensada** vale quando a inauguração foi dispensada. **Inaugurada** vale com inauguração realizada. **Pela entrega** vale para acelerador linear concluído de forma integral, sem previsão de inauguração e com unidades entregues; a data da entrega vale como início de operação, e nada é gravado. O frontend mantém um cálculo de reserva (`lib/painel-gestao-andamento.ts`) para resumo sem o campo. Só conta como entregue a unidade de item controlado por unidade (o rendimento de aplicação não soma unidade). A conclusão do instrumento é decisão do técnico: o painel não conclui nada sozinho, de modo que equipamento entregue em instrumento ainda aberto fica "a inaugurar".
 
 ### 14.2 Valor global
 
@@ -592,8 +634,12 @@ A regra vive só no Painel de gestão e no Meu painel (`lib/painel-gestao-operac
 | --- | --- |
 | Filtros mínimos no navegador de seções | `painel-gestao-filtros*.tsx` |
 | Chips de recortes ativos e "Limpar" | `painel-gestao-recortes.tsx` |
-| Seções Visão geral, Evolução, Andamento, Composição | `painel-gestao-secao-*.tsx` |
+| Seções Visão geral, Evolução, Andamento, Composição, Produção | `painel-gestao-secao-*.tsx` |
 | Derivação dos gráficos (pura, testável) | `lib/painel-gestao-derivados.ts` |
 | Completude do cadastro (só admin) | `painel-gestao-completude.tsx` |
+| Seção Produção (variação, ranking, visões) | `painel-gestao-secao-producao.tsx`, `lib/producao-painel.ts` |
+| Filtro de habilitação (CACON, UNACON) | `painel-gestao-filtros.tsx` |
+| Meu painel: seletor de colaborador (gestão) | `seletor-colaborador-painel.tsx` |
+| Meu painel: indicadores, gráficos e prazos | `painel-tecnico-*.tsx` |
 | Mapa por município | `monitoramento-painel-geografia.tsx` |
 | Incluir na carteira (única escrita do Meu painel) | `painel-tecnico-carteira.tsx` |

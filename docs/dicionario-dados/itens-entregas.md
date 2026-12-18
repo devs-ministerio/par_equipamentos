@@ -138,9 +138,9 @@ Colunas:
 
 Cancelamento de unidade planejada de item ainda não entregue.
 
-Chave primária: `id`. Colunas: 8. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `id`. Colunas: 8. Uso: 13 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head. Append-only.
+Append-only.
 
 Chaves estrangeiras:
 
@@ -171,9 +171,9 @@ Colunas:
 
 Previsão de entrega de um item do plano.
 
-Chave primária: `id`. Colunas: 9. Uso: só existe no head `d9e0f1a2b3c4`; produção ainda não a tem.
+Chave primária: `id`. Colunas: 9. Uso: 0 linhas em produção (contagem exata de 18/12/2026).
 
-Só existe no head. Append-only; uma previsão ativa por item.
+Vazia em produção em 18/12/2026. Append-only; uma previsão ativa por item.
 
 Chaves estrangeiras:
 

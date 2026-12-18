@@ -1,5 +1,7 @@
 # Mapa do Radar de instrumentos (revisão 4, de 23/11/2026)
 
+> Reconferido em 18/12/2026 contra a `master`: nenhum arquivo do Radar (router, serviços, jobs de descoberta e recaptura, workflow `radar_convenios.yml`) mudou desde 23/11/2026, e `ATUALIZACOES_RADAR_ATIVAS` está `true`. Revisão mantida em 4.
+
 Objetivo: servir de base para a equipe validar o fluxo do Radar e apontar funcionalidade ou código sem uso. Tudo aqui foi lido do código da `master` (estado de 23/11/2026) e conferido, em leitura, contra o banco de produção. As revisões 2 e 3 (plano [planmode-radar-confirmacao-e-ruido-2026-11-22.md](../planos/planmode-radar-confirmacao-e-ruido-2026-11-22.md)) já estão em produção. A revisão 4 incorpora o **Portal opcional** (seção 23, plano [planmode-radar-portal-opcional-2026-11-23.md](../planos/planmode-radar-portal-opcional-2026-11-23.md)), o número do processo no card e a projeção dos itens dentro da criação do instrumento. Os diagramas usam Mermaid e renderizam no Obsidian, no GitHub e no VS Code.
 
 Escopo: o Radar de convênios do SICONV (candidatos "legados"), da descoberta diária até a entrada na carteira de monitoramento. Cobre também a aba de propostas do TransfereGov e o job que a alimenta, porque dividem o workflow e a central. O detalhe do que acontece depois da aprovação está em [monitoramento-interno.md](monitoramento-interno.md).

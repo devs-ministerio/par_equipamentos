@@ -146,3 +146,25 @@ Colunas:
 | `lida_em` | timestamptz | sim | Quando o destinatário leu o aviso. |  |
 | `created_at` | timestamptz | não | Data e hora de criação do registro. | padrão `now()` |
 | `arquivada` | boolean | não | Se o destinatário arquivou o aviso. | padrão `false` |
+
+## `usuario_regiao_monitoramento`
+
+UFs que cada técnico acompanha no painel individual do monitoramento interno (Meu painel).
+
+Chave primária: `usuario_id`, `uf`. Colunas: 3. Uso: 27 linhas em produção (contagem exata de 18/12/2026).
+
+Define a região do técnico: o painel individual filtra os convênios do escopo por essas UFs. A gestão vê todas as UFs e pode filtrar por colaborador. Leitura em `repositories/painel_tecnico.py`.
+
+Chaves estrangeiras:
+
+| Coluna | Destino | Ao excluir |
+| --- | --- | --- |
+| `usuario_id` | [`user`](acesso-avisos.md#user).`id` | CASCADE |
+
+Colunas:
+
+| Coluna | Tipo | Nulo | Descrição | Regra |
+| --- | --- | --- | --- | --- |
+| `usuario_id` | bigint | não | Técnico dono da região. | PK, FK `user.id` (CASCADE) |
+| `uf` | varchar(2) | não | Sigla da UF acompanhada. | PK |
+| `created_at` | timestamptz | sim | Data e hora de criação do registro. | padrão `now()` |

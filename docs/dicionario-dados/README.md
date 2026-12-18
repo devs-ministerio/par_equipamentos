@@ -1,8 +1,8 @@
 # Dicionário de dados do SISGEO
 
-Este dicionário descreve as 50 tabelas e as 596 colunas do banco no head `d9e0f1a2b3c4`. Foi gerado do schema real (cópia de ensaio `sigeo_ensaio_release_20261122`) e dos modelos em `backend/app/db/models.py`, `models_legado.py` e `models_recaptura_legado.py`. Para o desenho das ligações, veja o [mapa do banco](../mermaid/banco-de-dados.md).
+Este dicionário descreve as 54 tabelas e as 628 colunas do banco no head `c8c85bc01f6f` (revisão de 18/12/2026). As 50 tabelas da revisão anterior (596 colunas) foram geradas do schema real (cópia de ensaio `sigeo_ensaio_release_20261122`, head `d9e0f1a2b3c4`) e dos modelos em `backend/app/db/models.py`, `models_legado.py` e `models_recaptura_legado.py`. Para o desenho das ligações, veja o [mapa do banco](../mermaid/banco-de-dados.md).
 
-Produção ainda está em `e9f0a1b2c3d4`. As 7 tabelas que só existem no head trazem essa marca na página.
+Produção está no head `c8c85bc01f6f` (conferido em 18/12/2026). As 4 tabelas novas desta revisão (`usuario_regiao_monitoramento`, `habilitacao_onco`, `producao_release` e `producao_serie`, 32 colunas) foram escritas a partir dos modelos e das migrations. As colunas das 49 tabelas de negócio anteriores não mudaram: a contagem dos modelos (595, mais 1 do Alembic) bate com a da revisão anterior. A contagem de linhas é de 22/11/2026, exceto nas 7 tabelas do release de 22/11 e nas 4 novas, que trazem a de 18/12/2026.
 
 ## Índice
 
@@ -12,7 +12,8 @@ Produção ainda está em `e9f0a1b2c3d4`. As 7 tabelas que só existem no head t
 | Carteira e monitoramento | 14 | 221 | [carteira-monitoramento.md](carteira-monitoramento.md) |
 | Itens e entregas | 11 | 119 | [itens-entregas.md](itens-entregas.md) |
 | Radar de instrumentos | 9 | 96 | [radar.md](radar.md) |
-| Acesso e avisos | 5 | 44 | [acesso-avisos.md](acesso-avisos.md) |
+| Acesso e avisos | 6 | 47 | [acesso-avisos.md](acesso-avisos.md) |
+| Produção e habilitações | 3 | 29 | [producao-habilitacoes.md](producao-habilitacoes.md) |
 | Controle de migrations | 1 | 1 | [controle-alembic.md](controle-alembic.md) |
 
 ## Como ler uma página
@@ -78,4 +79,4 @@ Doze colunas aparecem só no modelo e estão nulas em produção: `entrega_legad
 
 ## Como foi gerado
 
-As páginas saem de um script descartável que lê o catálogo do clone (`information_schema` e `pg_catalog`) e os comentários dos modelos, e aplica descrições curadas. A cobertura foi validada: cada uma das 50 tabelas do head aparece em exatamente uma página. Mudou o schema, regenere a partir do clone no head novo e revise as descrições marcadas **A confirmar.**
+As páginas saem de um script descartável que lê o catálogo do clone (`information_schema` e `pg_catalog`) e os comentários dos modelos, e aplica descrições curadas. A cobertura foi validada: cada uma das 54 tabelas do head aparece em exatamente uma página (conferido em 18/12/2026 contra os `__tablename__` dos modelos, mais `alembic_version`). Mudou o schema, regenere a partir do clone no head novo e revise as descrições marcadas **A confirmar.**

@@ -49,8 +49,9 @@ coluna está no [dicionário de dados](docs/dicionario-dados/README.md).
   instrumento) de atualização de proposta, edição manual e vencimento de
   licença/vigência, sem depender de e-mail externo.
 - **Gestão de usuários** (`/admin/usuarios`) — RBAC com 4 papéis
-  (`admin`/`gestor`/`colaborador`/`leitor`; os 3 primeiros têm os mesmos
-  poderes de edição hoje, só `leitor` é restrito a consulta), convite por
+  (`admin`/`gestor`/`colaborador`/`leitor`): admin e gestor editam qualquer
+  instrumento, colaborador só onde é titular ou suplente (ou o instrumento
+  não tem técnico) e leitor só consulta (`backend/app/authz.py`), convite por
   e-mail com token de uso único, bloqueio de conta após tentativas
   inválidas e trilha de auditoria (`AuditLog`).
 
@@ -133,7 +134,9 @@ cd frontend && npm run lint    # oxlint
 backend/
   app/
     routers/        # auth, usuarios, convenios, equipment_offer, macro_coverage,
-                     # municipality_coverage, monitoramento, notificacoes, propostas_candidatas
+                     # municipality_coverage, monitoramento, painel_tecnico, entregas,
+                     # conclusao, repasses, documentos, relatorios, candidatos_legados,
+                     # classificacao_itens, notificacoes, propostas_candidatas, auditoria
     services/        # regra de negócio + autorização (padrão Repository/Service)
     repositories/    # acesso a dado, sem regra de negócio
     pipeline/        # importação/cálculo de cobertura por família de equipamento
@@ -156,7 +159,7 @@ docs/
   planos/                                # plan-modes (histórico de decisões)
   diagnosticos/                          # diagnósticos, incidentes, revisões
   runbooks/                              # procedimentos operacionais e roteiros de release
-  mermaid/                               # mapas de fluxo e do banco (Radar, monitoramento, dados oficiais, relatórios, mérito, acesso, 50 tabelas)
+  mermaid/                               # mapas de fluxo e do banco (Radar, monitoramento, dados oficiais, relatórios, mérito, acesso, 54 tabelas)
   dicionario-dados/                      # dicionário de dados por domínio
   assets/                                # imagens e GeoJSON de apoio
   prototipo/decan-prototipo_1.html       # protótipo HTML standalone, anterior à app real
@@ -165,7 +168,10 @@ docs/
 
 ## Deploy
 
-- **Backend**: Render (`render.yaml`), free tier, Postgres externo no Neon
+- **Backend**: Render (`render.yaml`), free tier; os deploys de 09/12 a
+  17/12/2026 foram todos disparados por API (manual), mas o serviço aparece com
+  `autoDeploy` ligado: confirmar no painel antes de contar com um dos dois.
+  Postgres externo no Neon
   (referenciado só por `DATABASE_URL`, credencial `sigeo_runtime` — só DML).
   `alembic upgrade head` **não roda no boot** — `sigeo_runtime` nem teria
   privilégio de DDL pra isso. Migration é um passo manual/isolado, com a
@@ -178,9 +184,16 @@ docs/
   usando `backend/Procfile`.
 - **Frontend**: Vercel (`frontend/vercel.json`, rewrite de SPA).
 - **Pipelines de dado** (Tomógrafo, Ressonância, PET-CT):
-  `.github/workflows/pipelines.yml`,
-  hoje só `workflow_dispatch` (manual) — o cron diário fica comentado até
-  existir deploy com `DATABASE_URL` pública alcançável pelo runner.
+  `.github/workflows/pipelines.yml`, cron diário às 09:00 UTC, ligado pela
+  variável `ATUALIZACOES_PIPELINES_ATIVAS` (`true` em 18/12/2026); o disparo
+  manual (`workflow_dispatch`) roda sempre.
+- **Produção mensal por CNES**: `.github/workflows/producao_cnes.yml`, cron
+  diário às 11:00 UTC, ligado por `ATUALIZACOES_PRODUCAO_CNES_ATIVAS` (`true`
+  em 18/12/2026). Lê a release vigente da API de produção e grava em
+  `producao_serie`; sem release nova, termina sem buscar as séries.
+- **Backup**: `.github/workflows/backup_banco.yml`, 02:17 e 14:17 UTC,
+  `pg_dump` cifrado com `age` para o R2, retenção de 7 dias (cron próprio,
+  sem variável de liga/desliga).
 - **Radar e fontes oficiais**: `.github/workflows/radar_convenios.yml` (cron diário às
   09:30 UTC, ligado pela variável `ATUALIZACOES_RADAR_ATIVAS`; disparo manual por
   tarefa) roda descoberta, atualização SICONV/TransfereGov, recaptura e alertas de

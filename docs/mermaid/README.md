@@ -6,13 +6,13 @@ Pasta de mapas de fluxo lidos do código. Cada mapa cobre um módulo, tem revis�
 
 | Mapa | Escopo | Revisão |
 | --- | --- | --- |
-| [monitoramento-interno.md](monitoramento-interno.md) | Mesa de trabalho, detalhe do instrumento, itens, entregas, conclusão, licença, avisos | 6, 24/11/2026 |
+| [monitoramento-interno.md](monitoramento-interno.md) | Mesa de trabalho, detalhe do instrumento, itens, entregas, conclusão, licença, avisos | 7, 18/12/2026 |
 | [radar-instrumentos.md](radar-instrumentos.md) | Radar de instrumentos: descoberta SICONV, Portal, triagem, recaptura, aprovação, avisos e popup, fontes externas, sequências de API, Portal opcional, workflow | 4, 23/11/2026 |
-| [banco-de-dados.md](banco-de-dados.md) | Banco de dados: 50 tabelas por domínio, ligações com e sem chave estrangeira, estado de uso em produção | 2, 23/11/2026 |
+| [banco-de-dados.md](banco-de-dados.md) | Banco de dados: 54 tabelas por domínio, ligações com e sem chave estrangeira, estado de uso em produção | 3, 18/12/2026 |
 | [dados-oficiais.md](dados-oficiais.md) | Página Dados oficiais: abas Instrumentos/Programas e Linhas de financiamento, escopo | 1, 27/11/2026 |
-| [relatorios.md](relatorios.md) | Relatórios do monitoramento: tipos, compatibilidade com a etapa, prévia e download | 1, 27/11/2026 |
-| [analise-de-merito.md](analise-de-merito.md) | Painel geral, Dashboard, Mapa e Relatórios de mérito, origem dos dados e regras SUS | 1, 27/11/2026 |
-| [acesso-e-administracao.md](acesso-e-administracao.md) | Login, sessão, convite e redefinição, guardas de rota, usuários, auditoria | 1, 27/11/2026 |
+| [relatorios.md](relatorios.md) | Relatórios do monitoramento: quatro tipos, período e referência, Produção, prévia, download e limites | 2, 18/12/2026 |
+| [analise-de-merito.md](analise-de-merito.md) | Painel geral, Dashboard, Mapa, Relatórios de mérito e Metodologia, origem dos dados e regras SUS | 2, 18/12/2026 |
+| [acesso-e-administracao.md](acesso-e-administracao.md) | Login, sessão, convite e redefinição, guardas de rota, usuários, auditoria | 2, 18/12/2026 |
 
 ## Abrir direto no GitHub
 
@@ -54,7 +54,7 @@ Arquivo inteiro: [monitoramento-interno.md](monitoramento-interno.md)
 - [8. Quem pode fazer o quê](monitoramento-interno.md#8-quem-pode-fazer-o-quê)
 - [9. Radar de instrumentos (revisão 2)](monitoramento-interno.md#9-radar-de-instrumentos-revisão-2)
 - [10. Avisos e jobs](monitoramento-interno.md#10-avisos-e-jobs)
-- [14. Painel de gestão e Meu painel](monitoramento-interno.md#14-painel-de-gestão-e-meu-painel-24112026)
+- [14. Painel de gestão e Meu painel](monitoramento-interno.md#14-painel-de-gestão-e-meu-painel-revisão-7-18122026)
 
 ### Dados oficiais, relatórios, mérito e acesso
 
@@ -72,6 +72,7 @@ Arquivo inteiro: [banco-de-dados.md](banco-de-dados.md)
 - [4. Itens e entregas](banco-de-dados.md#4-itens-e-entregas)
 - [5. Radar de instrumentos](banco-de-dados.md#5-radar-de-instrumentos)
 - [6. Acesso e avisos](banco-de-dados.md#6-acesso-e-avisos)
+- [7. Produção e habilitações](banco-de-dados.md#7-produção-e-habilitações)
 
 ## Convenções
 

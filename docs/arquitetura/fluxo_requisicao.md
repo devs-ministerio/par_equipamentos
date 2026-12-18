@@ -1,5 +1,8 @@
 # Fluxo de requisição — Radar de Convênios
 
+> [!warning] Histórico, de 15/09/2026
+> O estado atual do Radar está em [`docs/mermaid/radar-instrumentos.md`](../mermaid/radar-instrumentos.md). Este arquivo e o `.mermaid` ficam só como registro da decisão original.
+
 Espelho em prosa de [`fluxo_requisicao.mermaid`](fluxo_requisicao.mermaid) — o
 desenho completo do sistema de descoberta/atualização/notificação de convênios,
 aprovado com o usuário em 2026-09-15 (histórico da decisão: sessão que corrigiu
