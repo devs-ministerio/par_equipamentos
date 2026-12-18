@@ -1,0 +1,63 @@
+name: Documentação
+
+# Modo aviso (continue-on-error) até 02/01/2027: divergência aparece como falha amarela, mas não bloqueia o merge.
+# Depois dessa data, remover o continue-on-error dos dois passos.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "frontend/README.md"
+      - "backend/README.md"
+      - "backend/app/db/models*.py"
+      - "backend/alembic/versions/**"
+      - "frontend/src/App.tsx"
+      - ".github/workflows/**"
+      - "backend/scripts/verificar_docs.py"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "frontend/README.md"
+      - "backend/README.md"
+      - "backend/app/db/models*.py"
+      - "backend/alembic/versions/**"
+      - "frontend/src/App.tsx"
+      - ".github/workflows/**"
+      - "backend/scripts/verificar_docs.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mapas-e-readmes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Conferir tabelas, rotas, crons, cabeça do Alembic e links
+        continue-on-error: true
+        run: python3 backend/scripts/verificar_docs.py
+      - name: Instalar mermaid e jsdom fora do repositório
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/mermaid" && cd "$RUNNER_TEMP/mermaid"
+          echo '{"type":"module"}' > package.json
+          npm install --no-audit --no-fund mermaid jsdom
+          cp "$GITHUB_WORKSPACE/docs/mermaid/validar.mjs" .
+      - name: Validar a sintaxe dos blocos Mermaid
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/mermaid"
+          status=0
+          for f in "$GITHUB_WORKSPACE"/docs/mermaid/*.md; do
+            echo "== $f"
+            node validar.mjs "$f" | tee saida.txt
+            grep -q " 0 com erro" saida.txt || status=1
+          done
+          exit $status
