@@ -685,8 +685,8 @@ do mesmo gate, sem exceção.
   (`macro-map-draw.ts::construirTooltipNode`) trocado de `innerHTML` por
   nós DOM.
 - **Bloco 2 — sessão via cookie HttpOnly + refresh rotativo**: token de
-  acesso curto (`Settings.access_token_expire_minutes`, default 20min, não
-  mais as 8h antigas) num cookie `sigeo_access`; refresh token opaco
+  acesso curto (`Settings.access_token_expire_minutes`, default 20min na época,
+  60min desde 02/10/2026 (`07c6115e`) e no `render.yaml`; não mais as 8h antigas) num cookie `sigeo_access`; refresh token opaco
   (`secrets.token_urlsafe`, só o HASH SHA-256 fica no banco — tabela
   `refresh_token`, `backend/app/db/models.py`) num cookie `sigeo_refresh`
   restrito a `path=/auth/refresh`. `POST /auth/refresh` rotaciona (reuso do
