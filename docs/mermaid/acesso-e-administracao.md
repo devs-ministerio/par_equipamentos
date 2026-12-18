@@ -1,4 +1,4 @@
-# Mapa de acesso e administração (revisão 1, de 27/11/2026)
+# Mapa de acesso e administração (revisão 2, de 18/12/2026)
 
 ## Objetivo e escopo
 
@@ -42,7 +42,7 @@ sequenceDiagram
   alt 10 falhas seguidas
     API-->>F: bloqueio de 15 min
   else ok
-    API-->>F: cookies sigeo_access (20 min), sigeo_refresh, sigeo_csrf
+    API-->>F: cookies sigeo_access (60 min), sigeo_refresh, sigeo_csrf
   end
   F->>API: GET /auth/me
   F->>API: rota mutável com X-CSRF-Token
@@ -50,7 +50,7 @@ sequenceDiagram
   F->>API: POST /auth/logout (revoga o refresh)
 ```
 
-Idle de 2 h e teto absoluto de 24 h encerram a sessão. O `http-client.ts` serializa o refresh com mutex e repete a chamada uma vez.
+Idle de 2 h e teto absoluto de 24 h encerram a sessão. O cookie de acesso vale `ACCESS_TOKEN_EXPIRE_MINUTES`, 60 minutos no padrão do código (`config.py`) e no `render.yaml`; a revisão 1 dizia 20 minutos, valor que o `CLAUDE.md` ainda cita. O `http-client.ts` serializa o refresh com mutex e repete a chamada uma vez.
 
 ## 3. Convite, ativação e redefinição
 

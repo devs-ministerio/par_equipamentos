@@ -6,13 +6,13 @@ Pasta de mapas de fluxo lidos do código. Cada mapa cobre um módulo, tem revis�
 
 | Mapa | Escopo | Revisão |
 | --- | --- | --- |
-| [monitoramento-interno.md](monitoramento-interno.md) | Mesa de trabalho, detalhe do instrumento, itens, entregas, conclusão, licença, avisos | 6, 24/11/2026 |
+| [monitoramento-interno.md](monitoramento-interno.md) | Mesa de trabalho, detalhe do instrumento, itens, entregas, conclusão, licença, avisos | 7, 18/12/2026 |
 | [radar-instrumentos.md](radar-instrumentos.md) | Radar de instrumentos: descoberta SICONV, Portal, triagem, recaptura, aprovação, avisos e popup, fontes externas, sequências de API, Portal opcional, workflow | 4, 23/11/2026 |
 | [banco-de-dados.md](banco-de-dados.md) | Banco de dados: 54 tabelas por domínio, ligações com e sem chave estrangeira, estado de uso em produção | 3, 18/12/2026 |
 | [dados-oficiais.md](dados-oficiais.md) | Página Dados oficiais: abas Instrumentos/Programas e Linhas de financiamento, escopo | 1, 27/11/2026 |
-| [relatorios.md](relatorios.md) | Relatórios do monitoramento: tipos, compatibilidade com a etapa, prévia e download | 1, 27/11/2026 |
-| [analise-de-merito.md](analise-de-merito.md) | Painel geral, Dashboard, Mapa e Relatórios de mérito, origem dos dados e regras SUS | 1, 27/11/2026 |
-| [acesso-e-administracao.md](acesso-e-administracao.md) | Login, sessão, convite e redefinição, guardas de rota, usuários, auditoria | 1, 27/11/2026 |
+| [relatorios.md](relatorios.md) | Relatórios do monitoramento: quatro tipos, período e referência, Produção, prévia, download e limites | 2, 18/12/2026 |
+| [analise-de-merito.md](analise-de-merito.md) | Painel geral, Dashboard, Mapa, Relatórios de mérito e Metodologia, origem dos dados e regras SUS | 2, 18/12/2026 |
+| [acesso-e-administracao.md](acesso-e-administracao.md) | Login, sessão, convite e redefinição, guardas de rota, usuários, auditoria | 2, 18/12/2026 |
 
 ## Abrir direto no GitHub
 
